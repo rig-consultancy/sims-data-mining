@@ -1125,7 +1125,7 @@ openTab('cls');
     var d='M'+(cx-w0/2)+' '+y0+' L'+(cx+w0/2)+' '+y0+' L'+(cx+w1/2)+' '+y1+' L'+(cx-w1/2)+' '+y1+' Z';
     var g=S('g',{class:'lvl pop',tabindex:0,role:'button','aria-label':l.n},svg);g.style.animationDelay=((3-i)*150)+'ms';
     S('path',{d:d,fill:l.c},g);
-    var t=S('text',{x:cx,y:y0+H/2+(i===0?10:3),'text-anchor':'middle'},g);t.textContent=i===0?'Wisdom':l.n;
+    var t=S('text',{x:cx,y:y0+H/2+(i===0?10:3),'text-anchor':'middle',style:i===3?'fill:var(--ink)':''},g);t.textContent=i===0?'Wisdom':l.n;
     g.addEventListener('click',function(){show(i)});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i)}});
     gs.push(g)});
   function show(i){var l=L[i];gs.forEach(function(g,j){g.setAttribute('class','lvl'+(j===i?'':' dim'))});
