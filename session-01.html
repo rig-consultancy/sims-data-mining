@@ -251,6 +251,69 @@ tr.task-row:hover td{background:var(--accent-soft)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 footer .wrap{padding-block:1.5rem 2.5rem}
 
+
+/* ---- expanded content ---- */
+.timeline{overflow-x:auto;padding-bottom:.4rem}
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);position:relative;min-width:860px;padding-top:1.6rem}
+.tl::before{content:"";position:absolute;left:0;right:0;top:2.15rem;height:3px;background:var(--line);transform-origin:left}
+.tl.play::before{animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+.tl button{background:none;border:0;color:var(--ink);text-align:left;padding:0 .4rem 0 0;display:grid;gap:.35rem;align-content:start;position:relative}
+.tl .dot{width:15px;height:15px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);margin-top:.1rem;transition:background .3s,transform .3s}
+.tl button[aria-pressed="true"] .dot{background:var(--ore);border-color:var(--ore);transform:scale(1.3)}
+.tl .yr{font-family:var(--f-mono);font-size:.78rem;color:var(--accent);font-weight:600}
+.tl .ti{font-size:.85rem;line-height:1.3}
+.tl.play button{animation:fade .5s ease both}
+.tl-detail{border-left:3px solid var(--ore);padding:.2rem 0 .2rem .9rem;max-width:70ch;display:grid;gap:.3rem}
+.tl-detail.swap{animation:fade .35s ease both}
+.dikw{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:1.2rem;align-items:center}
+@media (max-width:720px){.dikw{grid-template-columns:minmax(0,1fr)}}
+.dikw svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto}
+.dikw .lvl{cursor:pointer}
+.dikw .lvl path{stroke:var(--surface);stroke-width:3;transition:filter .2s,opacity .3s}
+.dikw .lvl text{fill:var(--surface);font-family:var(--f-display);font-size:13px;font-weight:600;pointer-events:none}
+.dikw .lvl.dim path{opacity:.35}
+.dikw .lvl:focus-visible path{stroke:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.8rem}
+.two > div{border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.45rem;align-content:start;background:var(--bg)}
+.two ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.55rem}
+.kind{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg);display:grid;gap:.25rem;align-content:start;font-size:.9rem;transition:border-color .2s,transform .2s}
+.kind:hover{border-color:var(--accent);transform:translateY(-2px)}
+.kind b{font-family:var(--f-display);font-size:.95rem}
+.kind .ex{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.acc + details.acc{margin-top:.5rem}
+details.acc summary{cursor:pointer;padding:.75rem 1rem;font-family:var(--f-display);font-weight:600;display:flex;gap:.7rem;align-items:baseline;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--accent)}
+details.acc[open] summary::after{content:"\2212"}
+details.acc summary .n{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+details.acc .body{padding:0 1rem 1rem;display:grid;gap:.6rem;max-width:72ch;animation:fade .35s ease both}
+details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.exbox{background:var(--accent-soft);border-radius:8px;padding:.6rem .8rem;font-size:.93rem}
+.exbox b{color:var(--accent)}
+.chal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+.chal button{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:.8rem .9rem;display:grid;gap:.3rem;align-content:start}
+.chal button:hover{border-color:var(--accent)}
+.chal button[aria-expanded="true"]{border-color:var(--ore)}
+.chal b{font-family:var(--f-display)}
+.chal .more{font-size:.9rem;display:grid;gap:.3rem;animation:fade .35s ease both}
+.chal .more i{font-style:normal;font-family:var(--f-mono);font-size:.72rem;color:var(--ore)}
+.gl-search{width:100%;max-width:420px;font:inherit;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.55rem}
+.gl div{border-top:2px solid var(--line);padding-top:.4rem;display:grid;gap:.15rem;font-size:.92rem}
+.gl b{font-family:var(--f-display)}
+.mcq{display:grid;gap:.7rem}
+.mq{border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:var(--surface);display:grid;gap:.5rem}
+.mq .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4rem}
+.mq .opts button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:.45rem .7rem;font-size:.93rem}
+.mq .opts button.ok{border-color:var(--good);color:var(--good);font-weight:600}
+.mq .opts button.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.mq .why{font-size:.9rem;color:var(--muted);animation:fade .35s ease both}
+.longq details{border-top:1px solid var(--line);padding:.6rem 0}
+.longq summary{cursor:pointer;font-weight:600}
+.longq .ma{padding-top:.5rem;display:grid;gap:.4rem;max-width:72ch;font-size:.95rem}
+.longq .ma ul{margin:0;padding-left:1.1rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 </style>
 
@@ -284,8 +347,12 @@ footer .wrap{padding-block:1.5rem 2.5rem}
       <li><a href="#tasks"><span class="t">55–75</span><span>Four tasks, live demos</span></a></li>
       <li><a href="#quiz"><span class="t">75–85</span><span>Is it data mining?</span></a></li>
       <li><a href="#wrap"><span class="t">85–90</span><span>Wrap-up and exit ticket</span></a></li>
+      <li><a href="#challenges"><span class="t">after</span><span>Challenges in data mining</span></a></li>
+      <li><a href="#tools"><span class="t">after</span><span>Tools of the trade</span></a></li>
+      <li><a href="#glossary"><span class="t">after</span><span>Key terms</span></a></li>
+      <li><a href="#practice"><span class="t">after</span><span>Practice questions</span></a></li>
     </ol>
-    <p class="total">Total 90 min</p>
+    <p class="total">90 min in class · "after" = read at home</p>
   </aside>
 
   <main>
@@ -354,6 +421,48 @@ footer .wrap{padding-block:1.5rem 2.5rem}
         <div class="props" id="props"></div>
         <p class="verdict" id="verdict"></p>
       </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>From data to decisions</h3><span class="caption">Click a level of the pyramid</span></div>
+        <div class="dikw">
+          <svg id="dikwSvg" viewBox="0 0 320 250" role="group" aria-label="Data, information, knowledge, wisdom pyramid"></svg>
+          <div class="panel" id="dikwPanel" aria-live="polite"></div>
+        </div>
+        <p class="caption">Data mining lives at the step from information to knowledge: it turns summaries into patterns you can act on.</p>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>How data mining grew up</h3><span class="caption">Click a point on the timeline</span></div>
+        <div class="timeline"><div class="tl" id="tl"></div></div>
+        <div class="tl-detail" id="tlDetail" aria-live="polite"></div>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Two goals of data mining</h3></div>
+        <div class="two">
+          <div><span class="eyebrow">Descriptive mining</span><b>Understand what is happening in the data.</b>
+            <ul><li><b>Clustering:</b> which groups of customers exist?</li><li><b>Association:</b> which products go together?</li><li><b>Summaries and profiles:</b> what does a typical churner look like?</li></ul>
+            <span class="caption">Usually <b>unsupervised</b>: there is no "right answer" column in the data.</span></div>
+          <div><span class="eyebrow" style="color:var(--ore)">Predictive mining</span><b>Use the past to forecast an unknown value.</b>
+            <ul><li><b>Classification:</b> will this applicant default? (yes / no)</li><li><b>Numeric prediction:</b> how much will this store sell? (₹)</li><li><b>Anomaly detection:</b> is this transaction unusual?</li></ul>
+            <span class="caption">Usually <b>supervised</b>: the model learns from past examples whose outcome is known.</span></div>
+        </div>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>What kinds of data can be mined?</h3></div>
+        <div class="kinds">
+          <div class="kind"><b>Relational tables</b>Rows of customers, products, accounts.<span class="ex">bank customer master</span></div>
+          <div class="kind"><b>Transactions</b>Each record is a set of items bought or used.<span class="ex">supermarket bills</span></div>
+          <div class="kind"><b>Time series</b>Values measured over time.<span class="ex">daily sales, share prices</span></div>
+          <div class="kind"><b>Text</b>Unstructured words and sentences.<span class="ex">product reviews, complaints</span></div>
+          <div class="kind"><b>Web and clickstream</b>Pages visited, clicks, searches.<span class="ex">e-commerce browsing logs</span></div>
+          <div class="kind"><b>Spatial</b>Data with a location.<span class="ex">store sites, delivery routes</span></div>
+          <div class="kind"><b>Graphs and networks</b>Who is connected to whom.<span class="ex">call networks, social media</span></div>
+          <div class="kind"><b>Streams</b>Data that arrives continuously.<span class="ex">UPI payments, IoT sensors</span></div>
+        </div>
+        <p class="caption">This course works mostly with relational tables, the format Weka reads. Session 2 covers it in detail.</p>
+      </div>
+
       <h3>What data mining is not</h3>
       <div class="compare">
         <div><span class="eyebrow">Query / report</span><b>"How many units did store 12 sell last month?"</b>The question and answer are known. It is a lookup.</div>
@@ -388,6 +497,29 @@ footer .wrap{padding-block:1.5rem 2.5rem}
           <div><b>Interpret</b><span>3 insights</span></div>
         </div>
         <p class="caption">Illustrative numbers. Each dot is a batch of records; dots that fall away were filtered out at that step. Gold dots are patterns.</p>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Each KDD step in detail</h3><span class="caption">Example: a retail chain studying why some stores sell more</span></div>
+        <div>
+          <details class="acc" open><summary><span class="n">Step 1</span>Selection</summary><div class="body">
+            <p>Decide which data is relevant to the question and pull it from the company's systems. Not all data helps: the HR payroll table says nothing about what customers buy.</p>
+            <div class="exbox"><b>Example:</b> take 2 years of bills, store details (size, city, parking) and local footfall data for 120 stores. Leave out supplier invoices.</div></div></details>
+          <details class="acc"><summary><span class="n">Step 2</span>Pre-processing (cleaning)</summary><div class="body">
+            <p>Real data is messy. Fix or remove errors so the patterns found are real.</p>
+            <ul><li><b>Missing values:</b> a store's area is blank. Fill it in, or drop the record.</li><li><b>Noise and errors:</b> a bill of ₹9,99,999 for one packet of salt is a typing error.</li><li><b>Duplicates:</b> the same bill uploaded twice.</li><li><b>Inconsistency:</b> "Mumbai", "Bombay" and "MUMBAI" are one city.</li></ul>
+            <div class="exbox"><b>Example:</b> 6% of bills have no store code; 300 duplicate uploads are removed.</div></div></details>
+          <details class="acc"><summary><span class="n">Step 3</span>Transformation</summary><div class="body">
+            <p>Reshape the clean data into the form the algorithm needs.</p>
+            <ul><li><b>Aggregation:</b> turn millions of bills into one row per store per month.</li><li><b>New attributes:</b> "sales per sq ft", "weekend share of sales".</li><li><b>Normalisation:</b> put attributes on comparable scales.</li><li><b>Reduction:</b> keep the 25 attributes that matter out of 200.</li></ul>
+            <div class="exbox"><b>Example:</b> 120 stores × 24 months = 2,880 rows with 25 columns.</div></div></details>
+          <details class="acc"><summary><span class="n">Step 4</span>Data mining</summary><div class="body">
+            <p>Apply an algorithm to find patterns: a decision tree, clustering, association rules and so on. This is the step most people picture, yet it is a small part of the total effort.</p>
+            <div class="exbox"><b>Example:</b> a decision tree finds that stores with parking and over 1,500 sq ft in tier-2 cities are in the top sales band 82% of the time.</div></div></details>
+          <details class="acc"><summary><span class="n">Step 5</span>Interpretation and evaluation</summary><div class="body">
+            <p>Check that the patterns are valid, novel, useful and understandable, then explain them in business language. Discard the ones that fail.</p>
+            <div class="exbox"><b>Example:</b> 12 patterns found; 9 are obvious or unstable. 3 go to management, including "prefer sites with parking when expanding into tier-2 cities".</div></div></details>
+        </div>
+        <p class="caption">KDD vs data mining: KDD is the whole journey from raw data to knowledge. Data mining is step 4 of that journey, although in everyday use people say "data mining" for the whole thing.</p>
       </div>
       <p class="prose">Industry follows <b>CRISP-DM</b> (Cross-Industry Standard Process for Data Mining), which starts and ends with the business. Press <b>Play the cycle</b>, or click any phase. The example throughout: <b>a telecom operator that wants to reduce prepaid customer churn.</b></p>
       <div class="exhibit">
@@ -466,6 +598,25 @@ footer .wrap{padding-block:1.5rem 2.5rem}
           </tbody>
         </table>
       </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Task cheat sheet</h3><span class="caption">Where each task appears later in this course</span></div>
+        <div class="tbl" style="border:0">
+          <table>
+            <thead><tr><th>Task</th><th>Output</th><th>Learning type</th><th>Algorithms you will meet</th><th>Weka tab</th></tr></thead>
+            <tbody>
+              <tr><td><b>Classification</b></td><td>A category (yes / no, low / medium / high)</td><td>Supervised</td><td>1R (session 3), Naive Bayes (4), decision trees J48 (11–15), ensembles (18–20)</td><td class="num">Classify</td></tr>
+              <tr><td><b>Numeric prediction</b></td><td>A number (₹, units, days)</td><td>Supervised</td><td>Linear regression (5, 9), regression trees</td><td class="num">Classify</td></tr>
+              <tr><td><b>Clustering</b></td><td>Groups of similar records</td><td>Unsupervised</td><td>k-means (5, 8–9)</td><td class="num">Cluster</td></tr>
+              <tr><td><b>Association</b></td><td>If–then rules between items</td><td>Unsupervised</td><td>Apriori (5, 8–9)</td><td class="num">Associate</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="two">
+          <div><span class="eyebrow">Supervised learning</span><p>The data has a known answer for past cases: "this customer did churn", "this loan did default". The algorithm learns the link between inputs and that answer, then predicts it for new cases. Like a student learning from solved examples.</p></div>
+          <div><span class="eyebrow" style="color:var(--ore)">Unsupervised learning</span><p>There is no answer column. The algorithm looks for structure on its own: groups, co-occurrences, unusual points. Like sorting a pile of photos into piles without being told the categories.</p></div>
+        </div>
+      </div>
+
       <div class="prose">
         <h3>Case to discuss: preparing for a hurricane</h3>
         <p>In 2004 the <i>New York Times</i> reported that Walmart studied past sales before hurricanes and found that, along with torches, sales of strawberry Pop-Tarts rose sharply. Stores stocked up before the next storm. Which of the four tests does this pattern pass? What is the Indian equivalent before a monsoon or Diwali?</p>
@@ -513,6 +664,83 @@ footer .wrap{padding-block:1.5rem 2.5rem}
           <li>Find one news article about a company using data to make a decision. Be ready to explain it in one minute.</li>
           <li>Next session: <b>input to data mining</b>: instances, attributes, attribute types and the ARFF file format.</li>
         </ul>
+      </div>
+    </section>
+
+    <!-- CHALLENGES -->
+    <section class="block" id="challenges">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Challenges in data mining</h2></div>
+      <p class="prose">Data mining is powerful, but it can go wrong. Click a card to see an example and where this course deals with it.</p>
+      <div class="chal" id="chal"></div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="block" id="tools">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Tools of the trade</h2></div>
+      <p class="prose">This course uses Weka because you can build real models with menus instead of code, so you can focus on the ideas. In industry you will also meet the tools below.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tool</th><th>Style</th><th>Cost</th><th>Good for</th></tr></thead>
+          <tbody>
+            <tr><td><b>Weka</b></td><td>Point-and-click and Java library</td><td>Free, open source</td><td>Learning and comparing algorithms quickly. Made at the University of Waikato, New Zealand.</td></tr>
+            <tr><td><b>Python</b> (pandas, scikit-learn)</td><td>Code</td><td>Free</td><td>The most common choice for analysts and data scientists in industry.</td></tr>
+            <tr><td><b>R</b></td><td>Code</td><td>Free</td><td>Statistics-heavy analysis and research.</td></tr>
+            <tr><td><b>KNIME</b></td><td>Drag-and-drop workflows</td><td>Free desktop version</td><td>Building repeatable data pipelines without much code.</td></tr>
+            <tr><td><b>RapidMiner</b></td><td>Drag-and-drop workflows</td><td>Commercial</td><td>Business analytics teams.</td></tr>
+            <tr><td><b>SAS</b></td><td>Code and GUI</td><td>Commercial</td><td>Large banks, insurers and pharma companies.</td></tr>
+            <tr><td><b>Excel, Power BI, Tableau</b></td><td>Spreadsheets and dashboards</td><td>Mostly commercial</td><td>Reporting and visualising results. Useful alongside mining tools, not a replacement.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h3>Where this leads: roles that use data mining</h3>
+        <ul>
+          <li><b>Business analyst:</b> turns business questions into analyses and explains the results.</li>
+          <li><b>Data analyst:</b> cleans data, builds reports and simple models.</li>
+          <li><b>Data scientist:</b> builds and tests predictive models.</li>
+          <li><b>Marketing / CRM analyst:</b> segments customers and measures campaigns.</li>
+          <li><b>Risk analyst:</b> builds credit scoring and fraud models in banks and fintechs.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="block" id="glossary">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Key terms</h2></div>
+      <label for="glq" class="caption">Search the terms</label>
+      <input id="glq" class="gl-search" type="search" placeholder="e.g. attribute, supervised, CRISP">
+      <div class="gl" id="gl"></div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section class="block" id="practice">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Practice questions</h2></div>
+      <p class="prose">These are like the questions in Test 1. Do the multiple-choice questions first, then try writing the long answers before you open the model answers.</p>
+      <div class="exhibit">
+        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="mcqBar" style="width:0"></div></div><span id="mcqTxt">0 / 10</span></div>
+        <div class="mcq" id="mcq"></div>
+        <div class="toolbar"><button class="btn" id="mcqReset">Try again</button></div>
+      </div>
+      <div class="exhibit longq">
+        <h3>Long-answer questions</h3>
+        <details><summary>1. Distinguish between data mining and knowledge discovery in databases (KDD). (5 marks)</summary><div class="ma">
+          <p>KDD is the whole process of turning raw data into useful knowledge. It has five steps: selection, pre-processing, transformation, data mining, and interpretation/evaluation.</p>
+          <p>Data mining is one step inside KDD: applying algorithms to find patterns. In everyday use, "data mining" often means the whole process.</p>
+          <p>Example: in a churn study, KDD covers everything from pulling call records to presenting a retention plan; data mining is only running the decision tree.</p></div></details>
+        <details><summary>2. Explain the six phases of CRISP-DM with a business example. (10 marks)</summary><div class="ma">
+          <ul><li><b>Business understanding:</b> define the goal, such as cutting prepaid churn from 4% to 3%.</li><li><b>Data understanding:</b> collect and explore recharge, usage and complaint data; check its quality.</li><li><b>Data preparation:</b> clean, merge and build attributes such as "days since last recharge". Usually the longest phase.</li><li><b>Modeling:</b> try decision trees, Naive Bayes and others.</li><li><b>Evaluation:</b> test on unseen data and against the business goal.</li><li><b>Deployment:</b> score customers weekly and send offers; monitor and retrain.</li></ul>
+          <p>Mention that the process is a cycle and phases can loop back.</p></div></details>
+        <details><summary>3. Differentiate descriptive and predictive data mining with two examples each. (5 marks)</summary><div class="ma">
+          <p><b>Descriptive</b> mining finds patterns that describe the data, usually unsupervised: clustering customers into segments; association rules such as tea → sugar.</p>
+          <p><b>Predictive</b> mining uses past data to forecast unknown values, usually supervised: classifying loan applicants as likely to default or not; predicting next month's sales of a store.</p></div></details>
+        <details><summary>4. Describe any four applications of data mining in business. (8 marks)</summary><div class="ma">
+          <ul><li><b>Retail:</b> market basket analysis for shelf layout and combo offers (association).</li><li><b>Banking:</b> credit scoring of loan applicants (classification).</li><li><b>Telecom:</b> predicting churn and targeting retention offers (classification).</li><li><b>Payments:</b> spotting fraudulent card or UPI transactions (anomaly detection).</li><li><b>Marketing:</b> segmenting customers for targeted campaigns (clustering).</li></ul>
+          <p>For each, state the business question, the data used and the task type.</p></div></details>
+        <details><summary>5. What properties should a discovered pattern have? Why is a pattern that fails them not useful? (5 marks)</summary><div class="ma">
+          <p>Valid (holds on new data), novel (not already known), useful (leads to action and benefit) and understandable (people can interpret it).</p>
+          <p>A pattern that is not valid is a coincidence; one that is not novel adds nothing; one that is not useful cannot be acted on; one that is not understandable will not be trusted or explained to customers and regulators.</p></div></details>
+        <details><summary>6. List the major challenges in data mining. (5 marks)</summary><div class="ma">
+          <p>Poor data quality, large volume and scalability, high dimensionality, overfitting, privacy and ethics, interpretability of models, patterns that change over time, and integrating data from many sources. Give one example for each from the "Challenges" section above.</p></div></details>
       </div>
     </section>
   </main>
@@ -881,6 +1109,124 @@ openTab('cls');
       ql.appendChild(d)})}
   $('quizReset').addEventListener('click',render);render();
 })();
+/* ---- expanded content scripts ---- */
+(function(){
+  /* DIKW pyramid */
+  var L=[
+    {n:'Wisdom / action',c:'var(--ore)',d:'Deciding what to do with the knowledge.',e:'Place biscuits next to tea at Store 7 and run a tea + biscuits combo offer.',q:'What should we do?'},
+    {n:'Knowledge',c:'var(--c3)',d:'Patterns and rules found in the information. This is what data mining produces.',e:'At Store 7, 70% of bills with tea also contain biscuits, mostly on weekday evenings.',q:'What patterns explain it?'},
+    {n:'Information',c:'var(--c1)',d:'Data that has been organised and summarised so it has meaning.',e:'Average weekday bill at Store 7 is ₹450; tea is in the top 5 items.',q:'What happened?'},
+    {n:'Data',c:'var(--rock)',d:'Raw facts with no context: numbers, codes, text.',e:'Bill #203, 12-Mar, 18:42, Store 7, Tea 250 g, ₹140, Biscuits, ₹30 …',q:'What are the raw facts?'}
+  ];
+  var svg=$('dikwSvg'),panel=$('dikwPanel'),gs=[],H=56,top=14,W=300,cx=160;
+  L.forEach(function(l,i){
+    var y0=top+i*H,y1=y0+H-4,w0=(i===0?0.18:(0.18+i*0.27))*W,w1=(0.18+(i+1)*0.27)*W;
+    if(i===0)w0=0;
+    var d='M'+(cx-w0/2)+' '+y0+' L'+(cx+w0/2)+' '+y0+' L'+(cx+w1/2)+' '+y1+' L'+(cx-w1/2)+' '+y1+' Z';
+    var g=S('g',{class:'lvl pop',tabindex:0,role:'button','aria-label':l.n},svg);g.style.animationDelay=((3-i)*150)+'ms';
+    S('path',{d:d,fill:l.c},g);
+    var t=S('text',{x:cx,y:y0+H/2+(i===0?10:3),'text-anchor':'middle'},g);t.textContent=i===0?'Wisdom':l.n;
+    g.addEventListener('click',function(){show(i)});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i)}});
+    gs.push(g)});
+  function show(i){var l=L[i];gs.forEach(function(g,j){g.setAttribute('class','lvl'+(j===i?'':' dim'))});
+    panel.classList.remove('swap');void panel.offsetWidth;panel.classList.add('swap');
+    panel.innerHTML='<span class="eyebrow">'+l.q+'</span><h3>'+l.n+'</h3><p>'+l.d+'</p><div class="exbox"><b>Kirana example:</b> '+l.e+'</div>'}
+  show(1);
+
+  /* Timeline */
+  var T=[
+    ['1960s','Data collection','Companies start storing records on computers in files and early hierarchical databases. The question is simply "can we store it?"'],
+    ['1970','Relational model','E. F. Codd proposes the relational model: data in tables of rows and columns. This is still the format most data mining starts from.'],
+    ['1980s','SQL and RDBMS','Relational databases and SQL spread through business. Managers can ask "what happened?" with queries and reports.'],
+    ['1989','The term KDD','The first workshop on Knowledge Discovery in Databases is held. "Finding knowledge in data" becomes a research field of its own.'],
+    ['1990s','Warehouses and algorithms','Data warehouses and OLAP let firms analyse history. Key algorithms appear: C4.5 decision trees (1993) and Apriori for association rules (1994). The Weka project starts at the University of Waikato (1993).'],
+    ['1996–2000','Process standards','Fayyad and colleagues describe the KDD process (1996). Industry builds CRISP-DM, published as version 1.0 in 2000.'],
+    ['2000s','Web and e-commerce','Online shops, search engines and recommendation systems mine clicks and purchases at huge scale.'],
+    ['2010s','Big data and machine learning','Cheap storage, cloud computing and tools such as Hadoop and Python make mining routine. Deep learning takes off around 2012.'],
+    ['2020s','AI everywhere','Digital payments, apps and sensors create data streams in real time. Laws such as India’s Digital Personal Data Protection Act, 2023 set rules for using personal data.']
+  ];
+  var tl=$('tl'),det=$('tlDetail'),tb=[];
+  T.forEach(function(t,i){var b=document.createElement('button');b.setAttribute('aria-pressed','false');b.style.animationDelay=(i*110)+'ms';
+    b.innerHTML='<span class="dot"></span><span class="yr">'+t[0]+'</span><span class="ti">'+t[1]+'</span>';
+    b.addEventListener('click',function(){pick(i)});tl.appendChild(b);tb.push(b)});
+  function pick(i){tb.forEach(function(b,j){b.setAttribute('aria-pressed',i===j)});det.classList.remove('swap');void det.offsetWidth;det.classList.add('swap');
+    det.innerHTML='<span class="eyebrow">'+T[i][0]+'</span><b>'+T[i][1]+'</b><p>'+T[i][2]+'</p>'}
+  pick(3);
+  onVisible(tl,function(v){if(v&&!tl.classList.contains('play'))tl.classList.add('play')});
+
+  /* Challenges */
+  var C=[
+    ['Poor data quality','Missing, wrong, duplicate or inconsistent values.','A bank’s income field is blank for 15% of customers, so a credit model trained on it is biased.','Sessions 2 and 15–18 (data transformations)'],
+    ['Volume and scalability','Algorithms must cope with millions of rows.','A payments company processes millions of UPI transactions a day and must score each one in milliseconds.','Discussed throughout; Weka handles classroom-size data'],
+    ['Too many attributes','With hundreds of columns, many are irrelevant and patterns get lost.','A telecom dataset has 300 usage columns; only 20 actually predict churn.','Session 16–17 (attribute selection)'],
+    ['Overfitting','A model memorises the training data instead of learning general patterns.','A tree that is 100% accurate on last year’s data but 60% accurate on this year’s.','Sessions 10–11 (training and testing), 12 (pruning)'],
+    ['Privacy and ethics','Using personal data without consent, or in unfair ways.','A loan model that indirectly penalises applicants from certain pin codes.','Session 1; keep asking "should we?"'],
+    ['Interpretability','Complex models are hard to explain.','A bank must tell a rejected applicant why; a black-box score is not enough.','Decision trees (sessions 11–15) are easy to explain'],
+    ['Patterns change over time','Customer behaviour shifts, so old patterns stop working.','Shopping patterns before and after a festival, or after a new competitor enters.','CRISP-DM deployment: monitor and retrain'],
+    ['Combining sources','Data sits in many systems with different formats.','Joining a CRM, a billing system and a call centre log, each with its own customer ID.','CRISP-DM data preparation']
+  ];
+  var ch=$('chal');
+  C.forEach(function(c){var b=document.createElement('button');b.setAttribute('aria-expanded','false');b.innerHTML='<b>'+c[0]+'</b><span>'+c[1]+'</span>';
+    b.addEventListener('click',function(){var open=b.getAttribute('aria-expanded')==='true';var m=b.querySelector('.more');
+      if(open){m.remove();b.setAttribute('aria-expanded','false')}else{var d=document.createElement('span');d.className='more';d.innerHTML='<span><b style="font-family:var(--f-body)">Example:</b> '+c[2]+'</span><i>In this course: '+c[3]+'</i>';b.appendChild(d);b.setAttribute('aria-expanded','true')}});
+    ch.appendChild(b)});
+
+  /* Glossary */
+  var G=[
+    ['Data mining','Discovering useful patterns in large amounts of data, automatically or semi-automatically.'],
+    ['KDD','Knowledge Discovery in Databases: the full process from selecting data to interpreting patterns. Data mining is one step of it.'],
+    ['CRISP-DM','Cross-Industry Standard Process for Data Mining: six phases from business understanding to deployment.'],
+    ['Dataset','A collection of records used for analysis, usually a table.'],
+    ['Instance','One row of a dataset: one customer, one bill, one loan. Also called a record or example.'],
+    ['Attribute','One column of a dataset: age, income, city. Also called a feature or variable.'],
+    ['Class (label)','The attribute you want to predict, such as "defaulted: yes/no".'],
+    ['Pattern','A regularity in the data, such as a rule, a group or a trend.'],
+    ['Model','The output of a learning algorithm that can be applied to new data, such as a decision tree.'],
+    ['Training data','Past records with known outcomes that a model learns from.'],
+    ['Test data','Records kept aside to check how well a model works on data it has not seen.'],
+    ['Supervised learning','Learning from examples whose correct answer is known (classification, numeric prediction).'],
+    ['Unsupervised learning','Finding structure in data with no answer column (clustering, association).'],
+    ['Classification','Predicting a category for a new instance.'],
+    ['Numeric prediction','Predicting a number for a new instance. Also called regression.'],
+    ['Clustering','Grouping instances so that those in the same group are similar.'],
+    ['Association rule','An if–then rule about items that occur together, such as tea → sugar.'],
+    ['Anomaly / outlier','A record that is very different from the rest; may signal fraud or an error.'],
+    ['Overfitting','When a model fits the training data too closely and performs poorly on new data.'],
+    ['Data warehouse','A central store of cleaned, historical data from many systems, built for analysis.'],
+    ['OLAP','Online Analytical Processing: slicing and summarising warehouse data, such as sales by region by month.'],
+    ['Weka','A free data mining workbench from the University of Waikato, used in this course.'],
+    ['ARFF','Attribute-Relation File Format: Weka’s text file format for datasets. Covered in session 2.'],
+    ['Churn','When a customer stops using a company’s product or service.']
+  ];
+  var gl=$('gl'),q=$('glq');
+  function rg(){var t=q.value.trim().toLowerCase();gl.innerHTML='';var n=0;
+    G.forEach(function(g){if(t&&(g[0]+' '+g[1]).toLowerCase().indexOf(t)<0)return;n++;var d=document.createElement('div');d.innerHTML='<b>'+g[0]+'</b><span>'+g[1]+'</span>';gl.appendChild(d)});
+    if(!n)gl.innerHTML='<p class="muted">No term matches "'+q.value.replace(/</g,'&lt;')+'". Try a shorter word.</p>'}
+  q.addEventListener('input',rg);rg();
+
+  /* MCQs */
+  var M=[
+    ['In the KDD process, in which step are algorithms applied to find patterns?',['Selection','Transformation','Data mining','Interpretation'],2,'Data mining is step 4 of KDD.'],
+    ['What is the first phase of CRISP-DM?',['Data preparation','Business understanding','Modeling','Data understanding'],1,'CRISP-DM starts with the business problem, not the data.'],
+    ['Predicting whether a loan applicant will default is an example of:',['Clustering','Association','Classification','Numeric prediction'],2,'The output is a category: default or repay.'],
+    ['Grouping customers by behaviour without predefined labels is:',['Clustering','Classification','Regression','Deployment'],0,'Clustering is unsupervised: the groups come from the data.'],
+    ['Which of these is NOT data mining?',['Finding products bought together','Calculating last month’s average sales','Predicting customer churn','Segmenting customers'],1,'An average is a descriptive statistic in a report; no pattern is discovered.'],
+    ['Which CRISP-DM phase usually takes the most time?',['Modeling','Evaluation','Data preparation','Deployment'],2,'Cleaning, merging and building attributes takes most of a project’s effort.'],
+    ['"Umbrella sales go up when it rains" fails which property of a good pattern?',['Valid','Novel','Understandable','Useful'],1,'Everyone already knows it, so it is not novel.'],
+    ['Predicting next month’s sales in rupees for a new store is:',['Classification','Numeric prediction','Association','Clustering'],1,'The output is a number, so it is numeric prediction (regression).'],
+    ['Supervised learning requires:',['No data at all','Data with a known outcome for past cases','Only text data','A data warehouse'],1,'The model learns from examples whose answers are known.'],
+    ['Weka was developed at:',['MIT, USA','IIT Bombay, India','University of Waikato, New Zealand','Oxford, UK'],2,'Weka is named after a flightless bird found in New Zealand.']
+  ];
+  var mb=$('mcq'),got={};
+  function sc(){var a=Object.keys(got).length,c=0;for(var k in got)if(got[k])c++;$('mcqTxt').textContent=c+' / '+M.length+(a===M.length?' · done':'');$('mcqBar').style.width=(c/M.length*100)+'%'}
+  function rm(){mb.innerHTML='';got={};sc();
+    M.forEach(function(m,i){var d=document.createElement('div');d.className='mq';d.innerHTML='<b>'+(i+1)+'. '+m[0]+'</b><div class="opts"></div>';var o=d.querySelector('.opts');
+      m[1].forEach(function(t,j){var b=document.createElement('button');b.textContent=String.fromCharCode(97+j)+') '+t;b.addEventListener('click',function(){if(i in got)return;got[i]=j===m[2];
+        b.classList.add(j===m[2]?'ok':'bad');o.children[m[2]].classList.add('ok');var w=document.createElement('p');w.className='why';w.textContent=(j===m[2]?'Correct. ':'The answer is '+String.fromCharCode(97+m[2])+'. ')+m[3];d.appendChild(w);sc()});o.appendChild(b)});
+      mb.appendChild(d)})}
+  $('mcqReset').addEventListener('click',rm);rm();
+})();
+
 })();
 </script>
 
