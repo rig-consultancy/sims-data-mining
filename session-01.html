@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Mining · Session 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lecture handout — sticky minute-by-minute agenda rail beside one reading column; every concept gets a live, animated exhibit. Teal "data" ink, amber "ore" for discovered patterns */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#132227; --muted:#566a6f; --line:#d6e0de;
+  --accent:#0e6a62; --accent-soft:#e0efec; --ore:#b97a06; --ore-soft:#fbefd4;
+  --good:#1f7a3d; --bad:#b4372c; --rock:#a3b0b2;
+  --c1:#0e6a62; --c2:#c07d00; --c3:#6a4fc0; --c4:#c2417a;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1618; --surface:#142124; --ink:#e3ece9; --muted:#93a6a6; --line:#26383a;
+  --accent:#53c4b5; --accent-soft:#123029; --ore:#f0b648; --ore-soft:#2d2511;
+  --good:#5cc97f; --bad:#f07a6c; --rock:#4f6164;
+  --c1:#53c4b5; --c2:#f0b648; --c3:#a995f2; --c4:#f07aa8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1618; --surface:#142124; --ink:#e3ece9; --muted:#93a6a6; --line:#26383a;
+  --accent:#53c4b5; --accent-soft:#123029; --ore:#f0b648; --ore-soft:#2d2511;
+  --good:#5cc97f; --bad:#f07a6c; --rock:#4f6164;
+  --c1:#53c4b5; --c2:#f0b648; --c3:#a995f2; --c4:#f07aa8; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.8rem,4.2vw,2.7rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:600;letter-spacing:-.01em}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+.mono{font-family:var(--f-mono);font-size:.86em}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+:focus-visible{outline:2px solid var(--ore);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+header.top .wrap{padding-block:2rem 1.6rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:2rem;align-items:center}
+@media (max-width:860px){header.top .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero-text{display:grid;gap:1rem;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill{font-family:var(--f-mono);font-size:.76rem;padding:.25rem .6rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--bg)}
+.pill.strong{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lead{max-width:62ch;color:var(--muted);font-size:1.08rem}
+.sift{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:.7rem;display:grid;gap:.5rem;min-width:0}
+.sift canvas{width:100%;height:210px;display:block}
+.sift .counters{display:flex;justify-content:space-between;gap:.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);flex-wrap:wrap}
+.sift .counters b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sift .counters b.g{color:var(--ore)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.42rem .85rem;border-radius:8px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed="true"],.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{color:var(--surface);filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* layout */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:2.5rem;padding-block:2rem 4rem}
+@media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.agenda{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem);align-self:start}
+@media (max-width:880px){aside.agenda{position:static}}
+.agenda h2{font-size:.8rem;font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+.agenda ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.agenda li a{display:grid;grid-template-columns:4rem 1fr;gap:.4rem;padding:.42rem 0 .42rem .9rem;text-decoration:none;color:var(--ink);font-size:.94rem;line-height:1.3;margin-left:-2px;border-left:2px solid transparent}
+.agenda li a:hover,.agenda li a.on{border-left-color:var(--accent);color:var(--accent)}
+.agenda .t{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);padding-top:.12rem;font-variant-numeric:tabular-nums}
+.agenda .total{margin-top:1rem;font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+main{display:grid;gap:3.2rem;min-width:0}
+section.block{display:grid;gap:1.1rem;scroll-margin-top:1rem;min-width:0}
+.block-head{display:grid;gap:.35rem;border-top:1px solid var(--line);padding-top:1.4rem}
+.prose{display:grid;gap:.85rem;max-width:68ch}
+.prose ul,.prose ol{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}
+
+/* exhibit frame */
+.exhibit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;display:grid;gap:.8rem;min-width:0}
+.exhibit-head{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:baseline}
+.exhibit-head h3{font-size:1rem}
+.caption{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* notes */
+.note{border:1px dashed var(--ore);background:var(--ore-soft);border-radius:10px;padding:.9rem 1.1rem;display:grid;gap:.45rem;max-width:72ch;font-size:.95rem}
+.note b.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ore)}
+.note ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+body.present .note{display:none}
+
+.obj{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+.obj div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.3rem;align-content:start}
+.obj span{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);letter-spacing:.08em}
+
+/* hbar charts (course hours, marks, confidence) */
+.hbars{display:grid;gap:.55rem}
+.hrow{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.6rem;gap:.7rem;align-items:center;font-size:.92rem}
+@media (max-width:520px){.hrow{grid-template-columns:minmax(0,1fr) 4.2rem}.hrow .track{grid-column:1 / -1;grid-row:2}}
+.hrow .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .lbl small{color:var(--muted);font-family:var(--f-mono);font-size:.72rem;margin-right:.35rem}
+.track{height:1.25rem;background:var(--bg);border-radius:5px;display:flex;overflow:hidden;min-width:0}
+.seg{height:100%;transform-origin:left center;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.seg.cls{background:var(--accent)} .seg.lab{background:var(--ore)}
+.hrow .val{font-family:var(--f-mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.grow .seg{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.marks{display:flex;height:2.6rem;border-radius:8px;overflow:hidden;gap:2px}
+.marks div{display:grid;place-items:center;color:var(--surface);font-weight:700;font-size:.85rem;text-align:center;line-height:1.1;padding:0 .3rem;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.marks small{display:block;font-weight:400;font-size:.7rem}
+
+/* baskets */
+.baskets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.55rem}
+.basket{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;display:grid;gap:.35rem;align-content:start}
+.basket.new{animation:drop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.basket .id{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.items{display:flex;flex-wrap:wrap;gap:.3rem}
+.item{font-size:.83rem;padding:.1rem .45rem;border-radius:6px;background:var(--bg);border:1px solid var(--line);transition:background .3s,border-color .3s,color .3s}
+.reveal-on .item.hit-a{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.reveal-on .item.hit-b{background:var(--ore-soft);border-color:var(--ore);color:var(--ore);font-weight:600}
+.builder{display:grid;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{font-size:.85rem;padding:.25rem .65rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.findings{display:grid;gap:.8rem}
+.finding{border-left:3px solid var(--accent);padding:.15rem 0 .15rem .8rem;max-width:68ch}
+.finding.b{border-left-color:var(--ore)}
+.seg.conf{background:var(--accent)}
+.seg.conf.hi{background:var(--ore)}
+
+/* svg demos */
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{width:100%;min-width:320px;height:auto;display:block}
+svg text{font-family:var(--f-mono);fill:var(--muted);font-size:10px}
+svg .axis{stroke:var(--line);stroke-width:1}
+svg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg .pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+svg .pt{transition:fill .45s}
+svg .fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem}
+.stat{border-top:2px solid var(--line);padding-top:.35rem;display:grid;gap:.1rem}
+.stat span{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-family:var(--f-display);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat.hl{border-top-color:var(--ore)} .stat.hl b{color:var(--ore)}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;font-size:.9rem}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-mono);font-size:.85rem;min-width:4.5rem;text-align:right}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+.tab{font-family:var(--f-body);font-weight:600;font-size:.92rem;border:1px solid transparent;background:none;color:var(--muted);padding:.4rem .8rem;border-radius:8px}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.tabpanel{display:grid;gap:.8rem;min-width:0}
+
+/* kdd */
+.kdd canvas{width:100%;height:190px;display:block}
+.kdd-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.kdd-cols div{display:grid;gap:.1rem;padding:.4rem .3rem;border-top:2px solid var(--line);font-size:.78rem;line-height:1.25;min-width:0}
+.kdd-cols b{font-family:var(--f-display);font-size:.78rem;overflow-wrap:anywhere}
+.kdd-cols span{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);overflow-wrap:anywhere}
+.kdd-cols div.dm{border-top-color:var(--ore)}
+.kdd-cols div.dm b{color:var(--ore)}
+
+/* properties checker */
+.choices{display:grid;gap:.45rem}
+.choice{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:.55rem .8rem;font-size:.95rem}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.55rem}
+.prop{border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;display:grid;gap:.25rem;font-size:.88rem;align-content:start;background:var(--bg)}
+.prop .h{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.prop .mk{font-family:var(--f-mono);font-size:.8rem;padding:.05rem .4rem;border-radius:5px}
+.prop.yes{border-color:var(--good)} .prop.yes .mk{color:var(--good)}
+.prop.no{border-color:var(--bad)} .prop.no .mk{color:var(--bad)}
+.prop.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flip{from{transform:rotateX(80deg);opacity:0}to{transform:none;opacity:1}}
+.verdict{font-family:var(--f-display);font-weight:600}
+.verdict.yes{color:var(--good)} .verdict.no{color:var(--bad)}
+
+.def .big{font-family:var(--f-display);font-size:1.2rem;font-weight:600;line-height:1.45;max-width:62ch}
+.def .big em{font-style:normal;color:var(--ore)}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.compare div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.35rem;align-content:start;font-size:.95rem}
+.compare div.dmc{border-color:var(--ore)}
+
+/* crisp */
+.crisp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:1.2rem;align-items:start}
+@media (max-width:720px){.crisp{grid-template-columns:minmax(0,1fr)}}
+.crisp svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.crisp svg .node{cursor:pointer}
+.crisp svg .node circle{fill:var(--surface);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.crisp svg .node text{fill:var(--ink);font-family:var(--f-display);font-size:11px;font-weight:600;transition:fill .3s}
+.crisp svg .node.on circle{fill:var(--accent);stroke:var(--accent)}
+.crisp svg .node.on text{fill:var(--surface)}
+.crisp svg .node:focus-visible circle{stroke:var(--ore);stroke-width:3}
+.crisp svg .ring{fill:none;stroke:var(--line);stroke-width:2}
+.crisp svg .core{fill:var(--ore-soft);stroke:var(--ore)}
+.crisp svg .coretext{fill:var(--ore);font-family:var(--f-mono);font-size:11px;font-weight:600}
+.crisp svg .orb{fill:var(--ore)}
+.crisp svg .back{fill:none;stroke:var(--ore);stroke-width:1.5;stroke-dasharray:4 4}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;display:grid;gap:.6rem;min-width:0}
+.panel.swap{animation:fade .4s ease both}
+.panel .q{font-style:italic;color:var(--muted)}
+.panel dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;font-size:.95rem}
+.panel dt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.panel dd{margin:0}
+@media (max-width:480px){.panel dl{grid-template-columns:1fr}}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--ore)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.task-row{cursor:pointer}
+tr.task-row:hover td{background:var(--accent-soft)}
+.tag-task{font-family:var(--f-mono);font-size:.72rem;padding:.1rem .45rem;border-radius:5px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+
+/* quiz */
+.quiz{display:grid;gap:.6rem}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.75rem 1rem;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.8rem;align-items:center;transition:border-color .3s}
+.qcard.right{border-color:var(--good)} .qcard.wrong{border-color:var(--bad)}
+.qcard .n{font-family:var(--f-mono);color:var(--muted);font-size:.85rem}
+.qcard .vote{display:flex;gap:.35rem}
+.qcard .vote .btn{font-size:.82rem;padding:.28rem .7rem}
+.qcard .ans{grid-column:2 / -1;font-size:.92rem;border-top:1px solid var(--line);padding-top:.5rem;animation:fade .4s ease both}
+.qcard .ans b.yes{color:var(--good)} .qcard .ans b.no{color:var(--bad)}
+@media (max-width:520px){.qcard{grid-template-columns:2rem minmax(0,1fr)}.qcard .vote{grid-column:2}}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.score .track{height:.7rem}
+.score .seg{background:var(--good)}
+
+.ticket{display:grid;gap:.6rem;max-width:70ch}
+.ticket ol{margin:0;padding-left:1.3rem;display:grid;gap:.4rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer .wrap{padding-block:1.5rem 2.5rem}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="meta">
+        <span class="pill strong">Session 1 of 20</span>
+        <span class="pill">Unit 1 · Data Mining Concepts</span>
+        <span class="pill">90 min · Classroom</span>
+      </div>
+      <h1>What is data mining, and why should a manager care?</h1>
+      <p class="lead">Every idea in this session comes with a live chart you can play with. Spot patterns in shop bills, watch data flow through the knowledge discovery process, and try the four kinds of data mining yourself.</p>
+    </div>
+    <figure class="sift" style="margin:0" aria-label="Animation: records being sifted for patterns">
+      <canvas id="siftCanvas"></canvas>
+      <div class="counters"><span>Records scanned <b id="scanCount">0</b></span><span>Patterns kept <b class="g" id="goldCount">0</b></span></div>
+    </figure>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside class="agenda" aria-label="Session agenda">
+    <h2>In this session</h2>
+    <ol id="agendaList">
+      <li><a href="#objectives"><span class="t">before</span><span>Objectives and prep</span></a></li>
+      <li><a href="#orientation"><span class="t">00–10</span><span>Course orientation</span></a></li>
+      <li><a href="#warmup"><span class="t">10–22</span><span>Warm-up: spot the pattern</span></a></li>
+      <li><a href="#definition"><span class="t">22–38</span><span>What data mining is</span></a></li>
+      <li><a href="#process"><span class="t">38–55</span><span>KDD and CRISP-DM</span></a></li>
+      <li><a href="#tasks"><span class="t">55–75</span><span>Four tasks, live demos</span></a></li>
+      <li><a href="#quiz"><span class="t">75–85</span><span>Is it data mining?</span></a></li>
+      <li><a href="#wrap"><span class="t">85–90</span><span>Wrap-up and exit ticket</span></a></li>
+    </ol>
+    <p class="total">Total 90 min</p>
+  </aside>
+
+  <main>
+    <!-- OBJECTIVES -->
+    <section class="block" id="objectives">
+      <div class="block-head"><span class="eyebrow">Start here</span><h2>What you will learn</h2></div>
+      <div class="obj">
+        <div><span>LO1</span>Define data mining and name the four properties a useful pattern must have.</div>
+        <div><span>LO2</span>Tell data mining apart from queries, reports and descriptive statistics.</div>
+        <div><span>LO3</span>List the KDD steps and the six CRISP-DM phases in order.</div>
+        <div><span>LO4</span>Match a business problem to a task: classification, numeric prediction, clustering or association.</div>
+      </div>
+    </section>
+
+    <!-- ORIENTATION -->
+    <section class="block" id="orientation">
+      <div class="block-head"><span class="eyebrow">00–10 min</span><h2>Course orientation</h2></div>
+      <p class="prose">This is a 2-credit core course of 30 hours: 20 in the classroom and 10 in the lab with <b>Weka</b>, a free data mining workbench. A third of your time is hands-on, and the final exam is practical, so every lab counts. From session 6, bring a laptop and keep a lab file.</p>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Hours per unit</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Classroom</span><span><i style="background:var(--ore)"></i>Lab</span></div></div>
+        <div class="hbars grow" id="hoursChart"></div>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>How the 100 marks are earned</h3><span class="caption">Hover or tap a block</span></div>
+        <div class="marks" id="marksBar"></div>
+        <p class="caption" id="marksInfo">The final exam is a 40-mark practical in Weka, so lab work counts.</p>
+      </div>
+    </section>
+
+    <!-- WARMUP -->
+    <section class="block" id="warmup">
+      <div class="block-head"><span class="eyebrow">10–22 min</span><h2>Warm-up: spot the pattern</h2></div>
+      <p class="prose">Here are eight bills from a neighbourhood kirana store. Take two minutes: <b>what tends to be bought together?</b> Then reveal the answer, and add your own bills to see the patterns shift.</p>
+      <div class="exhibit">
+        <div class="baskets" id="baskets"></div>
+        <div class="builder">
+          <span class="caption">Build a new bill: pick items, then add it.</span>
+          <div class="chips" id="chips"></div>
+          <div class="toolbar">
+            <button class="btn primary" id="addBill" disabled>Add bill</button>
+            <button class="btn" id="resetBills">Reset to 8 bills</button>
+            <button class="btn" id="revealBtn" aria-pressed="false">Reveal the patterns</button>
+          </div>
+        </div>
+      </div>
+      <div class="exhibit findings" id="findings" hidden>
+        <div class="exhibit-head"><h3>When a bill has the first item, how often does it also have the second?</h3><span class="caption">Updates live as bills are added</span></div>
+        <div class="hbars" id="confChart"></div>
+        <p class="finding" id="find1"></p>
+        <p class="finding b" id="find2"></p>
+        <p class="prose">You just did data mining by hand. With 8 bills, eyes are enough. A supermarket chain has millions of bills a day across thousands of products. That is why we need algorithms.</p>
+      </div>
+    </section>
+
+    <!-- DEFINITION -->
+    <section class="block" id="definition">
+      <div class="block-head"><span class="eyebrow">22–38 min</span><h2>What data mining is</h2></div>
+      <div class="exhibit def">
+        <p class="big">Data mining is the process of discovering <em>useful patterns</em> in large amounts of data, automatically or semi-automatically, so that they lead to an advantage, usually an economic one.</p>
+        <p class="caption">Adapted from Witten &amp; Frank, Chapter 1. Fayyad et al. (1996) add that a pattern worth finding is valid, novel, useful and understandable.</p>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Pattern checker: does it pass all four tests?</h3><span class="caption">Pick a pattern</span></div>
+        <div class="choices" id="choices"></div>
+        <div class="props" id="props"></div>
+        <p class="verdict" id="verdict"></p>
+      </div>
+      <h3>What data mining is not</h3>
+      <div class="compare">
+        <div><span class="eyebrow">Query / report</span><b>"How many units did store 12 sell last month?"</b>The question and answer are known. It is a lookup.</div>
+        <div><span class="eyebrow">Descriptive statistics</span><b>"What is the average bill value?"</b>Summarises the data you have. It finds no hidden structure.</div>
+        <div class="dmc"><span class="eyebrow" style="color:var(--ore)">Data mining</span><b>"Which customers are likely to stop buying next quarter?"</b>The answer is a pattern learned from past data and applied to new cases.</div>
+      </div>
+      <div class="prose">
+        <h3>Why now? Three forces</h3>
+        <ul>
+          <li><b>Data is cheap to collect.</b> Every UPI payment, app tap, loyalty card swipe and call record is stored.</li>
+          <li><b>Computing is cheap.</b> Algorithms that once needed a mainframe now run on a laptop.</li>
+          <li><b>Competition is data-driven.</b> Firms that learn from their data out-price, out-target and out-serve those that do not.</li>
+        </ul>
+        <p>The name comes from gold mining, as the animation at the top shows: tonnes of rock are sifted for a few grams of gold. Most records are ordinary. The value is in the rare pattern.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="block" id="process">
+      <div class="block-head"><span class="eyebrow">38–55 min</span><h2>The process: KDD and CRISP-DM</h2></div>
+      <p class="prose">Running an algorithm is one step in a longer process. In the research view, <b>Knowledge Discovery in Databases (KDD)</b>, a million raw records are narrowed down to a few insights a manager can act on.</p>
+      <div class="exhibit kdd">
+        <div class="exhibit-head"><h3>KDD: from raw records to knowledge</h3>
+          <div class="toolbar"><button class="btn" id="kddPause" aria-pressed="false">Pause</button></div></div>
+        <canvas id="kddCanvas"></canvas>
+        <div class="kdd-cols">
+          <div><b>Raw data</b><span>10,00,000 records</span></div>
+          <div><b>Selection</b><span>4,00,000 relevant</span></div>
+          <div><b>Pre-processing</b><span>3,70,000 clean</span></div>
+          <div><b>Transform</b><span>25 useful fields</span></div>
+          <div class="dm"><b>Data mining</b><span>12 patterns</span></div>
+          <div><b>Interpret</b><span>3 insights</span></div>
+        </div>
+        <p class="caption">Illustrative numbers. Each dot is a batch of records; dots that fall away were filtered out at that step. Gold dots are patterns.</p>
+      </div>
+      <p class="prose">Industry follows <b>CRISP-DM</b> (Cross-Industry Standard Process for Data Mining), which starts and ends with the business. Press <b>Play the cycle</b>, or click any phase. The example throughout: <b>a telecom operator that wants to reduce prepaid customer churn.</b></p>
+      <div class="exhibit">
+        <div class="crisp">
+          <div style="display:grid;gap:.6rem">
+            <svg viewBox="0 0 300 300" role="group" aria-label="CRISP-DM cycle" id="crispSvg">
+              <circle class="ring" cx="150" cy="150" r="105"></circle>
+              <circle class="core" cx="150" cy="150" r="36"></circle>
+              <text class="coretext" x="150" y="154" text-anchor="middle">DATA</text>
+            </svg>
+            <div class="toolbar" style="justify-content:center"><button class="btn primary" id="crispPlay" aria-pressed="false">Play the cycle</button></div>
+            <div class="progress"><i id="crispProg"></i></div>
+          </div>
+          <div class="panel" id="crispPanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="block" id="tasks">
+      <div class="block-head"><span class="eyebrow">55–75 min</span><h2>Four tasks, live demos</h2></div>
+      <p class="prose">Every business question maps to one of four task families. Try each demo below, then click a row of the table to see which demo matches that business problem.</p>
+      <div class="exhibit">
+        <div class="tabs" role="tablist" id="taskTabs">
+          <button class="tab" role="tab" aria-selected="true" data-t="cls">Classification</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="reg">Numeric prediction</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="clu">Clustering</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="asc">Association</button>
+        </div>
+
+        <div class="tabpanel" id="p-cls" role="tabpanel">
+          <p><b>Question:</b> should the bank approve this loan? Each dot is a past applicant. The bank approves anyone whose EMIs take up less than the threshold share of income. Drag the threshold and watch the mistakes change.</p>
+          <div class="legend"><span><i style="background:var(--good);border-radius:50%"></i>Repaid</span><span><i style="background:var(--bad);transform:rotate(45deg)"></i>Defaulted</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>Approved zone</span></div>
+          <div class="svgbox"><svg id="clsSvg" viewBox="0 0 440 300"></svg></div>
+          <div class="slider"><label for="clsT">Approve if EMI share below</label><input type="range" id="clsT" min="10" max="75" value="60"><output id="clsTv">60%</output></div>
+          <div class="toolbar"><button class="btn primary" id="clsBest">Find the best threshold</button></div>
+          <div class="stats" id="clsStats"></div>
+        </div>
+
+        <div class="tabpanel" id="p-reg" role="tabpanel" hidden>
+          <p><b>Question:</b> how much will a new store sell each month? Each dot is an existing store. Fit a line through them, then use it to predict sales for a store size the chain is considering.</p>
+          <div class="svgbox"><svg id="regSvg" viewBox="0 0 440 300"></svg></div>
+          <div class="toolbar"><button class="btn primary" id="regFit">Fit the line</button><button class="btn" id="regReset">Reset</button><span class="mono muted" id="regEq">Line not fitted yet</span></div>
+          <div class="slider"><label for="regX">New store size</label><input type="range" id="regX" min="500" max="3000" step="50" value="1800" disabled><output id="regXv">1,800 sq ft</output></div>
+          <div class="stats" id="regStats"></div>
+        </div>
+
+        <div class="tabpanel" id="p-clu" role="tabpanel" hidden>
+          <p><b>Question:</b> what kinds of customers does the store have? Nobody has labelled them. The k-means algorithm places k centres, assigns each customer to the nearest, moves each centre to the middle of its group, and repeats.</p>
+          <div class="toolbar"><span class="mono muted">Number of groups k:</span>
+            <button class="btn" data-k="2" aria-pressed="false">2</button><button class="btn" data-k="3" aria-pressed="true">3</button><button class="btn" data-k="4" aria-pressed="false">4</button>
+            <button class="btn primary" id="cluRun">Run k-means</button><span class="mono muted" id="cluIter"></span></div>
+          <div class="svgbox"><svg id="cluSvg" viewBox="0 0 440 300"></svg></div>
+          <div class="tbl" id="cluTable" hidden></div>
+        </div>
+
+        <div class="tabpanel" id="p-asc" role="tabpanel" hidden>
+          <p><b>Question:</b> which products are bought together? This grid counts how many bills contain each pair, using the bills from the warm-up (including any you added). Darker means more often together. Tap a cell.</p>
+          <div class="svgbox"><svg id="ascSvg" viewBox="0 0 400 330"></svg></div>
+          <p class="mono" id="ascInfo">Tap a cell to read it.</p>
+        </div>
+      </div>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Industry</th><th>Business question</th><th>Task</th><th>Data used</th></tr></thead>
+          <tbody id="appRows">
+            <tr class="task-row" data-t="asc"><td>Retail</td><td>Which products sell together, and how should we place or bundle them?</td><td><span class="tag-task">Association</span></td><td>Point-of-sale bills</td></tr>
+            <tr class="task-row" data-t="cls"><td>Banking</td><td>Will this loan applicant repay?</td><td><span class="tag-task">Classification</span></td><td>Past loans, income, credit history</td></tr>
+            <tr class="task-row" data-t="cls"><td>Telecom</td><td>Which subscribers will leave next month?</td><td><span class="tag-task">Classification</span></td><td>Recharges, usage, complaints</td></tr>
+            <tr class="task-row" data-t="cls"><td>Payments</td><td>Is this card or UPI transaction fraudulent?</td><td><span class="tag-task">Classification</span></td><td>Transaction logs, device, location</td></tr>
+            <tr class="task-row" data-t="clu"><td>Marketing</td><td>What natural customer segments do we have?</td><td><span class="tag-task">Clustering</span></td><td>Demographics, purchase behaviour</td></tr>
+            <tr class="task-row" data-t="reg"><td>Retail real estate</td><td>What will a new store sell per month?</td><td><span class="tag-task">Numeric prediction</span></td><td>Store size, location, footfall</td></tr>
+            <tr class="task-row" data-t="reg"><td>Insurance</td><td>What claim amount should we expect for this policy?</td><td><span class="tag-task">Numeric prediction</span></td><td>Policy details, past claims</td></tr>
+            <tr class="task-row" data-t="asc"><td>E-commerce</td><td>What should we recommend to this shopper?</td><td><span class="tag-task">Association</span></td><td>Browsing and purchase history</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h3>Case to discuss: preparing for a hurricane</h3>
+        <p>In 2004 the <i>New York Times</i> reported that Walmart studied past sales before hurricanes and found that, along with torches, sales of strawberry Pop-Tarts rose sharply. Stores stocked up before the next storm. Which of the four tests does this pattern pass? What is the Indian equivalent before a monsoon or Diwali?</p>
+        <h3>Ethics and privacy</h3>
+        <p>Mining personal data raises real questions of consent, fairness and transparency. In the loan demo, what if the threshold quietly penalised one group of people? India's Digital Personal Data Protection Act, 2023 sets rules on how personal data may be processed. A good analyst asks "should we?" as well as "can we?"</p>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="block" id="quiz">
+      <div class="block-head"><span class="eyebrow">75–85 min</span><h2>Activity: is it data mining?</h2></div>
+      <p class="prose">Decide whether each scenario is data mining, then click your answer to check it.</p>
+      <div class="exhibit">
+        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="scoreBar" style="width:0"></div></div><span id="scoreTxt">0 / 0</span></div>
+        <div class="quiz" id="quizList"></div>
+        <div class="toolbar"><button class="btn" id="quizReset">Reset votes</button></div>
+      </div>
+    </section>
+
+    <!-- WRAP -->
+    <section class="block" id="wrap">
+      <div class="block-head"><span class="eyebrow">85–90 min</span><h2>Wrap-up and exit ticket</h2></div>
+      <div class="prose">
+        <h3>Five things to remember</h3>
+        <ol>
+          <li>Data mining finds patterns that are valid, novel, useful and understandable.</li>
+          <li>It is not the same as a query, a report or a summary statistic.</li>
+          <li>It is one step in a process: KDD in research, CRISP-DM in industry.</li>
+          <li>Every project starts with a business question, not with an algorithm.</li>
+          <li>Four task families: classification, numeric prediction, clustering, association.</li>
+        </ol>
+      </div>
+      <div class="exhibit ticket">
+        <h3>Check yourself before you leave</h3>
+        <ol>
+          <li>Define data mining in one sentence, in your own words.</li>
+          <li>Write the six CRISP-DM phases in order.</li>
+          <li>Give one data mining application from an industry you know and name its task family.</li>
+        </ol>
+      </div>
+      <div class="prose">
+        <h3>Before session 2</h3>
+        <ul>
+          <li>Read Witten &amp; Frank, Chapter 1, sections 1.1 to 1.3.</li>
+          <li>Find one news article about a company using data to make a decision. Be ready to explain it in one minute.</li>
+          <li>Next session: <b>input to data mining</b>: instances, attributes, attribute types and the ARFF file format.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">Data Mining (T3397) · Session 1 of 20 · Reference: Ian H. Witten &amp; Eibe Frank, <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, Morgan Kaufmann. Charts in the demos use made-up example data.</div></footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS='http://www.w3.org/2000/svg';
+function $(id){return document.getElementById(id)}
+function S(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function tween(dur,fn,done){if(RM){fn(1);if(done)done();return}var s=performance.now();function f(n){var t=Math.min(1,(n-s)/dur);fn(ease(t));if(t<1)requestAnimationFrame(f);else if(done)done()}requestAnimationFrame(f)}
+function fmtIN(n){return Math.round(n).toLocaleString('en-IN')}
+var tokCache={};
+function tok(n){if(!(n in tokCache))tokCache[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return tokCache[n]}
+function resetTok(){tokCache={}}
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',resetTok);
+new MutationObserver(resetTok).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function canvasFit(cv){var dpr=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.height}}
+function onVisible(el,cb){if(!('IntersectionObserver' in window)){cb(true);return}new IntersectionObserver(function(es){es.forEach(function(e){cb(e.isIntersecting)})}).observe(el)}
+function hexA(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(function(c){return c+c}).join('');var n=parseInt(hex,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+
+
+/* Agenda highlight */
+var links=[].slice.call(document.querySelectorAll('#agendaList a'));
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('section.block').forEach(function(s){io.observe(s)})}
+
+/* Hero sift animation */
+(function(){
+  var cv=$('siftCanvas'),G,parts=[],pile=[],scanned=0,found=0,run=false,r=rng(3),buckets={};
+  function size(){G=canvasFit(cv)}
+  size();window.addEventListener('resize',function(){size();if(RM)still()});
+  var sieveFrac=.66;
+  function spawn(){parts.push({x:6+r()*(G.w-12),y:-4,vy:.9+r()*1.4,gold:r()<.035})}
+  function settle(p){var b=Math.floor(p.x/9),n=buckets[b]||0;buckets[b]=n+1;pile.push({x:b*9+4.5,y:G.h*sieveFrac-5-n*7,t:0});found++}
+  function draw(){
+    var c=G.ctx,w=G.w,h=G.h,sy=h*sieveFrac;c.clearRect(0,0,w,h);
+    c.fillStyle=tok('--muted');c.font='10px '+tok('--f-mono');c.fillText('RAW RECORDS',4,12);c.fillText('PASS THROUGH',4,h-6);
+    c.fillStyle=tok('--ore');c.fillText('PATTERNS STAY ON THE SIEVE',4,sy+16);
+    c.strokeStyle=tok('--accent');c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(0,sy);c.lineTo(w,sy);c.stroke();c.setLineDash([]);
+    var rock=tok('--rock'),ore=tok('--ore');
+    parts.forEach(function(p){c.beginPath();c.fillStyle=p.gold?ore:rock;c.arc(p.x,p.y,p.gold?3.2:1.7,0,7);c.fill()});
+    pile.forEach(function(p){p.t=Math.min(1,p.t+.08);c.beginPath();c.fillStyle=ore;c.arc(p.x,p.y,3.4,0,7);c.fill();if(p.t<1){c.strokeStyle=hexA(ore.length>6?ore:'#f0b648',1-p.t);c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,3.4+10*p.t,0,7);c.stroke()}});
+  }
+  function step(){
+    if(!run)return;
+    for(var i=0;i<3;i++)spawn();
+    var sy=G.h*sieveFrac;
+    parts=parts.filter(function(p){p.y+=p.vy;p.vy+=.03;if(p.gold&&p.y>=sy-4){settle(p);return false}if(p.y>G.h+4){scanned+=137;return false}return true});
+    if(pile.length>38){pile=[];buckets={}}
+    $('scanCount').textContent=fmtIN(scanned);$('goldCount').textContent=found;
+    draw();requestAnimationFrame(step);
+  }
+  function still(){parts=[];pile=[];buckets={};for(var i=0;i<160;i++){var gold=r()<.05;var p={x:6+r()*(G.w-12),y:r()*G.h,vy:0,gold:gold};if(gold)settle(p);else parts.push(p)}scanned=128430;draw();$('scanCount').textContent=fmtIN(scanned);$('goldCount').textContent=found}
+  if(RM){still();return}
+  onVisible(cv,function(v){if(v&&!run){run=true;requestAnimationFrame(step)}else if(!v)run=false});
+})();
+
+/* Hours chart */
+(function(){
+  var units=[['Data Mining Concepts',4,0,'1–3'],['Basic Algorithms',4,0,'3–6'],['Introduction to Weka',4,2,'6–9'],['Training and Testing',2,0,'10–11'],['Decision Trees',2,4,'11–15'],['Data Transformations',2,2,'15–18'],['Boosting and Bagging',2,2,'18–20']];
+  var box=$('hoursChart');
+  units.forEach(function(u,i){
+    var row=document.createElement('div');row.className='hrow';
+    row.innerHTML='<span class="lbl" title="'+u[0]+'"><small>U'+(i+1)+'</small>'+u[0]+'</span><div class="track"><div class="seg cls" style="width:'+(u[1]/6*100)+'%;animation-delay:'+(i*80)+'ms"></div><div class="seg lab" style="width:'+(u[2]/6*100)+'%;animation-delay:'+(i*80+300)+'ms"></div></div><span class="val">'+u[1]+(u[2]?' + '+u[2]:'')+' h</span>';
+    box.appendChild(row);
+  });
+  var marks=[['Test 1',20,'Units 1–2 · session 6','--accent'],['Test 2',20,'Unit 3 · session 10','--accent'],['Test 3',20,'Units 4–7 · session 20','--accent'],['Weka practical',40,'Final exam · after session 20','--ore']];
+  var mb=$('marksBar'),mi=$('marksInfo');
+  marks.forEach(function(m,i){var d=document.createElement('div');d.tabIndex=0;d.style.flex=m[1];d.style.background='var('+m[3]+')';d.style.opacity=i<3?(.65+i*.15):1;d.style.animationDelay=(i*120)+'ms';d.innerHTML=m[0]+'<small>'+m[1]+' marks</small>';
+    function info(){mi.textContent=m[0]+': '+m[1]+' marks, '+m[2]+'.'}
+    d.addEventListener('mouseenter',info);d.addEventListener('focus',info);d.addEventListener('click',info);mb.appendChild(d)});
+})();
+
+/* Warm-up baskets + confidence + association grid shared data */
+var ITEMS=['Bread','Butter','Milk','Tea','Sugar','Biscuits','Eggs','Jam'];
+var ORIG=[['Bread','Butter','Milk'],['Bread','Butter'],['Milk','Tea','Sugar'],['Bread','Butter','Eggs'],['Tea','Sugar','Biscuits'],['Bread','Milk'],['Bread','Butter','Jam'],['Tea','Sugar','Milk']];
+var bills=ORIG.map(function(b){return b.slice()});
+var RULES=[['Bread','Butter'],['Tea','Sugar'],['Sugar','Tea'],['Milk','Bread'],['Tea','Biscuits'],['Butter','Jam']];
+function conf(a,b){var na=0,nab=0;bills.forEach(function(x){if(x.indexOf(a)>-1){na++;if(x.indexOf(b)>-1)nab++}});return{na:na,nab:nab,c:na?nab/na:0}}
+var bw=$('baskets'),revealed=false,lastLen=0;
+function renderBaskets(){
+  bw.innerHTML='';
+  bills.forEach(function(b,i){
+    var d=document.createElement('div');d.className='basket'+(i>=ORIG.length&&i>=lastLen-1&&i===bills.length-1?' new':'');
+    var bb=b.indexOf('Bread')>-1&&b.indexOf('Butter')>-1,ts=b.indexOf('Tea')>-1&&b.indexOf('Sugar')>-1;
+    d.innerHTML='<span class="id">Bill #'+(101+i)+(i>=ORIG.length?' · added':'')+'</span><div class="items">'+b.map(function(it){var c='item';if(bb&&(it==='Bread'||it==='Butter'))c+=' hit-a';if(ts&&(it==='Tea'||it==='Sugar'))c+=' hit-b';return '<span class="'+c+'">'+it+'</span>'}).join('')+'</div>';
+    bw.appendChild(d)});
+  lastLen=bills.length;
+}
+var confBox=$('confChart'),confRows=[];
+RULES.forEach(function(r){var row=document.createElement('div');row.className='hrow';row.innerHTML='<span class="lbl">'+r[0]+' → '+r[1]+'</span><div class="track"><div class="seg conf" style="width:0%"></div></div><span class="val"></span>';confBox.appendChild(row);confRows.push(row)});
+function renderConf(){
+  RULES.forEach(function(r,i){var k=conf(r[0],r[1]),row=confRows[i],seg=row.querySelector('.seg');seg.style.width=(k.c*100)+'%';seg.classList.toggle('hi',k.c>=.75);row.querySelector('.val').textContent=k.nab+'/'+k.na+' · '+Math.round(k.c*100)+'%'});
+  var a=conf('Bread','Butter'),b=conf('Tea','Sugar');
+  $('find1').innerHTML='<b>Bread → Butter.</b> Bread is in '+a.na+' of '+bills.length+' bills; '+a.nab+' of those also have butter. That is <span class="mono">'+Math.round(a.c*100)+'%</span> of the time.';
+  $('find2').innerHTML='<b>Tea → Sugar.</b> Tea is in '+b.na+' bills; '+b.nab+' have sugar too: <span class="mono">'+Math.round(b.c*100)+'%</span>.';
+}
+var picked={},chips=$('chips');
+ITEMS.forEach(function(it){var c=document.createElement('button');c.className='chip';c.textContent=it;c.setAttribute('aria-pressed','false');c.addEventListener('click',function(){picked[it]=!picked[it];c.setAttribute('aria-pressed',!!picked[it]);$('addBill').disabled=!Object.keys(picked).some(function(k){return picked[k]})});chips.appendChild(c)});
+$('addBill').addEventListener('click',function(){var b=ITEMS.filter(function(k){return picked[k]});if(!b.length)return;bills.push(b);picked={};chips.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false')});this.disabled=true;renderBaskets();renderConf();renderAsc(false)});
+$('resetBills').addEventListener('click',function(){bills=ORIG.map(function(b){return b.slice()});lastLen=0;renderBaskets();renderConf();renderAsc(false)});
+var rb=$('revealBtn'),fd=$('findings');
+rb.addEventListener('click',function(){revealed=!revealed;bw.classList.toggle('reveal-on',revealed);fd.hidden=!revealed;rb.setAttribute('aria-pressed',revealed);rb.textContent=revealed?'Hide the patterns':'Reveal the patterns';if(revealed){confRows.forEach(function(r){r.querySelector('.seg').style.width='0%'});requestAnimationFrame(function(){requestAnimationFrame(renderConf)})}});
+renderBaskets();
+
+/* Pattern checker */
+(function(){
+  var P=['Valid','Novel','Useful','Understandable'];
+  var cases=[
+    {t:'Prepaid users whose data use drops by 40% in a month often switch operator within 30 days.',v:[1,1,1,1],r:['Holds on next quarter’s data too.','The marketing team did not know this signal.','Send a retention offer before they leave.','A manager can explain it in one line.']},
+    {t:'Umbrella sales go up on rainy days.',v:[1,0,1,1],r:['True every monsoon.','Everyone already knows it. Nothing new.','Helps stocking, a little.','Perfectly clear.']},
+    {t:'Customers whose names start with “A” spent more last Tuesday.',v:[0,1,0,1],r:['A coincidence in one week of data. It will not repeat.','Surprising, but only because it is random.','Nobody can act on it.','Easy to read, but meaningless.']},
+    {t:'A complex model gives each customer a risk score, but nobody can say why.',v:[1,1,1,0],r:['Tested and accurate on new data.','Finds risks nobody spotted.','Scores can guide decisions.','A manager cannot explain it to a customer or a regulator.']}
+  ];
+  var ch=$('choices'),pr=$('props'),vd=$('verdict'),btns=[];
+  cases.forEach(function(c,i){var b=document.createElement('button');b.className='choice';b.textContent=c.t;b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){show(i)});ch.appendChild(b);btns.push(b)});
+  function show(i){
+    btns.forEach(function(b,j){b.setAttribute('aria-pressed',i===j)});
+    var c=cases[i];pr.innerHTML='';
+    P.forEach(function(p,j){var d=document.createElement('div');d.className='prop flip '+(c.v[j]?'yes':'no');d.style.animationDelay=(j*140)+'ms';d.innerHTML='<span class="h">'+p+'<span class="mk">'+(c.v[j]?'✓ pass':'✗ fail')+'</span></span><span>'+c.r[j]+'</span>';pr.appendChild(d)});
+    var all=c.v.every(Boolean);vd.className='verdict '+(all?'yes':'no');vd.textContent=all?'Passes all four tests: a pattern worth acting on.':'Fails at least one test: not a useful data mining result.';
+  }
+  show(0);
+})();
+
+/* KDD flow */
+(function(){
+  var cv=$('kddCanvas'),G,parts=[],run=false,paused=false,r=rng(9);
+  var drop=[0,.55,.08,.05,.96,.55];
+  function size(){G=canvasFit(cv)}size();window.addEventListener('resize',function(){size();if(RM)still()});
+  function colFor(st){return st>=5?tok('--ore'):st>=4?tok('--ore'):st>=2?tok('--accent'):tok('--rock')}
+  function spawn(){parts.push({x:-4,y:24+r()*(G.h-48),vx:1.1+r()*.6,st:0,fall:false,a:1,vy:0})}
+  function draw(){
+    var c=G.ctx,w=G.w,h=G.h;c.clearRect(0,0,w,h);
+    for(var k=1;k<6;k++){var gx=w*k/6;c.strokeStyle=k===4||k===5?tok('--ore'):tok('--line');c.lineWidth=k===4?2:1;c.setLineDash([4,4]);c.beginPath();c.moveTo(gx,8);c.lineTo(gx,h-8);c.stroke()}
+    c.setLineDash([]);c.fillStyle=hexA(tok('--ore').length>6?tok('--ore'):'#f0b648',.08);c.fillRect(w*4/6,0,w/6,h);
+    parts.forEach(function(p){c.globalAlpha=p.a;c.beginPath();c.fillStyle=colFor(p.st);var rad=p.st>=5?4.2:p.st>=4?3.6:1.9;c.arc(p.x,p.y,rad,0,7);c.fill();if(p.st>=5&&!p.fall){c.strokeStyle=tok('--ore');c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,7,0,7);c.stroke()}});
+    c.globalAlpha=1;
+  }
+  function step(){
+    if(!run)return;
+    if(!paused){
+      for(var i=0;i<4;i++)spawn();
+      var w=G.w;
+      parts=parts.filter(function(p){
+        if(p.fall){p.vy+=.15;p.y+=p.vy;p.x+=p.vx*.3;p.a-=.03;return p.a>0}
+        p.x+=p.vx*(p.st>=4?.7:1);
+        var nst=Math.min(5,Math.floor(p.x/(w/6)));
+        if(nst>p.st){p.st=nst;if(r()<drop[nst]){p.fall=true;p.vy=.5}else if(nst>=4){p.y+=(G.h/2-p.y)*.25}}
+        return p.x<w+8});
+      draw();
+    }
+    requestAnimationFrame(step);
+  }
+  function still(){parts=[];var w=G.w;for(var i=0;i<300;i++){var x=r()*w,st=Math.floor(x/(w/6)),keep=1;for(var k=1;k<=st;k++)keep*=1-drop[k];if(r()<keep*1.3)parts.push({x:x,y:24+r()*(G.h-48),st:st,a:1})}draw()}
+  if(RM){still();$('kddPause').hidden=true;return}
+  onVisible(cv,function(v){if(v&&!run){run=true;requestAnimationFrame(step)}else if(!v)run=false});
+  $('kddPause').addEventListener('click',function(){paused=!paused;this.setAttribute('aria-pressed',paused);this.textContent=paused?'Play':'Pause'});
+})();
+
+/* CRISP-DM */
+(function(){
+  var phases=[
+    {n:'Business understanding',s:'Business\nunderstanding',q:'What problem are we solving, and how will we know we succeeded?',d:'Agree objectives with managers, define success, list constraints and costs.',e:'Goal: cut monthly prepaid churn from 4% to 3%. A retention offer costs ₹50 per customer.',o:'Project plan and success criteria'},
+    {n:'Data understanding',s:'Data\nunderstanding',q:'What data do we have, and is it any good?',d:'Collect data, explore it, check quality, form first hypotheses.',e:'Recharge history, call and data usage, complaints and tenure for 2 lakh subscribers. 6% have missing usage data.',o:'Data quality report'},
+    {n:'Data preparation',s:'Data\npreparation',q:'How do we turn raw data into a table a model can learn from?',d:'Select, clean, build new attributes, merge sources.',e:'One row per subscriber, with new attributes such as "days since last recharge". Label: churned yes or no.',o:'Modelling dataset (usually the longest phase)'},
+    {n:'Modeling',s:'Modeling',q:'Which technique finds the pattern best?',d:'Choose techniques, build models, tune settings.',e:'Try a decision tree, Naive Bayes and a bagged ensemble in Weka.',o:'Candidate models'},
+    {n:'Evaluation',s:'Evaluation',q:'Does the model meet the business goal, not just an accuracy number?',d:'Test on unseen data, check against business criteria, decide go or no-go.',e:'The tree catches 70% of churners within the riskiest 10% of customers. Offers to that group pay for themselves.',o:'Approved model and findings'},
+    {n:'Deployment',s:'Deployment',q:'How does the model reach daily decisions?',d:'Roll out, monitor, maintain and report.',e:'Score every subscriber weekly; the CRM sends offers to the riskiest 5%. Retrain each quarter.',o:'Live system and monitoring plan'}
+  ];
+  var svg=$('crispSvg'),panel=$('crispPanel'),nodes=[],R=105,cx=150,cy=150,cur=0,orbA=-90;
+  function pt(a){var t=a*Math.PI/180;return[cx+R*Math.cos(t),cy+R*Math.sin(t)]}
+  // dashed back-arc from Evaluation (210deg) to Business understanding (-90deg) inside the ring
+  var e=pt(150),b=pt(-90);S('path',{class:'back',d:'M'+(cx+(e[0]-cx)*.62)+' '+(cy+(e[1]-cy)*.62)+' Q '+(cx-30)+' '+(cy-20)+' '+(cx+(b[0]-cx)*.62)+' '+(cy+(b[1]-cy)*.62)},svg);
+  // arrowheads on ring between nodes
+  for(var i=0;i<6;i++){var a=-90+i*60+30,p=pt(a),rot=a+90;S('path',{d:'M-4 -4 L4 0 L-4 4',fill:'none',stroke:'var(--muted)','stroke-width':1.5,transform:'translate('+p[0]+' '+p[1]+') rotate('+rot+')'},svg)}
+  var orb=S('circle',{class:'orb',r:6,cx:pt(-90)[0],cy:pt(-90)[1]},svg);
+  phases.forEach(function(ph,i){
+    var p=pt(-90+i*60),g=S('g',{class:'node',tabindex:0,role:'button','aria-label':'Phase '+(i+1)+': '+ph.n},svg);
+    S('circle',{cx:p[0],cy:p[1],r:39},g);
+    var ls=ph.s.split('\n');ls.forEach(function(l,j){var t=S('text',{x:p[0],y:p[1]+4+(j-(ls.length-1)/2)*13,'text-anchor':'middle'},g);t.textContent=l});
+    g.addEventListener('click',function(){stop();show(i)});
+    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();stop();show(i)}});
+    nodes.push(g)});
+  svg.appendChild(orb);
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function show(i){
+    var from=orbA,to=-90+i*60;if(to<from)to+=360;var dist=to-from;
+    tween(Math.max(250,dist*6),function(t){var a=from+dist*t,p=pt(a);orb.setAttribute('cx',p[0]);orb.setAttribute('cy',p[1])},function(){orbA=(-90+i*60)});
+    cur=i;nodes.forEach(function(n,j){n.setAttribute('class','node'+(j===i?' on':''))});
+    var ph=phases[i];panel.classList.remove('swap');void panel.offsetWidth;panel.classList.add('swap');
+    panel.innerHTML='<span class="eyebrow">Phase '+(i+1)+' of 6</span><h3>'+esc(ph.n)+'</h3><p class="q">'+esc(ph.q)+'</p><dl><dt>What you do</dt><dd>'+esc(ph.d)+'</dd><dt>Telecom churn</dt><dd>'+esc(ph.e)+'</dd><dt>Output</dt><dd>'+esc(ph.o)+'</dd></dl><div class="toolbar"><button class="btn" id="cPrev">← Previous</button><button class="btn" id="cNext">Next phase →</button></div>';
+    $('cPrev').onclick=function(){stop();show((i+5)%6)};$('cNext').onclick=function(){stop();show((i+1)%6)};
+  }
+  var timer=null,prog=$('crispProg'),play=$('crispPlay'),t0=0,DUR=5000;
+  function tick(){if(!timer)return;var t=(performance.now()-t0)/DUR;prog.style.width=Math.min(100,t*100)+'%';if(t>=1){t0=performance.now();show((cur+1)%6)}timer=requestAnimationFrame(tick)}
+  function stop(){if(timer)cancelAnimationFrame(timer);timer=null;prog.style.width='0';play.setAttribute('aria-pressed','false');play.textContent='Play the cycle'}
+  play.addEventListener('click',function(){if(timer){stop();return}play.setAttribute('aria-pressed','true');play.textContent='Pause';t0=performance.now();timer=requestAnimationFrame(tick)});
+  show(0);
+})();
+
+/* Axes helper */
+function axes(svg,o){
+  var x0=50,x1=420,y0=260,y1=20;
+  for(var i=0;i<=o.xt.length-1;i++){var v=o.xt[i],x=x0+(v-o.xmin)/(o.xmax-o.xmin)*(x1-x0);S('line',{class:'grid',x1:x,x2:x,y1:y1,y2:y0},svg);var t=S('text',{x:x,y:y0+14,'text-anchor':'middle'},svg);t.textContent=o.xf?o.xf(v):v}
+  for(i=0;i<o.yt.length;i++){v=o.yt[i];var y=y0-(v-o.ymin)/(o.ymax-o.ymin)*(y0-y1);S('line',{class:'grid',x1:x0,x2:x1,y1:y,y2:y},svg);t=S('text',{x:x0-6,y:y+3,'text-anchor':'end'},svg);t.textContent=o.yf?o.yf(v):v}
+  S('line',{class:'axis',x1:x0,x2:x1,y1:y0,y2:y0},svg);S('line',{class:'axis',x1:x0,x2:x0,y1:y1,y2:y0},svg);
+  t=S('text',{x:(x0+x1)/2,y:292,'text-anchor':'middle'},svg);t.textContent=o.xl;
+  t=S('text',{x:12,y:(y0+y1)/2,'text-anchor':'middle',transform:'rotate(-90 12 '+((y0+y1)/2)+')'},svg);t.textContent=o.yl;
+  return{X:function(v){return x0+(v-o.xmin)/(o.xmax-o.xmin)*(x1-x0)},Y:function(v){return y0-(v-o.ymin)/(o.ymax-o.ymin)*(y0-y1)}};
+}
+function stat(label,val,hl){return '<div class="stat'+(hl?' hl':'')+'"><span>'+label+'</span><b>'+val+'</b></div>'}
+
+/* Classification */
+var CLS=(function(){
+  var svg=$('clsSvg'),r=rng(7),data=[];
+  for(var i=0;i<70;i++){var inc=25+r()*120,emi=5+r()*65,p=1/(1+Math.exp(-((emi-38)/6-(inc-80)/35)));data.push({inc:inc,emi:emi,def:r()<p})}
+  var sc,zone,line,lbl,ptsG,built=false,T=60;
+  function build(){
+    svg.innerHTML='';
+    S('clipPath',{id:'clsClip'},S('defs',{},svg)).appendChild(S('rect',{x:50,y:20,width:370,height:240}));
+    zone=S('rect',{x:50,y:0,width:370,height:0,fill:'var(--accent-soft)','clip-path':'url(#clsClip)'},svg);
+    sc=axes(svg,{xmin:20,xmax:150,ymin:0,ymax:80,xt:[20,50,80,110,140],yt:[0,20,40,60,80],xl:'Monthly income (₹ thousand)',yl:'EMI as % of income',yf:function(v){return v+'%'}});
+    ptsG=S('g',{},svg);
+    data.forEach(function(d,i){var x=sc.X(d.inc),y=sc.Y(d.emi),e;
+      if(d.def)e=S('rect',{x:x-4,y:y-4,width:8,height:8,transform:'rotate(45 '+x+' '+y+')',fill:'var(--bad)'},ptsG);
+      else e=S('circle',{cx:x,cy:y,r:4.5,fill:'var(--good)'},ptsG);
+      e.setAttribute('class','pop');e.style.animationDelay=(i*12)+'ms';d.el=e});
+    line=S('line',{x1:50,x2:420,stroke:'var(--accent)','stroke-width':2.5},svg);
+    lbl=S('text',{x:416,'text-anchor':'end',style:'fill:var(--accent);font-weight:600'},svg);
+    built=true;place(T);
+  }
+  function place(t){var y=sc.Y(t);zone.setAttribute('y',y);zone.setAttribute('height',Math.max(0,260-y));line.setAttribute('y1',y);line.setAttribute('y2',y);lbl.setAttribute('y',y-6);lbl.textContent='approve below '+Math.round(t)+'%'}
+  function metrics(t){var ap=0,apDef=0,rejGood=0,ok=0;data.forEach(function(d){var a=d.emi<t;if(a){ap++;if(d.def)apDef++;else ok++}else{if(!d.def)rejGood++;else ok++}});return{ap:ap,apDef:apDef,rejGood:rejGood,acc:ok/data.length}}
+  function update(t){T=t;$('clsTv').textContent=Math.round(t)+'%';var m=metrics(t);
+    $('clsStats').innerHTML=stat('Approved',m.ap)+stat('Bad loans approved',m.apDef)+stat('Good customers rejected',m.rejGood)+stat('Correct decisions',Math.round(m.acc*100)+'%',true);
+    data.forEach(function(d){d.el.style.opacity=(d.emi<t)?1:.45})}
+  function setT(t,anim){var from=T;if(!anim){place(t);update(t);return}tween(700,function(k){var v=from+(t-from)*k;place(v);update(v);$('clsT').value=Math.round(v)})}
+  $('clsT').addEventListener('input',function(){setT(+this.value,false)});
+  $('clsBest').addEventListener('click',function(){var best=10,bacc=0;for(var t=10;t<=75;t++){var a=metrics(t).acc;if(a>bacc){bacc=a;best=t}}setT(best,true)});
+  return{show:function(){if(!built)build();else{data.forEach(function(d,i){d.el.classList.remove('pop');void d.el.getBBox();d.el.classList.add('pop')})}update(T)}};
+})();
+
+/* Numeric prediction */
+var REG=(function(){
+  var svg=$('regSvg'),r=rng(11),data=[],built=false,sc,line,resG,pred,predLine,predLbl,fitted=false,A,B;
+  for(var i=0;i<28;i++){var a=550+r()*2400,s=2+.006*a+(r()-.5)*4.5;data.push({a:a,s:s})}
+  var n=data.length,ma=0,ms=0;data.forEach(function(d){ma+=d.a;ms+=d.s});ma/=n;ms/=n;
+  var sxy=0,sxx=0;data.forEach(function(d){sxy+=(d.a-ma)*(d.s-ms);sxx+=(d.a-ma)*(d.a-ma)});B=sxy/sxx;A=ms-B*ma;
+  function build(){
+    svg.innerHTML='';
+    sc=axes(svg,{xmin:500,xmax:3000,ymin:0,ymax:24,xt:[500,1000,1500,2000,2500,3000],yt:[0,6,12,18,24],xl:'Store size (sq ft)',yl:'Monthly sales (₹ lakh)',xf:function(v){return v.toLocaleString('en-IN')}});
+    resG=S('g',{},svg);
+    data.forEach(function(d,i){var c=S('circle',{cx:sc.X(d.a),cy:sc.Y(d.s),r:4.5,fill:'var(--c3)',class:'pop'},svg);c.style.animationDelay=(i*25)+'ms'});
+    line=S('line',{stroke:'var(--ore)','stroke-width':3,'stroke-linecap':'round',opacity:0},svg);
+    predLine=S('line',{stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3',opacity:0},svg);
+    pred=S('circle',{r:7,fill:'var(--ore)',stroke:'var(--surface)','stroke-width':2,opacity:0},svg);
+    predLbl=S('text',{style:'fill:var(--ink);font-weight:600',opacity:0},svg);
+    built=true;
+  }
+  function drawLine(a,b){line.setAttribute('x1',sc.X(500));line.setAttribute('y1',sc.Y(a+b*500));line.setAttribute('x2',sc.X(3000));line.setAttribute('y2',sc.Y(a+b*3000))}
+  function predict(){var x=+$('regX').value;$('regXv').textContent=x.toLocaleString('en-IN')+' sq ft';if(!fitted)return;var y=A+B*x;
+    pred.setAttribute('cx',sc.X(x));pred.setAttribute('cy',sc.Y(y));pred.setAttribute('opacity',1);
+    predLine.setAttribute('x1',sc.X(x));predLine.setAttribute('x2',sc.X(x));predLine.setAttribute('y1',260);predLine.setAttribute('y2',sc.Y(y));predLine.setAttribute('opacity',.7);
+    var lx=sc.X(x);predLbl.setAttribute('x',lx>320?lx-10:lx+10);predLbl.setAttribute('text-anchor',lx>320?'end':'start');predLbl.setAttribute('y',sc.Y(y)-12);predLbl.setAttribute('opacity',1);predLbl.textContent='₹'+y.toFixed(1)+' lakh';
+    $('regStats').innerHTML=stat('Store size',x.toLocaleString('en-IN')+' sq ft')+stat('Predicted sales','₹'+y.toFixed(1)+' lakh',true)+stat('Each extra 100 sq ft','+₹'+(B*100).toFixed(2)+' lakh')}
+  function fit(){if(fitted)return;line.setAttribute('opacity',1);
+    var a0=ms,b0=0;
+    tween(1600,function(k){drawLine(a0+(A-a0)*k,b0+(B-b0)*k)},function(){
+      fitted=true;resG.innerHTML='';
+      data.forEach(function(d,i){var l=S('line',{x1:sc.X(d.a),x2:sc.X(d.a),y1:sc.Y(d.s),y2:sc.Y(A+B*d.a),stroke:'var(--c3)','stroke-width':1,opacity:.5,class:'fade'},resG);l.style.animationDelay=(i*20)+'ms'});
+      $('regEq').textContent='Sales ≈ '+A.toFixed(1)+' + '+(B*1000).toFixed(1)+' × (size ÷ 1000)';$('regX').disabled=false;predict()})}
+  function reset(){fitted=false;build();$('regX').disabled=true;$('regEq').textContent='Line not fitted yet';$('regStats').innerHTML=stat('Stores in data',n)+stat('Average sales','₹'+ms.toFixed(1)+' lakh')}
+  $('regFit').addEventListener('click',fit);$('regReset').addEventListener('click',reset);$('regX').addEventListener('input',predict);
+  return{show:function(){if(!built)reset()}};
+})();
+
+/* Clustering */
+var CLU=(function(){
+  var svg=$('cluSvg'),r=rng(5),data=[],built=false,sc,cg,K=3,running=false,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+  function g(n,vx,vb){for(var i=0;i<n;i++)data.push({v:Math.max(.5,vx[0]+(r()+r()-1)*vx[1]),b:Math.max(150,vb[0]+(r()+r()-1)*vb[1])})}
+  g(18,[3,1.6],[2900,650]);g(22,[15,3],[500,260]);g(20,[8,2.2],[1600,450]);
+  function build(){svg.innerHTML='';
+    sc=axes(svg,{xmin:0,xmax:20,ymin:0,ymax:4000,xt:[0,5,10,15,20],yt:[0,1000,2000,3000,4000],xl:'Store visits per month',yl:'Average bill (₹)',yf:function(v){return v?'₹'+(v/1000)+'k':'0'}});
+    data.forEach(function(d,i){d.x=sc.X(d.v);d.y=sc.Y(d.b);d.el=S('circle',{cx:d.x,cy:d.y,r:4.8,fill:'var(--rock)',class:'pt pop'},svg);d.el.style.animationDelay=(i*10)+'ms';d.c=-1});
+    cg=S('g',{},svg);built=true}
+  function cross(x,y,col){var gg=S('g',{transform:'translate('+x+' '+y+')'},cg);S('circle',{r:11,fill:'var(--surface)',stroke:col,'stroke-width':3},gg);S('path',{d:'M-5 0H5M0 -5V5',stroke:col,'stroke-width':2.5},gg);return gg}
+  function run(){if(running)return;running=true;$('cluRun').disabled=true;$('cluTable').hidden=true;
+    data.forEach(function(d){d.c=-1;d.el.setAttribute('fill','var(--rock)')});cg.innerHTML='';
+    var rr=rng(Date.now()%100000),cs=[],used={};
+    while(cs.length<K){var j=Math.floor(rr()*data.length);if(!used[j]){used[j]=1;cs.push({x:data[j].x,y:data[j].y})}}
+    var marks=cs.map(function(c,i){return cross(c.x,c.y,cols[i])}),it=0;
+    $('cluIter').textContent='Centres placed at random';
+    function iter(){
+      it++;var changed=false;
+      data.forEach(function(d){var best=0,bd=1e9;cs.forEach(function(c,i){var dd=(d.x-c.x)*(d.x-c.x)+(d.y-c.y)*(d.y-c.y);if(dd<bd){bd=dd;best=i}});if(best!==d.c){changed=true;d.c=best;d.el.setAttribute('fill',cols[best])}});
+      var nc=cs.map(function(c,i){var sx=0,sy=0,n=0;data.forEach(function(d){if(d.c===i){sx+=d.x;sy+=d.y;n++}});return n?{x:sx/n,y:sy/n}:c});
+      var old=cs.map(function(c){return{x:c.x,y:c.y}});
+      $('cluIter').textContent='Iteration '+it+': assign, then move centres';
+      setTimeout(function(){tween(600,function(k){nc.forEach(function(c,i){var x=old[i].x+(c.x-old[i].x)*k,y=old[i].y+(c.y-old[i].y)*k;marks[i].setAttribute('transform','translate('+x+' '+y+')')})},function(){
+        cs=nc;
+        if(!changed||it>=12){$('cluIter').textContent='Settled after '+it+' iterations';running=false;$('cluRun').disabled=false;table();}
+        else setTimeout(iter,RM?0:350)})},RM?0:450);
+    }
+    setTimeout(iter,RM?0:700);
+  }
+  function table(){var rows=[];for(var i=0;i<K;i++){var n=0,sv=0,sb=0;data.forEach(function(d){if(d.c===i){n++;sv+=d.v;sb+=d.b}});if(!n)continue;var av=sv/n,ab=sb/n,name=ab>2200?'Monthly big-basket shoppers':av>11?'Frequent small top-ups':'Regular family shoppers';rows.push({i:i,n:n,av:av,ab:ab,name:name})}
+    rows.sort(function(a,b){return b.ab-a.ab});
+    var t=$('cluTable');t.innerHTML='<table><thead><tr><th>Group</th><th>Customers</th><th>Visits / month</th><th>Average bill</th><th>A name a marketer might give it</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><span style="display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:'+cols[r.i]+';vertical-align:-1px"></span></td><td class="num">'+r.n+'</td><td class="num">'+r.av.toFixed(1)+'</td><td class="num">₹'+fmtIN(r.ab)+'</td><td>'+(K===3?r.name:'What would you call it?')+'</td></tr>'}).join('')+'</tbody></table>';t.hidden=false}
+  document.querySelectorAll('#p-clu [data-k]').forEach(function(b){b.addEventListener('click',function(){if(running)return;K=+b.dataset.k;document.querySelectorAll('#p-clu [data-k]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});build();$('cluTable').hidden=true;$('cluIter').textContent=''})});
+  $('cluRun').addEventListener('click',run);
+  return{show:function(){if(!built)build()}};
+})();
+
+/* Association grid */
+var ascShown=false;
+function renderAsc(anim){
+  var svg=$('ascSvg');if(!ascShown&&anim===false)return;svg.innerHTML='';
+  var x0=80,y0=70,cs=38,cnt=[],max=1;
+  ITEMS.forEach(function(a,i){cnt[i]=[];ITEMS.forEach(function(b,j){var n=0;bills.forEach(function(x){if(x.indexOf(a)>-1&&x.indexOf(b)>-1)n++});cnt[i][j]=n;if(i!==j&&n>max)max=n})});
+  ITEMS.forEach(function(it,i){var t=S('text',{x:x0-6,y:y0+i*cs+cs/2+3,'text-anchor':'end'},svg);t.textContent=it;
+    t=S('text',{x:x0+i*cs+cs/2,y:y0-8,'text-anchor':'start',transform:'rotate(-45 '+(x0+i*cs+cs/2)+' '+(y0-8)+')'},svg);t.textContent=it});
+  var info=$('ascInfo');
+  ITEMS.forEach(function(a,i){ITEMS.forEach(function(b,j){
+    var n=cnt[i][j],diag=i===j,g=S('g',{tabindex:0,style:'cursor:pointer'},svg);
+    var rc=S('rect',{x:x0+j*cs+1,y:y0+i*cs+1,width:cs-2,height:cs-2,rx:4,fill:diag?'var(--bg)':'var(--accent)','fill-opacity':diag?1:(n?0.12+0.88*n/max:0.04),stroke:diag?'var(--line)':'none'},g);
+    if(anim!==false){rc.setAttribute('class','fade');rc.style.animationDelay=((i+j)*35)+'ms'}
+    var t=S('text',{x:x0+j*cs+cs/2,y:y0+i*cs+cs/2+4,'text-anchor':'middle',style:'fill:'+(diag?'var(--muted)':(n/max>.5?'var(--surface)':'var(--ink)'))+';font-size:11px;font-weight:600;pointer-events:none'},g);t.textContent=n||'';
+    function say(){info.textContent=diag?(a+' appears in '+n+' of '+bills.length+' bills.'):(a+' and '+b+' appear together in '+n+' of '+bills.length+' bills ('+Math.round(n/bills.length*100)+'%).')}
+    g.addEventListener('mouseenter',say);g.addEventListener('focus',say);g.addEventListener('click',say)})});
+}
+
+/* Tabs */
+var panels={cls:CLS,reg:REG,clu:CLU,asc:{show:function(){ascShown=true;renderAsc(true)}}};
+var tabs=[].slice.call(document.querySelectorAll('#taskTabs .tab'));
+function openTab(t){tabs.forEach(function(b){var on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on});panels[t].show()}
+tabs.forEach(function(b){b.addEventListener('click',function(){openTab(b.dataset.t)})});
+document.querySelectorAll('#appRows .task-row').forEach(function(r){r.addEventListener('click',function(){openTab(r.dataset.t);$('taskTabs').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})})});
+openTab('cls');
+
+/* Quiz */
+(function(){
+  var qs=[
+    ['Sorting the customer list by total purchase value to find the top 100 buyers.',0,'A query and a sort. The question and answer are already known.'],
+    ['Grouping customers by buying behaviour without deciding the groups in advance.',1,'Clustering. The groups come out of the data, as in the k-means demo.'],
+    ['Predicting which loan applicants will default, using records of past loans.',1,'Classification, like the loan demo.'],
+    ['Calculating last month’s average sales per store.',0,'Descriptive statistics in a report. No hidden pattern is found.'],
+    ['Discovering that customers who buy tea usually also buy sugar and biscuits.',1,'Association, like the warm-up bills.'],
+    ['Looking up a customer’s phone number in the CRM.',0,'Information retrieval. It is a lookup.'],
+    ['Flagging card transactions that look unlike a customer’s usual spending.',1,'Anomaly detection, learned from each customer’s normal pattern.']
+  ];
+  var ql=$('quizList'),ans={};
+  function score(){var a=Object.keys(ans).length,c=0;for(var k in ans)if(ans[k])c++;$('scoreTxt').textContent=c+' / '+a;$('scoreBar').style.width=(a?c/qs.length*100:0)+'%'}
+  function render(){ql.innerHTML='';ans={};score();
+    qs.forEach(function(q,i){var d=document.createElement('div');d.className='qcard';
+      d.innerHTML='<span class="n">Q'+(i+1)+'</span><span>'+q[0]+'</span><span class="vote"><button class="btn" data-v="1">Yes</button><button class="btn" data-v="0">No</button></span>';
+      d.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){if(i in ans)return;var right=(+b.dataset.v)===q[1];ans[i]=right;d.classList.add(right?'right':'wrong');b.setAttribute('aria-pressed','true');
+        var a=document.createElement('div');a.className='ans';a.innerHTML=(right?'Correct. ':'Not quite. ')+'<b class="'+(q[1]?'yes':'no')+'">'+(q[1]?'Yes, data mining.':'No, not data mining.')+'</b> '+q[2];d.appendChild(a);score()})});
+      ql.appendChild(d)})}
+  $('quizReset').addEventListener('click',render);render();
+})();
+})();
+</script>
+
+</html>
