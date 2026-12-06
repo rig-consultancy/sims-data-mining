@@ -439,6 +439,52 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
 .sessnav a,.sessnav span{font-family:var(--f-display);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;background:var(--surface)}
 .sessnav span{color:var(--muted)}
 .sessnav a:hover{border-color:var(--accent)}
+
+/* ---- review additions ---- */
+.anat svg{min-width:600px}
+.anat .co{opacity:0}
+.anat.go .co{animation:fade .6s ease both}
+.ftree svg{min-width:520px}
+.pn rect{fill:var(--surface);stroke-width:1.5;cursor:pointer;transition:fill .25s,stroke .25s}
+.pn.m rect{stroke:var(--c1)} .pn.f rect{stroke:var(--c4)}
+.pn.a rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+.pn.b rect{fill:var(--ore-soft);stroke:var(--ore);stroke-width:3}
+.pn text{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
+.pn:focus-visible rect{stroke:var(--ore);stroke-width:3}
+.kin{stroke:var(--muted);stroke-width:1.4;fill:none}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr);gap:.6rem;align-items:stretch}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fq{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg);display:grid;gap:.35rem;align-content:start;font-size:.92rem;transition:border-color .3s,background .3s,opacity .3s}
+.fq b.n{font-family:var(--f-mono);font-size:.72rem;color:var(--accent)}
+.fq.on{border-color:var(--accent);background:var(--accent-soft)}
+.fq.dim{opacity:.4}
+.fq .fa{font-family:var(--f-mono);font-size:.85rem;min-height:1.3em;font-weight:600}
+.fq .fa.y{color:var(--good)} .fq .fa.n{color:var(--bad)}
+.fq .fx{font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:.35rem}
+.fq .fx.hit{color:var(--ore);font-weight:700}
+.fres{border:2px dashed var(--line);border-radius:10px;padding:.7rem;display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.15rem;min-height:5rem;transition:all .3s}
+.fres.on{border-style:solid;border-color:var(--ore);color:var(--ore);background:var(--ore-soft)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+.three > div{display:grid;gap:.35rem;align-content:start}
+.three pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;font-family:var(--f-mono);font-size:.78rem;line-height:1.5;overflow-x:auto}
+.three b{font-family:var(--f-display)}
+.sheet table{font-size:.85rem}
+.sheet th{text-align:center;font-size:.68rem;padding:.25rem .4rem}
+.sheet td{border-right:1px solid var(--line);white-space:nowrap;padding:.35rem .55rem}
+.sheet td.rh{background:var(--bg);color:var(--muted);font-family:var(--f-mono);font-size:.72rem;text-align:center;width:2rem}
+.sheet td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.sheet td.good{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.mk{display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--bad);color:var(--surface);font-size:.66rem;font-family:var(--f-mono);font-weight:700;margin-left:.3rem;vertical-align:.1em}
+.fixlist{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.35rem .9rem;font-size:.9rem}
+.fixlist li{display:flex;gap:.5rem;align-items:baseline}
+.fixlist .mk{flex:none;margin:0}
+.pipe svg{min-width:660px}
+.pipe .st rect.box{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .4s,stroke .4s}
+.pipe .st.on rect.box{fill:var(--ore-soft);stroke:var(--ore);stroke-width:2.5}
+.pipe .ic{fill:none;stroke:var(--accent);stroke-width:2}
+.pipe .icf{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.contact .sq{max-width:220px}
+
 .sessnav small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:400}
 </style>
 
@@ -518,6 +564,11 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
         </ul>
         <p>The <b>class</b> is the special attribute you want to predict, when there is one.</p>
       </div>
+      <figure class="exhibit anat" id="anat" style="margin:0">
+        <div class="exhibit-head"><h3>The anatomy of a dataset</h3><span class="caption">Every word you need today, on one picture</span></div>
+        <div class="svgbox"><svg id="anatSvg" viewBox="0 0 760 306" role="img" aria-label="A table labelled: the whole table is the dataset, a row is an instance, a column is an attribute, the last column is the class, one cell is a value, and a question mark is a missing value"></svg></div>
+        <figcaption class="caption">Four rows of the weather data. In Weka the whole table is called a <i>relation</i>.</figcaption>
+      </figure>
 
       <div class="exhibit">
         <div class="exhibit-head"><h3>Take the weather table apart</h3><span class="caption">Click a row to read an instance. Click a column name to see that attribute's values.</span></div>
@@ -587,7 +638,12 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
 
       <details class="acc"><summary><span class="n">Textbook</span>The family tree example</summary><div class="body">
         <p>Witten &amp; Frank show a family tree and ask an algorithm to learn the concept "sister of". A tree is not a table, so it is flattened into a table of <b>pairs of people</b>: first person, second person, and the class "sister of? yes / no".</p>
-        <p>Each pair becomes an instance, and attributes of both people (gender, parents) are copied into the row. The table gets big fast: 12 people give 12 × 12 = 144 pairs, most of them "no".</p>
+        <p>Each pair becomes an instance, and attributes of both people (gender, parents) are copied into the row. The table gets big fast: 12 people give 12 × 11 = 132 ordered pairs, most of them "no".</p>
+        <p><b>Try it:</b> click a first person, then a second person. Each pair you pick becomes one row of the flat table.</p>
+        <div class="svgbox ftree"><svg id="treeSvg" viewBox="0 0 560 215" role="img" aria-label="Family tree of twelve people across three generations"></svg></div>
+        <div class="legend"><span><i style="background:var(--c4)"></i>female</span><span><i style="background:var(--c1)"></i>male</span><span><i style="background:var(--accent)"></i>first person</span><span><i style="background:var(--ore)"></i>second person</span></div>
+        <div class="tbl"><table id="pairT"><thead><tr><th>First person</th><th>Gender</th><th>Second person</th><th>Same parents?</th><th style="color:var(--ore)">Sister of?</th></tr></thead><tbody></tbody></table></div>
+        <p class="caption" id="pairMsg">No pairs yet. 0 of 132 possible rows.</p>
         <div class="exbox"><b>Lesson:</b> relationships between things can be learned only after they are turned into rows with the same attributes, and that can make the table very large.</div>
       </div></details>
       <details class="acc"><summary><span class="n">Watch out</span>Three traps when flattening</summary><div class="body">
@@ -596,6 +652,16 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
           <li><b>Lost detail:</b> averages hide the pattern. "Average bill ₹500" can mean steady shopping or one big trip.</li>
           <li><b>Duplication:</b> a careless join repeats a customer once per bill, so busy customers count many times.</li>
         </ul>
+        <div class="svgbox"><svg viewBox="0 0 600 112" role="img" aria-label="Timeline: build attributes from January, predict February">
+          <rect x="20" y="40" width="300" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="32" y="58" style="fill:var(--accent);font-weight:600">January: build the input attributes</text>
+          <rect x="330" y="40" width="250" height="28" rx="5" fill="var(--ore-soft)" stroke="var(--ore)"/>
+          <text x="342" y="58" style="fill:var(--ore);font-weight:600">February: the outcome (class)</text>
+          <line x1="325" y1="24" x2="325" y2="80" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="325" y="16" text-anchor="middle" style="fill:var(--ink);font-weight:600">1 Feb: the moment you predict</text>
+          <text x="20" y="98" style="fill:var(--good)">&#10003; inputs: bills and visits up to 31 Jan</text>
+          <text x="330" y="98" style="fill:var(--bad)">&#10007; never inputs: February bills</text>
+        </svg></div>
       </div></details>
     </section>
 
@@ -631,6 +697,18 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
           </div>
         </div>
         <div class="note"><b class="tag">The rule</b><p>Ratios make sense only when zero means "none of it". 0 °C is not "no temperature", so °C is interval. ₹0, 0 years and 0 items are true zeros, so income, age and quantity are ratio.</p></div>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Three questions decide the type</h3><span class="caption">Pick an attribute and watch the questions answer themselves</span></div>
+        <div class="selrow"><label>Attribute <select id="flowSel"></select></label><button class="btn primary" id="flowGo">Run the questions</button></div>
+        <div class="flow" id="flow">
+          <div class="fq" id="fq0"><b class="n">Question 1</b><span>Can the values be put in a meaningful order?</span><span class="fa"></span><span class="fx">No → <b>Nominal</b></span></div>
+          <div class="fq" id="fq1"><b class="n">Question 2</b><span>Are the gaps between values equal?</span><span class="fa"></span><span class="fx">No → <b>Ordinal</b></span></div>
+          <div class="fq" id="fq2"><b class="n">Question 3</b><span>Does zero mean "none of it"?</span><span class="fa"></span><span class="fx">No → <b>Interval</b>. Yes → <b>Ratio</b></span></div>
+          <div class="fres" id="fres">?</div>
+        </div>
+        <p class="caption" id="flowWhy">Use these three questions in the sorting game below and in the test.</p>
       </div>
 
       <div class="exhibit">
@@ -687,6 +765,38 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
           <li>Weka opens both. You can open a CSV and save it as ARFF (see "From Excel to Weka" below).</li>
           <li><b>Sparse ARFF</b> stores only non-zero values, such as <span class="mono">{3 1, 17 1}</span>. Useful for shop baskets where most items are not bought.</li>
         </ul></div>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>The same three shop baskets, written three ways</h3><span class="caption">Basket 1: tea, sugar, milk · Basket 2: milk, bread · Basket 3: soap</span></div>
+        <div class="three">
+          <div><b>CSV</b><pre>tea,sugar,milk,bread,soap,rice
+1,1,1,0,0,0
+0,0,1,1,0,0
+0,0,0,0,1,0</pre><span class="caption">Names in the first row only. Weka must guess that 0/1 are numbers.</span></div>
+          <div><b>ARFF</b><pre>@relation baskets
+@attribute tea   {0,1}
+@attribute sugar {0,1}
+@attribute milk  {0,1}
+@attribute bread {0,1}
+@attribute soap  {0,1}
+@attribute rice  {0,1}
+@data
+1,1,1,0,0,0
+0,0,1,1,0,0
+0,0,0,0,1,0</pre><span class="caption">Every type stated. 18 values written, 12 of them zero.</span></div>
+          <div><b>Sparse ARFF</b><pre>@relation baskets
+@attribute tea   numeric
+@attribute sugar numeric
+@attribute milk  numeric
+@attribute bread numeric
+@attribute soap  numeric
+@attribute rice  numeric
+@data
+{0 1, 1 1, 2 1}
+{2 1, 3 1}
+{4 1}</pre><span class="caption">Only non-zero values: <span class="mono">{position value}</span>, counting from 0. A real shop has thousands of items, so this saves a lot of space.</span></div>
+        </div>
       </div>
 
       <div class="exhibit">
@@ -778,6 +888,19 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
           </tbody>
         </table></div>
       </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Try each fix on a real gap</h3><span class="caption">Two of six customers did not give their income</span></div>
+        <div class="modes" id="mvModes" role="group" aria-label="Way to handle missing values">
+          <button class="btn" data-m="raw" aria-pressed="true">As it is</button>
+          <button class="btn" data-m="drop" aria-pressed="false">Drop the rows</button>
+          <button class="btn" data-m="mean" aria-pressed="false">Fill with the mean</button>
+          <button class="btn" data-m="flag" aria-pressed="false">Keep "not given" as information</button>
+        </div>
+        <div class="split2">
+          <div class="tbl"><table id="mvT"></table></div>
+          <div class="panel" id="mvText" aria-live="polite"></div>
+        </div>
+      </div>
       <div class="note"><b class="tag">Get to know your data</b><p>Before mining, look at every attribute: its minimum, maximum, number of distinct values and a histogram. Weka's Preprocess tab shows exactly this, and you will use it in session 7. The attribute panel in the weather table above is a preview.</p></div>
     </section>
 
@@ -805,6 +928,10 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- WRAP -->
     <section class="block" id="wrap">
       <div class="block-head"><span class="eyebrow">86–90 min</span><h2>Wrap-up and exit ticket</h2></div>
+      <figure class="exhibit pipe" style="margin:0">
+        <div class="exhibit-head"><h3>Today in one picture: from company data to a Weka file</h3></div>
+        <div class="svgbox"><svg id="pipeSvg" viewBox="0 0 890 142" role="img" aria-label="Six steps: many tables, flatten, set types, write ARFF, clean, ready for Weka"></svg></div>
+      </figure>
       <div class="two">
         <div><h3>Five things to remember</h3><ol style="margin:0;padding-left:1.2rem;display:grid;gap:.3rem">
           <li>Input = instances (rows) described by the same attributes (columns); the class is the one you predict.</li>
@@ -830,6 +957,12 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <section class="block" id="excel">
       <div class="block-head"><span class="eyebrow">Read after class</span><h2>From Excel to Weka</h2></div>
       <p class="prose">Most business data starts in a spreadsheet. These steps turn a sheet into a file Weka can read.</p>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>A real-looking sheet, before and after</h3><span class="caption">Each red number is one thing Weka cannot cope with</span></div>
+        <div class="tbl sheet" id="sheet"></div>
+        <div class="toolbar"><button class="btn primary" id="sheetBtn">Show the clean version</button></div>
+        <ul class="fixlist" id="fixList"></ul>
+      </div>
       <details class="acc" open><summary><span class="n">Step 1</span>Make it one clean table</summary><div class="body"><ul><li>One header row, one row per instance, nothing else on the sheet.</li><li>Delete total rows, notes, blank rows and merged cells.</li><li>Short header names without spaces or commas: <span class="mono">monthly_income</span>, not "Monthly Income (₹)".</li></ul></div></details>
       <details class="acc"><summary><span class="n">Step 2</span>Fix the number formats</summary><div class="body"><ul><li>Remove thousand separators and currency signs: <span class="mono">120000</span>, not <span class="mono">₹1,20,000</span>. The comma will split the value into two columns (try it in the box below).</li><li>Make sure numbers are stored as numbers, not text.</li><li>Use one date format for the whole column.</li></ul></div></details>
       <details class="acc"><summary><span class="n">Step 3</span>Handle blanks and codes</summary><div class="body"><ul><li>Leave missing cells empty or type <span class="mono">?</span>. Replace codes such as -999 or "NA".</li><li>Make labels consistent: one spelling and one case for every city or category.</li></ul></div></details>
@@ -1027,7 +1160,7 @@ var W=[['sunny',85,85,'FALSE','no'],['sunny',80,90,'TRUE','no'],['overcast',83,8
   function lit(id,on){document.querySelectorAll('#fCust tr[data-id="'+id+'"]').forEach(function(t){t.classList.toggle('litc',on)});document.querySelectorAll('#fBills tr[data-id="'+id+'"]').forEach(function(t){t.classList.toggle('lit',on)})}
   function row(c){var bs=B.filter(function(b){return b[1]===c[0]}),tot=bs.reduce(function(s,b){return s+b[3]},0),cat={};bs.forEach(function(b){cat[b[4]]=(cat[b[4]]||0)+1});
     var top=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]})[0];
-    var tr=document.createElement('tr');tr.className='newrow';tr.innerHTML='<td>'+c[2]+'</td><td class="num">'+(2025-+c[3])+'</td><td class="num">'+bs.length+'</td><td class="num">'+fmtIN(tot)+'</td><td class="num">'+fmtIN(tot/bs.length)+'</td><td>'+top+'</td><td>'+bs[bs.length-1][2]+'</td><td style="color:var(--ore);font-weight:600">'+c[4]+'</td>';
+    var tr=document.createElement('tr');tr.className='newrow';tr.innerHTML='<td>'+c[2]+'</td><td class="num">'+(2026-+c[3])+'</td><td class="num">'+bs.length+'</td><td class="num">'+fmtIN(tot)+'</td><td class="num">'+fmtIN(tot/bs.length)+'</td><td>'+top+'</td><td>'+bs[bs.length-1][2]+'</td><td style="color:var(--ore);font-weight:600">'+c[4]+'</td>';
     out.querySelector('tbody').appendChild(tr);
     $('fMsg').textContent=c[1]+': '+bs.length+' bill'+(bs.length>1?'s':'')+' joined and summarised into one row. Name and ID are dropped: they identify a person but predict nothing.'}
   function reset(){clearTimeout(timer);busy=false;C.forEach(function(c){lit(c[0],false)});head();$('fMsg').textContent='Press Flatten to build the table one customer at a time.';$('fPlay').disabled=false}
@@ -1050,7 +1183,7 @@ var W=[['sunny',85,85,'FALSE','no'],['sunny',80,90,'TRUE','no'],['overcast',83,8
 (function(){
   var L=[['Nominal','Names or labels. No order.',['= ≠'],'city, payment mode (UPI, card, cash), PIN code, mobile number, blood group','You can count how many of each and find the most common (the mode). You cannot say Pune is "more than" Mumbai.'],
     ['Ordinal','Labels with an order, but the gaps are unknown.',['= ≠','< >'],'T-shirt size (S, M, L), star rating, education level, credit rating (AAA, AA, A)','You can rank and find the median. The gap from 1 star to 2 stars need not equal the gap from 4 to 5.'],
-    ['Interval','Numbers with equal gaps, but zero is arbitrary.',['= ≠','< >','+ −'],'temperature in °C or °F, calendar year, IQ score','Differences make sense (30 °C is 10° warmer than 20 °C) and so does the mean. Ratios do not.'],
+    ['Interval','Numbers with equal gaps, but zero is arbitrary.',['= ≠','< >','+ −'],'temperature in °C or °F, calendar year, dates','Differences make sense (30 °C is 10° warmer than 20 °C) and so does the mean. Ratios do not.'],
     ['Ratio','Equal gaps and a true zero meaning "none".',['= ≠','< >','+ −','× ÷'],'income (₹), age, quantity bought, time on the app, distance','Everything works: "twice as much", percentages, growth rates.']];
   var ALL=['= ≠','< >','+ −','× ÷'],ld=$('ladder'),ops=$('ops'),tx=$('ladText'),btns=[];
   ALL.forEach(function(o){var s=document.createElement('span');s.className='op';s.textContent=o;ops.appendChild(s)});
@@ -1321,6 +1454,127 @@ var ARFF={};
     G.forEach(function(g){if(t&&(g[0]+' '+g[1]).toLowerCase().indexOf(t)<0)return;n++;var d=document.createElement('div');d.innerHTML='<b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span>';gl.appendChild(d)});
     if(!n)gl.innerHTML='<p class="muted">No term matches "'+esc(q.value)+'". Try a shorter word.</p>'}
   q.addEventListener('input',rg);rg();
+})();
+
+
+/* ===== review additions ===== */
+/* A. Anatomy diagram */
+(function(){
+  var svg=$('anatSvg'),X0=150,CW=92,Y0=74,RH=30;
+  var H=['outlook','temperature','humidity','windy','play'],R=[['sunny','85','85','FALSE','no'],['overcast','83','86','FALSE','yes'],['rainy','70','96','FALSE','yes'],['rainy','65','?','TRUE','no']];
+  S('rect',{x:X0+2*CW,y:Y0,width:CW,height:RH*5,fill:'var(--accent-soft)'},svg);
+  S('rect',{x:X0,y:Y0+RH*2,width:CW*5,height:RH,fill:'var(--accent-soft)'},svg);
+  S('rect',{x:X0+4*CW,y:Y0,width:CW,height:RH*5,fill:'var(--ore-soft)'},svg);
+  S('rect',{x:X0,y:Y0,width:CW*5,height:RH*5,fill:'none',stroke:'var(--line)','stroke-width':1.5,rx:4},svg);
+  for(var i=1;i<5;i++)S('line',{x1:X0,y1:Y0+i*RH,x2:X0+CW*5,y2:Y0+i*RH,stroke:'var(--line)','stroke-width':i===1?2:1},svg);
+  H.forEach(function(h,j){var t=S('text',{x:X0+j*CW+8,y:Y0+19,style:'fill:'+(j===4?'var(--ore)':'var(--accent)')+';font-weight:600;font-size:12.5px'},svg);t.textContent=h});
+  R.forEach(function(r,i){r.forEach(function(v,j){var t=S('text',{x:X0+j*CW+8,y:Y0+(i+1)*RH+19,style:'font-size:14px;fill:'+(v==='?'?'var(--ore);font-weight:700':j===4?'var(--ore);font-weight:600':'var(--ink)')},svg);t.textContent=v})});
+  S('rect',{x:X0+2*CW+3,y:Y0+4*RH+3,width:CW-6,height:RH-6,fill:'none',stroke:'var(--ore)','stroke-width':2,'stroke-dasharray':'4 3',rx:4},svg);
+  S('rect',{x:X0+3,y:Y0+4*RH+3,width:CW-6,height:RH-6,fill:'none',stroke:'var(--c3)','stroke-width':2,rx:4},svg);
+  function co(i,parts){var g=S('g',{class:'co'},svg);g.style.animationDelay=(i*280)+'ms';parts.forEach(function(p){var e=S(p[0],p[1],g);if(p[2])e.textContent=p[2]});return g}
+  co(0,[['text',{x:X0,y:22,style:'fill:var(--ink);font-weight:700;font-size:15px'},'Dataset (relation) = the whole table'],['text',{x:X0,y:40,style:'font-size:12px'},'weather: 14 instances × 5 attributes']]);
+  co(1,[['text',{x:X0+2*CW+46,y:66,'text-anchor':'middle',style:'fill:var(--accent);font-weight:700;font-size:15px'},'Attribute = one column']]);
+  co(2,[['line',{x1:118,y1:Y0+2.5*RH,x2:X0-4,y2:Y0+2.5*RH,stroke:'var(--accent)','stroke-width':2}],['text',{x:6,y:Y0+2.5*RH-4,style:'fill:var(--accent);font-weight:700;font-size:15px'},'Instance'],['text',{x:6,y:Y0+2.5*RH+12,style:'font-size:12.5px'},'one row = one day']]);
+  co(3,[['line',{x1:X0+5*CW+4,y1:Y0+15,x2:X0+5*CW+20,y2:Y0+15,stroke:'var(--ore)','stroke-width':2}],['text',{x:X0+5*CW+24,y:Y0+12,style:'fill:var(--ore);font-weight:700;font-size:15px'},'Class'],['text',{x:X0+5*CW+24,y:Y0+28,style:'font-size:12.5px'},'the attribute'],['text',{x:X0+5*CW+24,y:Y0+42,style:'font-size:12.5px'},'to predict']]);
+  co(4,[['line',{x1:X0+46,y1:Y0+5*RH,x2:X0+46,y2:Y0+5*RH+36,stroke:'var(--c3)','stroke-width':2}],['text',{x:X0+46,y:Y0+5*RH+52,'text-anchor':'middle',style:'fill:var(--c3);font-weight:700;font-size:15px'},'Value'],['text',{x:X0+46,y:Y0+5*RH+68,'text-anchor':'middle',style:'font-size:12.5px'},'one cell']]);
+  co(5,[['line',{x1:X0+2*CW+46,y1:Y0+5*RH,x2:X0+2*CW+46,y2:Y0+5*RH+36,stroke:'var(--ore)','stroke-width':2}],['text',{x:X0+2*CW+46,y:Y0+5*RH+52,'text-anchor':'middle',style:'fill:var(--ore);font-weight:700;font-size:15px'},'Missing value: ?'],['text',{x:X0+2*CW+46,y:Y0+5*RH+68,'text-anchor':'middle',style:'font-size:12.5px'},'humidity not recorded']]);
+  var fig=$('anat');onVisible(fig,function(v){if(v)fig.classList.add('go')});
+})();
+
+/* B. Family tree: sister-of pairs */
+(function(){
+  var P={Peter:[60,20,'m','g1'],Peggy:[150,20,'f','g2'],Grace:[380,20,'f','g3'],Ray:[470,20,'m','g4'],Steven:[20,100,'m','A'],Graham:[100,100,'m','A'],Pam:[180,100,'f','A'],Ian:[290,100,'m','B'],Pippa:[380,100,'f','B'],Brian:[460,100,'m','B'],Anna:[200,180,'f','C'],Nikki:[290,180,'f','C']};
+  var svg=$('treeSvg'),W=70,Hh=26,first=null,seen={},nodes={};
+  function c(n){return P[n][0]+W/2}
+  function fam(a,b,kids,y0){var mx=(P[a][0]+W+P[b][0])/2,yc=P[a][1]+Hh/2;S('line',{x1:P[a][0]+W,y1:yc,x2:P[b][0],y2:yc,class:'kin'},svg);var bar=y0;S('line',{x1:mx,y1:yc,x2:mx,y2:bar,class:'kin'},svg);
+    var xs=kids.map(c);S('line',{x1:Math.min.apply(null,xs.concat(mx)),y1:bar,x2:Math.max.apply(null,xs.concat(mx)),y2:bar,class:'kin'},svg);kids.forEach(function(k){S('line',{x1:c(k),y1:bar,x2:c(k),y2:P[k][1],class:'kin'},svg)})}
+  fam('Peter','Peggy',['Steven','Graham','Pam'],78);fam('Grace','Ray',['Ian','Pippa','Brian'],78);fam('Pam','Ian',['Anna','Nikki'],158);
+  Object.keys(P).forEach(function(n){var p=P[n],g=S('g',{class:'pn '+p[2],tabindex:0,role:'button','aria-label':n},svg);S('rect',{x:p[0],y:p[1],width:W,height:Hh,rx:6},g);var t=S('text',{x:p[0]+W/2,y:p[1]+17,'text-anchor':'middle'},g);t.textContent=n;nodes[n]=g;
+    g.addEventListener('click',function(){pick(n)});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});
+  function clear(){Object.keys(nodes).forEach(function(k){nodes[k].classList.remove('a','b')})}
+  function pick(n){if(!first||first===n){clear();first=n;nodes[n].classList.add('a');$('pairMsg').textContent='First person: '+n+'. Now click a second person.';return}
+    var a=first,b=n;nodes[b].classList.add('b');first=null;
+    var same=P[a][3]===P[b][3]&&P[a][3].length===1,sis=same&&P[a][2]==='f';
+    var tb=$('pairT').querySelector('tbody'),tr=document.createElement('tr');tr.className='newrow';
+    tr.innerHTML='<td>'+a+'</td><td>'+(P[a][2]==='f'?'female':'male')+'</td><td>'+b+'</td><td>'+(same?'yes':'no')+'</td><td style="font-weight:700;color:'+(sis?'var(--good)':'var(--bad)')+'">'+(sis?'yes':'no')+'</td>';
+    tb.insertBefore(tr,tb.firstChild);while(tb.children.length>5)tb.removeChild(tb.lastChild);seen[a+'|'+b]=1;
+    $('pairMsg').textContent=a+' is '+(sis?'':'not ')+'a sister of '+b+(sis?'.':same?' (same parents, but '+a+' is male).':' (different parents).')+' '+Object.keys(seen).length+' of 132 possible rows built.'}
+})();
+
+/* C. Type decision flow */
+(function(){
+  var F=[['PIN code',[0],'Digits, but 411038 is not "more" than 400001: they are labels.'],['Payment mode',[0],'UPI, card and cash have no natural order.'],
+    ['Star rating (1–5)',[1,0],'Ordered, but the step from 1 to 2 stars need not equal the step from 4 to 5.'],['T-shirt size',[1,0],'S < M < L, but "how much bigger" is not fixed.'],
+    ['Temperature in °C',[1,1,0],'Equal 1° steps, but 0 °C is not "no temperature".'],['Year of joining',[1,1,0],'Equal one-year steps, but year 0 is not the start of time.'],
+    ['Monthly income (₹)',[1,1,1],'₹0 means no income, so ₹40,000 is truly twice ₹20,000.'],['Items in a bill',[1,1,1],'0 items means none; 6 items is twice 3.']];
+  var sel=$('flowSel'),busy=false,timers=[];F.forEach(function(f,i){sel.add(new Option(f[0],i))});
+  var q=[$('fq0'),$('fq1'),$('fq2')],res=$('fres'),TYPES=['Nominal','Ordinal','Interval','Ratio'];
+  function reset(){timers.forEach(clearTimeout);timers=[];q.forEach(function(e){e.classList.remove('on','dim');var a=e.querySelector('.fa');a.textContent='';a.className='fa';e.querySelector('.fx').classList.remove('hit')});res.classList.remove('on');res.textContent='?';busy=false}
+  function run(){reset();busy=true;var f=F[+sel.value],ans=f[1],d=RM?0:750;
+    ans.forEach(function(a,i){timers.push(setTimeout(function(){q[i].classList.add('on');var el=q[i].querySelector('.fa');el.textContent=a?'Yes →':'No';el.classList.add(a?'y':'n');
+      if(!a||i===2){q[i].querySelector('.fx').classList.add('hit');for(var k=i+1;k<3;k++)q[k].classList.add('dim');
+        timers.push(setTimeout(function(){var t=TYPES[a?3:i];res.textContent=t;res.classList.add('on');$('flowWhy').innerHTML='<b>'+f[0]+' → '+t+'.</b> '+f[2];busy=false},d/2))}},d*i+80))})}
+  $('flowGo').addEventListener('click',run);sel.addEventListener('change',run);
+  onVisible($('flow'),function(v){if(v&&!res.classList.contains('on')&&!busy)run()});
+})();
+
+/* E. Missing value strategies */
+(function(){
+  var D=[['Asha','Pune',45000],['Ravi','Nashik',null],['Meena','Pune',78000],['Imran','Mumbai',41000],['Farah','Pune',null],['Kavya','Nashik',52000]];
+  var known=D.filter(function(d){return d[2]!==null}),mean=known.reduce(function(s,d){return s+d[2]},0)/known.length;
+  var T={raw:['As it is','Weka can load this file: the gaps are written as ?. Many algorithms simply skip ? when they count, but some cannot use these rows at all.'],
+    drop:['Drop the rows','Quick and honest, but you lose a third of your customers here. If people who hide their income are different (say, more likely to default), the remaining data is now biased.'],
+    mean:['Fill with the mean','Every row is kept and the average stays ₹'+fmtIN(mean)+'. But two invented values sit exactly at the average, so the data looks less spread out than it really is. Weka filter: ReplaceMissingValues.'],
+    flag:['Keep "not given" as information','A new attribute records who left the income blank. If refusing to answer predicts the class (for example, loan default), the algorithm can now learn that.']};
+  var bs=[].slice.call(document.querySelectorAll('#mvModes .btn'));
+  function show(m){var rows=m==='drop'?D.filter(function(d){return d[2]!==null}):D,fl=m==='flag';
+    var h='<thead><tr><th>Name</th><th>City</th><th>Income ₹</th>'+(fl?'<th style="color:var(--ore)">Income given?</th>':'')+'</tr></thead><tbody>';
+    rows.forEach(function(d){var miss=d[2]===null,v=miss?(m==='mean'?fmtIN(mean):'?'):fmtIN(d[2]);
+      h+='<tr class="newrow"><td>'+d[0]+'</td><td>'+d[1]+'</td><td class="num" style="'+(miss?'color:var(--ore);font-weight:700':'')+'">'+v+(miss&&m==='mean'?' <span class="caption">(filled)</span>':'')+'</td>'+(fl?'<td style="font-weight:600;color:'+(miss?'var(--ore)':'var(--muted)')+'">'+(miss?'no':'yes')+'</td>':'')+'</tr>'});
+    $('mvT').innerHTML=h+'</tbody>';var t=T[m],p=$('mvText');swap(p);
+    p.innerHTML='<h3>'+t[0]+'</h3><div class="stats">'+stat('Rows kept',rows.length+' of 6',m==='drop')+stat('Average income','₹'+fmtIN(mean))+'</div><p>'+t[1]+'</p>'}
+  bs.forEach(function(b){b.addEventListener('click',function(){pressGroup(bs,b);show(b.dataset.m)})});show('raw');
+})();
+
+/* F. Messy sheet */
+(function(){
+  var FIX=['Title row and merged cells: delete them. Row 1 must be the column names.','Blank rows: delete them.','Header names with spaces and symbols: use short names like income.','₹ signs and Indian commas: keep plain numbers, 45000.','"Bombay" vs "Mumbai": one spelling per city.','"NA" for missing: leave it empty or write ?.','Three different date formats: use one, such as dd-MM-yyyy.','Total row at the bottom: delete it. It is not a customer.'];
+  function mk(n){return '<span class="mk">'+n+'</span>'}
+  var cols='<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>';
+  var messy='<table><thead>'+cols+'</thead><tbody>'+
+    '<tr><td class="rh">1</td><td colspan="4" class="bad" style="text-align:center;font-weight:700">CUSTOMER LIST – JAN 2026 (do not edit!)'+mk(1)+'</td></tr>'+
+    '<tr><td class="rh">2</td><td class="bad" colspan="4">&nbsp;'+mk(2)+'</td></tr>'+
+    '<tr><td class="rh">3</td><td class="bad"><b>Customer Name</b>'+mk(3)+'</td><td><b>City</b></td><td class="bad"><b>Monthly Income (₹)</b></td><td><b>Joined On</b></td></tr>'+
+    '<tr><td class="rh">4</td><td>Asha</td><td>Pune</td><td class="bad">₹45,000'+mk(4)+'</td><td>12-03-2022</td></tr>'+
+    '<tr><td class="rh">5</td><td>Ravi</td><td class="bad">Bombay'+mk(5)+'</td><td class="bad">NA'+mk(6)+'</td><td class="bad">2021/07/05'+mk(7)+'</td></tr>'+
+    '<tr><td class="rh">6</td><td>Meena</td><td>Pune</td><td class="bad">₹1,20,000</td><td class="bad">19 Nov 2020</td></tr>'+
+    '<tr><td class="rh">7</td><td class="bad"><b>TOTAL</b>'+mk(8)+'</td><td></td><td class="bad"><b>₹1,65,000</b></td><td></td></tr></tbody></table>';
+  var clean='<table><thead>'+cols+'</thead><tbody>'+
+    '<tr><td class="rh">1</td><td class="good"><b>name</b></td><td class="good"><b>city</b></td><td class="good"><b>income</b></td><td class="good"><b>joined</b></td></tr>'+
+    '<tr><td class="rh">2</td><td>Asha</td><td>Pune</td><td class="good">45000</td><td>12-03-2022</td></tr>'+
+    '<tr><td class="rh">3</td><td>Ravi</td><td class="good">Mumbai</td><td class="good">?</td><td class="good">05-07-2021</td></tr>'+
+    '<tr><td class="rh">4</td><td>Meena</td><td>Pune</td><td class="good">120000</td><td class="good">19-11-2020</td></tr></tbody></table>';
+  var on=false;function draw(){$('sheet').innerHTML=on?clean:messy;$('sheetBtn').textContent=on?'Show the messy version':'Show the clean version';
+    $('fixList').innerHTML=FIX.map(function(f,i){return '<li>'+mk(i+1)+'<span>'+f+'</span></li>'}).join('');$('fixList').style.opacity=on?.55:1}
+  $('sheetBtn').addEventListener('click',function(){on=!on;draw()});draw();
+})();
+
+/* G. Pipeline */
+(function(){
+  var svg=$('pipeSvg'),ST=[['Many tables','customers, bills…'],['Flatten','one row per instance'],['Set types','nominal … ratio'],['Write ARFF','@relation, @data'],['Clean','missing, wrong values'],['Ready for Weka','load and mine']],gs=[];
+  ST.forEach(function(s,i){var x=10+i*148,g=S('g',{class:'st'},svg);S('rect',{class:'box',x:x,y:8,width:122,height:92,rx:10},g);
+    var cx=x+61;
+    if(i===0){S('rect',{class:'icf',x:cx-26,y:20,width:30,height:22,rx:2},g);S('rect',{class:'icf',x:cx-14,y:28,width:30,height:22,rx:2},g);S('rect',{class:'icf',x:cx-2,y:36,width:30,height:22,rx:2},g)}
+    if(i===1){S('path',{class:'ic',d:'M'+(cx-26)+' 22 L'+cx+' 40 M'+(cx-26)+' 58 L'+cx+' 40 M'+cx+' 40 H'+(cx+26)},g);S('path',{class:'ic',d:'M'+(cx+20)+' 34 L'+(cx+27)+' 40 L'+(cx+20)+' 46'},g)}
+    if(i===2){['N','O','I','R'].forEach(function(l,k){S('rect',{class:'icf',x:cx-34+k*18,y:28,width:15,height:20,rx:3},g);var t=S('text',{x:cx-26.5+k*18,y:42,'text-anchor':'middle',style:'fill:var(--accent);font-weight:700'},g);t.textContent=l})}
+    if(i===3){S('path',{class:'icf',d:'M'+(cx-15)+' 18 H'+(cx+7)+' L'+(cx+15)+' 26 V60 H'+(cx-15)+' Z'},g);var t=S('text',{x:cx,y:46,'text-anchor':'middle',style:'fill:var(--accent);font-weight:700;font-size:14px'},g);t.textContent='@'}
+    if(i===4){S('path',{class:'ic',d:'M'+(cx-16)+' 40 L'+(cx-4)+' 52 L'+(cx+18)+' 26','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},g)}
+    if(i===5){for(var r=0;r<3;r++)for(var k=0;k<4;k++)S('rect',{class:'icf',x:cx-26+k*13,y:24+r*11,width:11,height:9},g)}
+    var t1=S('text',{x:cx,y:84,'text-anchor':'middle',style:'fill:var(--ink);font-weight:700;font-size:13px;font-family:var(--f-display)'},g);t1.textContent=s[0];
+    var t2=S('text',{x:cx,y:124,'text-anchor':'middle',style:'font-size:12.5px'},g);t2.textContent=s[1];
+    if(i<5)S('path',{d:'M'+(x+126)+' 54 h18 m-6 -6 l6 6 l-6 6',fill:'none',stroke:'var(--muted)','stroke-width':2},svg);gs.push(g)});
+  var k=0,tm=null;function tick(){gs.forEach(function(g,i){g.classList.toggle('on',i===k)});k=(k+1)%gs.length}
+  if(RM)gs.forEach(function(g){g.classList.add('on')});else onVisible(svg,function(v){if(v&&!tm){tick();tm=setInterval(tick,1300)}else if(!v&&tm){clearInterval(tm);tm=null}});
 })();
 
 /* MCQs */
