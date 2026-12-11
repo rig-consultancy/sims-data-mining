@@ -19,16 +19,8 @@
   --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d1618; --surface:#142124; --ink:#e3ece9; --muted:#93a6a6; --line:#26383a;
-  --accent:#53c4b5; --accent-soft:#123029; --ore:#f0b648; --ore-soft:#2d2511;
-  --good:#5cc97f; --bad:#f07a6c; --rock:#4f6164;
-  --c1:#53c4b5; --c2:#f0b648; --c3:#a995f2; --c4:#f07aa8; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0d1618; --surface:#142124; --ink:#e3ece9; --muted:#93a6a6; --line:#26383a;
-  --accent:#53c4b5; --accent-soft:#123029; --ore:#f0b648; --ore-soft:#2d2511;
-  --good:#5cc97f; --bad:#f07a6c; --rock:#4f6164;
-  --c1:#53c4b5; --c2:#f0b648; --c3:#a995f2; --c4:#f07aa8; color-scheme:dark}
+:root{color-scheme:light}
+
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
