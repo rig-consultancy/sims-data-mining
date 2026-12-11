@@ -478,6 +478,42 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
 .contact .sq{max-width:220px}
 
 .sessnav small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:400}
+
+/* ---- easy-explanation additions ---- */
+.simple{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:.75rem 1rem;display:grid;gap:.3rem;max-width:72ch;font-size:1.02rem}
+.simple p{margin:0}
+.simple b.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+mark{background:var(--ore-soft);color:inherit;padding:0 .25em;border-radius:4px;box-shadow:inset 0 -2px 0 var(--ore)}
+.explain{font-size:1.02rem;min-height:3rem;border-left:4px solid var(--ore);padding:.3rem .9rem;background:var(--surface);border-radius:0 8px 8px 0;margin:0}
+.explain.swap{animation:fade .35s ease both}
+.gigo svg{width:100%;height:auto;display:block}
+.gigo .gear{transform-box:fill-box;transform-origin:center}
+.gigo .gear.run{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reg table{font-size:.95rem}
+.reg td,.reg th{transition:background .35s,box-shadow .35s,color .35s}
+.reg tr.onr td{background:var(--accent-soft);box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+.reg .onc{background:var(--ore-soft)!important;box-shadow:inset 2px 0 0 var(--ore),inset -2px 0 0 var(--ore)}
+.reg .onk{background:color-mix(in srgb,var(--c3) 16%,var(--surface))!important;box-shadow:inset 2px 0 0 var(--c3),inset -2px 0 0 var(--c3)}
+.reglab{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:1.05rem;min-height:2.6rem}
+.reglab b.big{font-family:var(--f-display);font-size:1.35rem;padding:.1rem .7rem;border-radius:8px;animation:pop .35s ease both}
+.opg table{font-size:.95rem}
+.opg td.tk{text-align:center;font-size:1.3rem;font-weight:700;min-width:5rem}
+.opg td.tk span{display:inline-block;opacity:0;transform:scale(.3);transition:opacity .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+.opg td.tk.on span{opacity:1;transform:none}
+.opg td.tk.y span{color:var(--good)} .opg td.tk.x span{color:var(--bad)}
+.opg tr.cur td{background:var(--ore-soft)}
+.opg td small{display:block;font-size:.78rem;color:var(--muted);font-weight:400}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1rem;align-items:start}
+@media (max-width:1200px){.wr{grid-template-columns:minmax(0,1fr)}}
+.wr .lines{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem;display:grid;gap:1px;overflow-x:auto}
+.wr .lines div{font-family:var(--f-mono);font-size:.82rem;padding:.2rem .5rem;border-radius:5px;white-space:pre;transition:background .3s,color .3s}
+.wr .lines div.done{color:var(--muted)}
+.wr .lines div.on{background:var(--ore-soft);box-shadow:inset 3px 0 var(--ore);font-weight:700;color:var(--ink)}
+.wr .out{display:grid;gap:.6rem}
+.wr .rel{font-family:var(--f-display);font-weight:700;font-size:1.1rem;min-height:1.6rem}
+.wr th .ty{display:block;font-family:var(--f-mono);font-size:.68rem;font-weight:600;margin-top:.15rem;color:var(--ore)}
+.wr th,.wr td{animation:fade .45s ease both}
 </style>
 
 <header class="top">
@@ -539,14 +575,26 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
         <div class="exhibit-head"><h3>Where today fits in CRISP-DM</h3><span class="caption">Data understanding and preparation usually take most of a project's time</span></div>
         <div class="phases"><span>Business understanding</span><i>→</i><span class="today">Data understanding</span><i>→</i><span class="today">Data preparation</span><i>→</i><span>Modeling</span><i>→</i><span>Evaluation</span><i>→</i><span>Deployment</span></div>
       </div>
-      <div class="prose">
-        <p>Last session you saw what data mining can find. Today's question is what goes <b>in</b>. An algorithm cannot read a manager's mind, a PDF report or five unconnected Excel sheets. It reads one table in a strict format. If the input is wrong, the patterns will be wrong too: <i>garbage in, garbage out</i>.</p>
+<div class="simple"><b class="tag">In simple words</b><p>Session 1 was about what data mining can <b>find</b>. Today is about what goes <b>in</b>. An algorithm can only read <mark>one tidy table</mark>. Think of a mixer-grinder: put in rotten tomatoes and you get bad chutney, however good the mixer is. Data mining is the same: <mark>garbage in, garbage out</mark>.</p></div>
+      <div class="exhibit gigo">
+        <div class="exhibit-head"><h3>Garbage in, garbage out</h3><span class="caption">Same algorithm, two kinds of data. Press a button and watch.</span></div>
+        <div class="toolbar"><button class="btn primary" id="gigoClean">Feed clean data</button><button class="btn" id="gigoDirty">Feed dirty data</button></div>
+        <svg id="gigoSvg" viewBox="0 0 760 240" role="img" aria-label="Six data rows move into a learning machine, which prints a rule"></svg>
+        <p class="explain" id="gigoMsg">Press a button. Six weather records will go into the machine one by one.</p>
       </div>
+      
     </section>
 
     <!-- ANATOMY -->
     <section class="block" id="anatomy">
       <div class="block-head"><span class="eyebrow">08–22 min</span><h2>Concepts, instances and attributes</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>Think of your <mark>class attendance register</mark>. Each <b>row</b> is one student: that is an <mark>instance</mark>. Each <b>column</b> (roll no., hours studied, attendance) is an <mark>attribute</mark>. The column you want to predict ("will this student pass?") is the <mark>class</mark>. The idea you want to learn, "who passes?", is the <mark>concept</mark>.</p></div>
+      <div class="exhibit reg">
+        <div class="exhibit-head"><h3>The register, explained</h3><span class="caption">Press a word, or Play to see all four</span></div>
+        <div class="toolbar" id="regBtns"><button class="btn" data-k="inst" aria-pressed="false">Instance</button><button class="btn" data-k="attr" aria-pressed="false">Attribute</button><button class="btn" data-k="cls" aria-pressed="false">Class</button><button class="btn" data-k="con" aria-pressed="false">Concept</button><button class="btn primary" id="regPlay">Play all</button></div>
+        <div class="tbl"><table id="regTab"></table></div>
+        <div class="reglab" id="regLab"></div>
+      </div>
       <div class="prose">
         <p>Witten &amp; Frank describe every input with three words:</p>
         <ul>
@@ -600,6 +648,7 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- FLATTEN -->
     <section class="block" id="flatten">
       <div class="block-head"><span class="eyebrow">22–32 min</span><h2>Making one flat table</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>A shop keeps customers in one notebook and every bill in another. Data mining needs <mark>one sheet with one row per customer</mark>. So we join the two notebooks and sum up the bills (how many bills, total spend). This is called <mark>flattening</mark>: many linked tables become one flat table.</p></div>
       <div class="prose">
         <p>Most data mining algorithms expect a single table where each row is one independent instance. Company data does not look like that. A store keeps customers in one table and bills in another, linked by a customer ID.</p>
         <p>Joining the tables and summarising them into one row per instance is called <b>flattening</b> or <b>denormalisation</b>. While you flatten, you also create new attributes, such as "number of bills" or "total spend".</p>
@@ -660,6 +709,13 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- TYPES -->
     <section class="block" id="types">
       <div class="block-head"><span class="eyebrow">32–47 min</span><h2>Attribute types: the NOIR ladder</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>Not every number can be added. Ask what you are allowed to do with it. Only say <b>same or different</b> (shirt colour, PIN code)? It is <mark>Nominal</mark>. Can you <b>put it in order</b> (1st, 2nd, 3rd in a race)? <mark>Ordinal</mark>. Are the <b>gaps equal</b>, but zero is not "nothing" (°C)? <mark>Interval</mark>. Is there a <b>true zero</b> (₹ in your wallet)? <mark>Ratio</mark>. Remember the word <b>NOIR</b>.</p></div>
+      <div class="exhibit opg">
+        <div class="exhibit-head"><h3>What can you do with each type?</h3><span class="caption">Press Play: each step up the ladder unlocks one more thing you may do</span></div>
+        <div class="toolbar"><button class="btn primary" id="opPlay">Play</button><button class="btn" id="opReset">Reset</button></div>
+        <div class="tbl"><table id="opTab"></table></div>
+        <p class="explain" id="opMsg">Press Play.</p>
+      </div>
       <div class="prose">
         <p>Not every column of numbers can be added or averaged. Statisticians sort attributes into four <b>levels of measurement</b>. Remember them as <b>NOIR</b>: Nominal, Ordinal, Interval, Ratio. Each step up allows everything below it, plus one more kind of operation.</p>
       </div>
@@ -730,6 +786,16 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- ARFF -->
     <section class="block" id="arff">
       <div class="block-head"><span class="eyebrow">47–65 min</span><h2>The ARFF file format</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>An ARFF file is like a filled-in register with a <mark>cover page</mark>. The cover page (the <mark>header</mark>) gives the table a name and lists every column and what values it may hold. After the word <mark>@data</mark> come the rows, one line per instance, values separated by commas. Weka reads it top to bottom and builds the table.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Watch Weka read an ARFF file</h3><span class="caption">Next ▶ reads one line; the table on the right is built from it</span></div>
+        <div class="toolbar"><button class="btn" id="wrBack">◀ Back</button><button class="btn primary" id="wrNext">Next ▶</button><button class="btn" id="wrPlay" aria-pressed="false">Play</button><button class="btn" id="wrReset">Start again</button><span class="mono muted" id="wrCount"></span></div>
+        <p class="explain" id="wrMsg"></p>
+        <div class="wr">
+          <div class="lines" id="wrLines"></div>
+          <div class="out"><div class="rel" id="wrRel"></div><div class="tbl"><table id="wrTab"></table></div></div>
+        </div>
+      </div>
       <div class="prose">
         <p><b>ARFF</b> (Attribute-Relation File Format) is Weka's own file format. It is a plain text file you can write in Notepad. It has a <b>header</b> that names the dataset and describes every attribute, and a <b>data</b> section with one line per instance.</p>
       </div>
@@ -845,6 +911,7 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- QUALITY -->
     <section class="block" id="quality">
       <div class="block-head"><span class="eyebrow">65–80 min</span><h2>Missing and inaccurate values</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>Before cooking you wash the vegetables and throw out the rotten ones. <mark>Data cleaning</mark> is the same job. Look for four things: <mark>missing values</mark> (blank or ?), <mark>typing mistakes</mark> (4500 instead of 45), <mark>odd codes</mark> (−1 or 999 meaning "unknown") and <mark>duplicates</mark> (the same customer twice).</p></div>
       <div class="prose"><p>Real data is never clean. Values are missing, typed wrongly, coded in odd ways or duplicated. An algorithm cannot tell a typo from a real customer, so you must find these problems first.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>Find the 8 problems in this customer list</h3><span class="caption">Click any cell you think is wrong</span></div>
@@ -899,6 +966,7 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- DATASETS -->
     <section class="block" id="datasets">
       <div class="block-head"><span class="eyebrow">80–86 min</span><h2>Meet the sample datasets</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>Practice datasets are like <mark>practice questions at the end of a textbook chapter</mark>: small, well known, and everyone gets the same answer. Weka comes with several, so you can try every method on data you already understand.</p></div>
       <p class="prose">Weka ships with small, famous datasets in its <span class="mono">data</span> folder. You will use them in the labs, so get to know them now.</p>
       <div class="exhibit">
         <div class="tabs" role="tablist" id="dsTabs"></div>
@@ -948,6 +1016,7 @@ details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
     <!-- EXCEL -->
     <section class="block" id="excel">
       <div class="block-head"><span class="eyebrow">Read after class</span><h2>From Excel to Weka</h2></div>
+<div class="simple"><b class="tag">In simple words</b><p>Excel is made for <b>people</b> to read: merged cells, colours, totals, notes. Weka is a <b>machine</b>: it wants <mark>one header row, one row per instance, one value per cell</mark>, and nothing else. Cleaning the sheet means removing everything only a person needs.</p></div>
       <p class="prose">Most business data starts in a spreadsheet. These steps turn a sheet into a file Weka can read.</p>
       <div class="exhibit">
         <div class="exhibit-head"><h3>A real-looking sheet, before and after</h3><span class="caption">Each red number is one thing Weka cannot cope with</span></div>
@@ -1569,6 +1638,100 @@ var ARFF={};
   if(RM)gs.forEach(function(g){g.classList.add('on')});else onVisible(svg,function(v){if(v&&!tm){tick();tm=setInterval(tick,1300)}else if(!v&&tm){clearInterval(tm);tm=null}});
 })();
 
+
+/* ===== easy-explanation additions ===== */
+function sleep(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
+/* H. Garbage in, garbage out */
+(function(){
+  var svg=$('gigoSvg');if(!svg)return;var run=0;
+  function T(p,x,y,t,st,an){var e=S('text',{x:x,y:y,'text-anchor':an||'start',style:st||''},p);e.textContent=t;return e}
+  // machine
+  S('rect',{x:300,y:60,width:150,height:120,rx:14,fill:'var(--accent-soft)',stroke:'var(--accent)','stroke-width':2},svg);
+  var gear=S('g',{class:'gear'},svg);for(var i=0;i<8;i++)S('rect',{x:369,y:84,width:12,height:14,rx:3,fill:'var(--accent)',transform:'rotate('+(i*45)+' 375 118)'},gear);
+  S('circle',{cx:375,cy:118,r:26,fill:'var(--accent)'},gear);S('circle',{cx:375,cy:118,r:10,fill:'var(--accent-soft)'},gear);
+  T(svg,375,200,'learning algorithm','fill:var(--ink);font-weight:700;font-size:14px','middle');
+  T(svg,130,22,'Input: 6 records','fill:var(--ink);font-weight:700;font-size:14px','middle');
+  T(svg,620,22,'Output: the rule it learns','fill:var(--ink);font-weight:700;font-size:14px','middle');
+  S('path',{d:'M455 120 H490 m-8 -7 l8 7 l-8 7',fill:'none',stroke:'var(--muted)','stroke-width':2.5},svg);
+  var outBox=S('rect',{x:500,y:70,width:240,height:100,rx:12,fill:'var(--surface)',stroke:'var(--line)','stroke-width':2},svg);
+  var out1=T(svg,620,110,'','font-weight:700;font-size:15px','middle'),out2=T(svg,620,138,'','font-size:13px','middle');
+  var cards=S('g',{},svg);
+  var CLEAN=[['sunny, humid','no',0],['sunny, humid','no',0],['sunny, dry','yes',0],['overcast, humid','yes',0],['rainy, dry','yes',0],['sunny, humid','no',0]];
+  var DIRTY=[['sunny, humid','no',0],['SUNNY, humid','no',1],['sunny, ?','yes',1],['overcast, humid','yes',0],['sunny, humid','yes',1],['rainy, 999','yes',1]];
+  function lay(D){cards.innerHTML='';return D.map(function(d,i){var g=S('g',{transform:'translate(20,'+(34+i*33)+')'},cards);
+    S('rect',{width:220,height:27,rx:6,fill:d[2]?'color-mix(in srgb,var(--bad) 12%,var(--surface))':'var(--surface)',stroke:d[2]?'var(--bad)':'var(--line)','stroke-width':d[2]?2:1.2},g);
+    T(g,10,18,d[0],'font-family:var(--f-mono);font-size:12.5px;fill:'+(d[2]?'var(--bad)':'var(--ink)'));T(g,210,18,'play = '+d[1],'font-family:var(--f-mono);font-size:12.5px;font-weight:700;fill:'+(d[1]==='yes'?'var(--accent)':'var(--ore)'),'end');return g})}
+  async function feed(dirty){var my=++run,D=dirty?DIRTY:CLEAN,gs=lay(D),m=$('gigoMsg');out1.textContent='';out2.textContent='';outBox.setAttribute('stroke','var(--line)');outBox.setAttribute('fill','var(--surface)');
+    swap(m);m.innerHTML=dirty?'Look at the red rows: a capital-letter typo (SUNNY), a missing value (?), a wrong label and a nonsense code (999).':'All six rows are correct and written the same way.';
+    gear.classList.add('run');
+    for(var i=0;i<gs.length;i++){if(my!==run)return;var g=gs[i],y0=34+i*33;
+      await new Promise(function(res){tween(650,function(k){g.setAttribute('transform','translate('+(20+k*300)+','+(y0+(105-y0)*k)+') scale('+(1-k*.7)+')');g.setAttribute('opacity',1-k*.9)},res)});g.setAttribute('opacity',0)}
+    if(my!==run)return;gear.classList.remove('run');
+    if(dirty){outBox.setAttribute('stroke','var(--bad)');outBox.setAttribute('fill','color-mix(in srgb,var(--bad) 10%,var(--surface))');out1.textContent='humid → play = yes  ✗';out1.style.fill='var(--bad)';out2.textContent='wrong! "SUNNY" ≠ "sunny", ? and 999 confuse it';
+      swap(m);m.innerHTML='<b style="color:var(--bad)">Garbage out.</b> The machine did its job perfectly, but the input was wrong: "SUNNY" looked like a new value, "?" hid the humidity, one label was flipped. So it learned a <b>wrong rule</b>. Clean the data first!'}
+    else{outBox.setAttribute('stroke','var(--good)');outBox.setAttribute('fill','color-mix(in srgb,var(--good) 10%,var(--surface))');out1.textContent='sunny + humid → play = no  ✓';out1.style.fill='var(--good)';out2.textContent='a sensible pattern';
+      swap(m);m.innerHTML='<b style="color:var(--good)">Good in, good out.</b> With clean records the machine finds a sensible pattern: on sunny, humid days people do not play.'}}
+  $('gigoClean').addEventListener('click',function(){feed(false)});$('gigoDirty').addEventListener('click',function(){feed(true)});
+  lay(CLEAN);
+})();
+/* I. Register analogy */
+(function(){
+  var tab=$('regTab');if(!tab)return;
+  var H=['Roll no.','Hours studied / week','Attendance','Submitted project?','Result'],R=[['101','12','92%','yes','pass'],['102','3','55%','no','fail'],['103','9','80%','yes','pass'],['104','5','70%','yes','pass'],['105','2','48%','no','fail']];
+  tab.innerHTML='<thead><tr>'+H.map(function(h,j){return '<th data-c="'+j+'">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+R.map(function(r){return '<tr>'+r.map(function(v,j){return '<td data-c="'+j+'"'+(j===4?' style="font-weight:700;color:'+(v==='pass'?'var(--good)':'var(--bad)')+'"':'')+'>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+  var btns=[].slice.call(document.querySelectorAll('#regBtns .btn[data-k]')),lab=$('regLab'),run=0;
+  var TXT={inst:['var(--accent)','var(--accent-soft)','Instance','= one row = one student (roll no. 103). The data has 5 instances.'],
+    attr:['var(--ore)','var(--ore-soft)','Attribute','= one column = one thing we record about every student ("hours studied").'],
+    cls:['var(--c3)','color-mix(in srgb,var(--c3) 16%,var(--surface))','Class','= the column we want to predict: pass or fail.'],
+    con:['var(--good)','color-mix(in srgb,var(--good) 12%,var(--surface))','Concept','= the idea to be learned, e.g. "students who study 5+ hours and attend 70%+ pass". The algorithm writes it as a rule.']};
+  function clear(){tab.querySelectorAll('tr').forEach(function(t){t.classList.remove('onr')});tab.querySelectorAll('.onc,.onk').forEach(function(e){e.classList.remove('onc','onk')})}
+  function show(k){clear();var t=TXT[k];pressGroup(btns,btns.filter(function(b){return b.dataset.k===k})[0]);
+    if(k==='inst')tab.querySelectorAll('tbody tr')[2].classList.add('onr');
+    if(k==='attr')tab.querySelectorAll('[data-c="1"]').forEach(function(e){e.classList.add('onc')});
+    if(k==='cls')tab.querySelectorAll('[data-c="4"]').forEach(function(e){e.classList.add('onk')});
+    if(k==='con'){tab.querySelectorAll('[data-c="1"],[data-c="2"]').forEach(function(e){e.classList.add('onc')});tab.querySelectorAll('[data-c="4"]').forEach(function(e){e.classList.add('onk')})}
+    lab.innerHTML='<b class="big" style="color:'+t[0]+';background:'+t[1]+'">'+t[2]+'</b><span>'+t[3]+'</span>'}
+  btns.forEach(function(b){b.addEventListener('click',function(){run++;show(b.dataset.k)})});
+  $('regPlay').addEventListener('click',async function(){var my=++run;for(var k of ['inst','attr','cls','con']){if(my!==run)return;show(k);await sleep(2600)}});
+  show('inst');
+})();
+/* J. NOIR operations grid */
+(function(){
+  var tab=$('opTab');if(!tab)return;
+  var C=['Same or different?<small>= ≠</small>','Put in order?<small>&lt; &gt;</small>','Add / subtract?<small>+ −</small>','Twice as much?<small>× ÷</small>'];
+  var R=[['Nominal','shirt colour, PIN code',1],['Ordinal','race position, star rating (1–5)',2],['Interval','temperature in °C, year',3],['Ratio','income ₹, age, weight',4]];
+  var M=['You can only check if two values are the <b>same or different</b>. "Red is not blue" — but red is not "more" than blue.','Now you can also <b>order</b> them: 1st beat 2nd. But the gap between 1st and 2nd may not equal the gap between 2nd and 3rd.','Gaps are now <b>equal</b>: 30 °C − 20 °C = 10 degrees, same as 20 − 10. But 0 °C is not "no temperature", so 20 °C is <b>not</b> twice as hot as 10 °C.','A <b>true zero</b> (₹0 = no money) means ratios work too: ₹40,000 is <b>twice</b> ₹20,000. Ratio allows everything.'];
+  tab.innerHTML='<thead><tr><th>Type</th><th>Examples</th>'+C.map(function(c){return '<th style="text-align:center">'+c+'</th>'}).join('')+'</tr></thead><tbody>'+R.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td>'+C.map(function(c,j){var y=j<r[2];return '<td class="tk '+(y?'y':'x')+'"><span>'+(y?'✓':'✗')+'</span></td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+  var rows=[].slice.call(tab.querySelectorAll('tbody tr')),run=0,m=$('opMsg');
+  function reset(){rows.forEach(function(r){r.classList.remove('cur');[].forEach.call(r.querySelectorAll('.tk'),function(t){t.classList.remove('on')})})}
+  async function play(){var my=++run;reset();for(var i=0;i<rows.length;i++){if(my!==run)return;rows.forEach(function(r){r.classList.remove('cur')});rows[i].classList.add('cur');swap(m);m.innerHTML='<b>'+R[i][0]+':</b> '+M[i];
+      var tks=rows[i].querySelectorAll('.tk');for(var j=0;j<tks.length;j++){if(my!==run)return;tks[j].classList.add('on');await sleep(330)}await sleep(2000)}
+    if(my===run){rows.forEach(function(r){r.classList.remove('cur')});swap(m);m.innerHTML='See the staircase of ✓? Each step up (N → O → I → R) allows <b>one more</b> operation. That is why the order is NOIR.'}}
+  $('opPlay').addEventListener('click',play);$('opReset').addEventListener('click',function(){run++;reset();m.textContent='Press Play.'});
+  onVisible(tab,function(v){if(v&&!tab.querySelector('.tk.on'))play()});
+})();
+/* K. Watch Weka read an ARFF file */
+(function(){
+  if(!$('wrLines'))return;
+  var L=['% Weather data: will people play outside?','@relation weather','@attribute outlook {sunny, overcast, rainy}','@attribute temperature numeric','@attribute humidity numeric','@attribute windy {TRUE, FALSE}','@attribute play {yes, no}','@data'].concat(W.slice(0,5).map(function(r){return r.join(',')}));
+  var MSG=['A line starting with <b>%</b> is a <mark>comment</mark>: a note for people. Weka skips it.','<b>@relation</b> gives the dataset its <mark>name</mark>: "weather".','<b>@attribute</b> adds a <mark>column</mark>. The values in { } are the only ones allowed, so outlook is <b>nominal</b>.','"numeric" means any number is allowed: temperature is a <b>numeric</b> column.','Humidity is numeric too.','windy can only be TRUE or FALSE: nominal again.','The <b>last attribute</b> is usually the <mark>class</mark>: play = yes or no.','<b>@data</b> says: the header is over, the rows start now.','Each data line becomes <mark>one row</mark>. The values are split at the commas and go into the columns <b>in the same order</b> as the @attribute lines.','Second row added.','Third row.','Fourth row.','Fifth row. A full file would continue to all 14 days. That is all Weka needs!'];
+  var cur=-1,timer=null,lines=$('wrLines');
+  lines.innerHTML=L.map(function(l){return '<div>'+esc(l)+'</div>'}).join('');var ld=[].slice.call(lines.children);
+  function render(){ld.forEach(function(d,i){d.classList.toggle('on',i===cur);d.classList.toggle('done',i<cur)});
+    var rel=cur>=1?'Dataset: weather':'',atts=[],rows=[];for(var i=2;i<=Math.min(cur,6);i++){var a=L[i].split(' ');atts.push([a[1],L[i].indexOf('{')>-1?'nominal':'numeric'])}
+    for(var j=8;j<=cur;j++)rows.push(L[j].split(','));
+    $('wrRel').textContent=rel;
+    $('wrTab').innerHTML=atts.length?'<thead><tr>'+atts.map(function(a,k){return '<th'+(k===atts.length-1&&cur===k+2?' style="background:var(--ore-soft)"':'')+'>'+a[0]+'<span class="ty">'+a[1]+(a[0]==='play'?' · class':'')+'</span></th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r,k){return '<tr'+(k===rows.length-1&&cur>=8?' style="background:var(--ore-soft)"':'')+'>'+r.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>':'';
+    var m=$('wrMsg');swap(m);m.innerHTML=cur<0?'Press <b>Next</b>. Weka reads the file from the top, one line at a time.':MSG[cur];
+    $('wrCount').textContent='Line '+(cur+1)+' of '+L.length;$('wrBack').disabled=cur<0;$('wrNext').disabled=cur===L.length-1}
+  function stop(){if(timer){clearInterval(timer);timer=null}$('wrPlay').setAttribute('aria-pressed','false');$('wrPlay').textContent='Play'}
+  $('wrNext').addEventListener('click',function(){stop();if(cur<L.length-1){cur++;render()}});
+  $('wrBack').addEventListener('click',function(){stop();if(cur>-1){cur--;render()}});
+  $('wrReset').addEventListener('click',function(){stop();cur=-1;render()});
+  $('wrPlay').addEventListener('click',function(){if(timer){stop();return}if(cur===L.length-1)cur=-1;this.setAttribute('aria-pressed','true');this.textContent='Pause';
+    timer=setInterval(function(){if(cur<L.length-1){cur++;render()}else stop()},RM?800:2200)});
+  render();
+})();
 /* MCQs */
 (function(){
   var M=[['In a table of bank customers, one row is:',['an attribute','an instance','a class','a relation'],1,'Each row is one instance: one customer.'],
