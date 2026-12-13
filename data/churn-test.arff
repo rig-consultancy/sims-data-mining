@@ -1,0 +1,19 @@
+% Broadband customer churn (made-up teaching data), Data Mining T3397 Session 4
+@relation churn_test
+
+@attribute contract {monthly,yearly}
+@attribute complaints {some,none}
+@attribute usage_trend {down,steady,up}
+@attribute churn {yes,no}
+
+@data
+monthly,some,down,yes
+monthly,none,steady,yes
+yearly,none,up,no
+monthly,some,steady,no
+yearly,some,down,yes
+yearly,none,steady,no
+monthly,none,down,no
+yearly,none,up,no
+monthly,some,up,yes
+yearly,none,steady,no

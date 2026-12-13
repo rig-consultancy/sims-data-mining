@@ -671,6 +671,57 @@ body{background:#ffffff}
 .lap td,.lap th{text-align:center}
 .lap td.z{color:var(--bad);font-weight:700}
 .lap td.p1{color:var(--good);font-weight:700}
+
+/* ---- review revisions ---- */
+.bparts{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:1.15rem;font-family:var(--f-display);font-weight:700}
+.bp{border:2.5px solid currentColor;border-radius:10px;padding:.35rem .7rem;display:grid;text-align:center;cursor:pointer;background:var(--surface);transition:transform .3s,box-shadow .3s,background .3s;font:inherit}
+.bp small{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+.bp.on{transform:translateY(-4px) scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.bp.k0{color:var(--c3)} .bp.k1{color:var(--accent)} .bp.k2{color:var(--ore)} .bp.k3{color:var(--c4)}
+.bp.k0.on{background:color-mix(in srgb,var(--c3) 12%,var(--surface))} .bp.k1.on{background:var(--accent-soft)} .bp.k2.on{background:var(--ore-soft)} .bp.k3.on{background:color-mix(in srgb,var(--c4) 12%,var(--surface))}
+.bpt tr td{transition:background .35s}
+.bpt tr.on td{background:var(--ore-soft)}
+.cib{display:grid;gap:.5rem}
+.cib .nb{grid-template-columns:minmax(9rem,14rem) 1fr 4rem}
+.wf svg{width:100%;height:auto;display:block}
+.wf .st circle{fill:var(--surface);stroke:var(--line);stroke-width:3;transition:fill .35s,stroke .35s}
+.wf .st.on circle{fill:var(--ore-soft);stroke:var(--ore)}
+.wf .st.done circle{fill:var(--accent-soft);stroke:var(--accent)}
+.wf .st{cursor:pointer}
+.wf .st text{pointer-events:none}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem}
+.tc{border:2px solid var(--line);border-radius:10px;padding:.45rem .55rem;background:var(--surface);font-size:.8rem;display:grid;gap:.12rem;transition:border-color .35s,background .35s}
+.tc .id{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.tc .act{font-weight:700}
+.tc .pr{font-family:var(--f-mono);font-weight:700;min-height:1.2em}
+.tc.tp{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.tc.tn{border-color:var(--accent)}
+.tc.fp,.tc.fn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.tc .tag2{font-family:var(--f-mono);font-size:.7rem;font-weight:700}
+.cm{border-collapse:separate;border-spacing:6px;margin:0 auto}
+.cm th{font-size:.8rem;font-family:var(--f-mono);color:var(--muted);font-weight:600;padding:.2rem .4rem}
+.cm td.cell{width:9rem;height:4.4rem;text-align:center;border-radius:12px;font-family:var(--f-display);font-size:1.7rem;font-weight:700;border:2px solid var(--line)}
+.cm td.cell small{display:block;font-family:var(--f-body);font-size:.72rem;font-weight:600}
+.cm td.tp{background:color-mix(in srgb,var(--good) 14%,var(--surface));border-color:var(--good);color:var(--good)}
+.cm td.tn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.cm td.fp,.cm td.fn{background:color-mix(in srgb,var(--bad) 10%,var(--surface));border-color:var(--bad);color:var(--bad)}
+.cm td.bump{animation:bump .5s ease}
+.cmwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center}
+@media (max-width:800px){.cmwrap{grid-template-columns:minmax(0,1fr)}}
+.vpick{display:flex;flex-wrap:wrap;gap:.4rem}
+.vt tr td{transition:background .35s}
+.vt tr.on td{background:var(--ore-soft)}
+.cards6{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.6rem}
+.cards6 > div{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:.75rem .85rem;background:var(--surface);display:grid;gap:.3rem;align-content:start;font-size:.92rem}
+.cards6 .dm{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.cards6 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .5rem}
+.cards6 dt{font-weight:700;color:var(--muted);font-size:.8rem}
+.cards6 dd{margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:.5rem}
+.dl a{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--accent);border-radius:8px;padding:.4rem .75rem;color:var(--accent);text-decoration:none;font-weight:600;background:var(--accent-soft)}
+.dl a:hover{background:var(--surface)}
+.refs li{margin-bottom:.35rem}
+.big0{font-family:var(--f-mono);font-size:1.05rem;font-weight:700}
 </style>
 
 <header class="top">
@@ -696,18 +747,25 @@ body{background:#ffffff}
     <h2>In this session</h2>
     <ol id="agendaList">
       <li><a href="#objectives"><span class="t">before</span><span>Objectives</span></a></li>
-      <li><a href="#recap"><span class="t">00–06</span><span>Recap: one voter or many?</span></a></li>
-      <li><a href="#prob"><span class="t">06–18</span><span>Probability is counting</span></a></li>
-      <li><a href="#bayes"><span class="t">18–30</span><span>Bayes' rule: turning a question around</span></a></li>
-      <li><a href="#naive"><span class="t">30–36</span><span>Why "naive"?</span></a></li>
-      <li><a href="#count"><span class="t">36–46</span><span>Step 1: count the training data</span></a></li>
-      <li><a href="#classify"><span class="t">46–62</span><span>Step 2: classify a new day</span></a></li>
-      <li><a href="#zero"><span class="t">62–70</span><span>The zero problem and the "+1" fix</span></a></li>
-      <li><a href="#missing"><span class="t">70–73</span><span>Missing values</span></a></li>
-      <li><a href="#numeric"><span class="t">73–82</span><span>Numbers: the bell curve</span></a></li>
-      <li><a href="#yourturn"><span class="t">82–88</span><span>Your turn</span></a></li>
-      <li><a href="#wrap"><span class="t">88–90</span><span>Wrap-up and exit ticket</span></a></li>
-      <li><a href="#weka"><span class="t">after</span><span>Naive Bayes in Weka and in real life</span></a></li>
+      <li><a href="#recap"><span class="t">00–05</span><span>Recap: one voter or many?</span></a></li>
+      <li><a href="#prob"><span class="t">05–13</span><span>Probability is counting</span></a></li>
+      <li><a href="#bayes"><span class="t">13–23</span><span>Bayes' rule and its four parts</span></a></li>
+      <li><a href="#naive"><span class="t">23–29</span><span>Why "naive"? Conditional independence</span></a></li>
+      <li><a href="#count"><span class="t">29–36</span><span>Step 1: count the training data</span></a></li>
+      <li><a href="#classify"><span class="t">36–46</span><span>Step 2: classify a new day</span></a></li>
+      <li><a href="#zero"><span class="t">46–51</span><span>The zero problem and smoothing</span></a></li>
+      <li><a href="#missing"><span class="t">51–53</span><span>Missing values</span></a></li>
+      <li><a href="#numeric"><span class="t">53–58</span><span>Numbers: the bell curve</span></a></li>
+      <li><a href="#churn"><span class="t">58–72</span><span>Business case: customer churn</span></a></li>
+      <li><a href="#evaluate"><span class="t">72–86</span><span>Is the model any good? Testing</span></a></li>
+      <li><a href="#wrap"><span class="t">86–90</span><span>Wrap-up and exit ticket</span></a></li>
+      <li><a href="#yourturn"><span class="t">after</span><span>Practice: classify a day by hand</span></a></li>
+      <li><a href="#compare"><span class="t">after</span><span>ZeroR vs 1R vs Naive Bayes</span></a></li>
+      <li><a href="#variants"><span class="t">after</span><span>The Naive Bayes family</span></a></li>
+      <li><a href="#business"><span class="t">after</span><span>Naive Bayes in business</span></a></li>
+      <li><a href="#logs"><span class="t">after</span><span>Very small numbers: use logs</span></a></li>
+      <li><a href="#weka"><span class="t">after</span><span>Naive Bayes in Weka</span></a></li>
+      <li><a href="#resources"><span class="t">after</span><span>Datasets and references</span></a></li>
       <li><a href="#glossary"><span class="t">after</span><span>Key terms</span></a></li>
       <li><a href="#practice"><span class="t">after</span><span>Practice questions</span></a></li>
     </ol>
@@ -722,12 +780,13 @@ body{background:#ffffff}
         <div><span>LO2</span>Explain Bayes' rule in plain words and use it on a small example.</div>
         <div><span>LO3</span>Classify a new instance (one new row, here a new day) with Naive Bayes by hand, including the "+1" (Laplace) fix.</div>
         <div><span>LO4</span>Handle missing values and numeric attributes, and say when Naive Bayes works well.</div>
+        <div><span>LO5</span>Apply Naive Bayes to a business problem (customer churn) and judge it with a confusion matrix, precision and recall.</div>
       </div>
     </section>
 
     <!-- RECAP -->
     <section class="block" id="recap">
-      <div class="block-head"><span class="eyebrow">00–06 min</span><h2>Recap: one voter or many?</h2></div>
+      <div class="block-head"><span class="eyebrow">00–05 min</span><h2>Recap: one voter or many?</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>In session 3, <mark>1R</mark> picked the single best attribute (outlook) and ignored the rest. That is like a cricket selector who looks only at batting average. <mark>Naive Bayes</mark> is a selector who looks at batting, bowling, fielding and fitness, and <b>weighs all of them together</b>.</p></div>
       <figure class="exhibit vote figsvg" style="margin:0">
         <div class="exhibit-head"><h3>A new day: sunny, cool, high humidity, windy. Will they play?</h3><span class="caption">Switch between the two methods</span></div>
@@ -740,7 +799,7 @@ body{background:#ffffff}
 
     <!-- PROBABILITY -->
     <section class="block" id="prob">
-      <div class="block-head"><span class="eyebrow">06–18 min</span><h2>Probability is just counting</h2></div>
+      <div class="block-head"><span class="eyebrow">05–13 min</span><h2>Probability is just counting</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>A <mark>probability</mark> is a share: "how many out of how many". In our 14 days, people played on 9, so P(play = yes) = <b>9 out of 14 = 64%</b>. It is always between 0 (never) and 1 (always), or 0% to 100%.</p></div>
       <div class="exhibit jar figsvg">
         <div class="exhibit-head"><h3>A jar with 14 balls: one ball per day</h3><span class="caption">Draw balls at random and watch the share settle near 9/14</span></div>
@@ -765,7 +824,7 @@ body{background:#ffffff}
 
     <!-- BAYES -->
     <section class="block" id="bayes">
-      <div class="block-head"><span class="eyebrow">18–30 min</span><h2>Bayes' rule: turning a question around</h2></div>
+      <div class="block-head"><span class="eyebrow">13–23 min</span><h2>Bayes' rule: turning a question around</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>We often know the answer to the <b>wrong-way-round</b> question. A phone company knows "75% of spam SMS contain the word FREE", but you want "this SMS says FREE: <b>is it spam?</b>" <mark>Bayes' rule</mark> turns one into the other. The easiest way to see it is to imagine 100 messages and count.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>100 SMS messages: is a "FREE" message spam?</h3><span class="caption">Go through the four steps, then move the sliders</span></div>
@@ -781,18 +840,45 @@ body{background:#ffffff}
         <div><b>Bayes' rule</b><span style="font-size:1.05rem">P(spam | FREE) = <span class="frac"><span>P(FREE | spam) × P(spam)</span><span>P(FREE)</span></span></span><span class="caption">Names: P(spam) is the <mark>prior</mark> (before reading), P(FREE | spam) is the <mark>likelihood</mark>, P(spam | FREE) is the <mark>posterior</mark> (after reading). The bottom part, P(FREE), is the share of all messages that say FREE. It is the same number whether we ask P(spam | FREE) or P(normal | FREE), so to see which is bigger we can skip it and compare the top parts.</span></div>
         <div><b>The same thing with counts</b><span id="byCount" style="font-size:1.05rem"></span><span class="caption">Counting 100 imaginary messages gives exactly the same answer as the formula.</span></div>
       </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>The four parts of Bayes' rule</h3><span class="caption">Press "Explain each part", or click any box</span></div>
+        <div class="bparts" id="bpF">
+          <button class="bp k0" data-k="0"><small>posterior</small>P(H | E)</button><span>=</span>
+          <button class="bp k1" data-k="1"><small>likelihood</small>P(E | H)</button><span>×</span>
+          <button class="bp k2" data-k="2"><small>prior</small>P(H)</button><span>÷</span>
+          <button class="bp k3" data-k="3"><small>evidence</small>P(E)</button>
+        </div>
+        <p class="caption" style="margin:0"><b>H</b> = hypothesis (the class, e.g. spam) · <b>E</b> = evidence (what we see, e.g. the word FREE)</p>
+        <div class="toolbar"><button class="btn primary" id="bpGo">Explain each part</button></div>
+        <div class="tbl bpt"><table>
+          <thead><tr><th>Part</th><th>In plain words</th><th>SMS example</th><th>Weather example</th></tr></thead>
+          <tbody id="bpT">
+            <tr><td><b style="color:var(--ore)">Prior</b> P(H)</td><td>What we believe <b>before</b> seeing the evidence</td><td>P(spam) = 20%</td><td>P(yes) = 9/14</td></tr>
+            <tr><td><b style="color:var(--accent)">Likelihood</b> P(E | H)</td><td>How often this evidence shows up <b>inside</b> that class</td><td>P(FREE | spam) = 75%</td><td>P(sunny | yes) = 2/9</td></tr>
+            <tr><td><b style="color:var(--c4)">Evidence</b> P(E)</td><td>How common the evidence is <b>overall</b>, all classes together</td><td>P(FREE) = 19%</td><td>P(sunny) = 5/14</td></tr>
+            <tr><td><b style="color:var(--c3)">Posterior</b> P(H | E)</td><td>What we believe <b>after</b> seeing the evidence: the answer we want</td><td>P(spam | FREE) = 79%</td><td>P(yes | sunny) = 2/5</td></tr>
+          </tbody></table></div>
+        <p class="explain" id="bpMsg">Check the weather column: (2/9 × 9/14) ÷ 5/14 = 2/5. Of the 5 sunny days, 2 were "yes".</p>
+      </div>
       <div class="note"><b class="tag">How this becomes a classifier</b><p>Replace "spam" by <b>a class</b> (play = yes) and "FREE" by <b>the evidence</b> (sunny, cool, high, windy). Bayes' rule then says: to compare P(yes | evidence) and P(no | evidence), we only need P(evidence | yes) × P(yes) and P(evidence | no) × P(no). Work out both, and the bigger one wins.</p></div>
     </section>
 
     <!-- NAIVE -->
     <section class="block" id="naive">
-      <div class="block-head"><span class="eyebrow">30–36 min</span><h2>Why is it called "naive"?</h2></div>
+      <div class="block-head"><span class="eyebrow">23–29 min</span><h2>Why is it called "naive"?</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>To get P(sunny <b>and</b> cool <b>and</b> high <b>and</b> windy | yes) we would need many days with exactly that mix, and we have only 14. So Naive Bayes makes a <mark>simplifying guess</mark>: once we know the class, the attributes <mark>do not affect each other</mark> (they are "independent"). Then we can simply <b>multiply</b> the separate probabilities. Like four witnesses who did not talk to each other: each gives evidence on their own.</p></div>
       <div class="exhibit net figsvg">
         <div class="exhibit-head"><h3>What Naive Bayes assumes</h3><span class="caption">Press the button to see what it ignores</span></div>
         <div class="toolbar"><button class="btn" id="netReal" aria-pressed="false">Show the real-world link it ignores</button></div>
         <svg id="netSvg" viewBox="0 0 640 250" role="img" aria-label="The class play points to each of four attributes; no links between attributes"></svg>
         <p class="explain" id="netMsg">Arrows go only from the <b>class</b> to each attribute. There are no arrows between attributes: that is the naive assumption.</p>
+      </div>
+      <div class="simple"><b class="tag">Independence vs conditional independence</b><p>Two things are <mark>independent</mark> if knowing one tells you <b>nothing</b> about the other (your roll number and your blood group). They are <mark>conditionally independent</mark> if they are related in general, but become unrelated <b>once you know a third thing</b>. Naive Bayes assumes the second kind: attributes are independent <b>once the class is known</b>.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Grey hair and reading glasses: 1,000 mall shoppers</h3><span class="caption">Pick a group and compare the two bars</span></div>
+        <div class="modes" id="ciModes"><button class="btn" data-m="all" aria-pressed="true">Everyone (1,000)</button><button class="btn" data-m="young" aria-pressed="false">Only under 45 (500)</button><button class="btn" data-m="old" aria-pressed="false">Only 45 and over (500)</button></div>
+        <div class="cib" id="ciBars"></div>
+        <p class="explain" id="ciMsg"></p>
       </div>
       <div class="rulecard"><b>So the recipe is</b>
         <span>score(yes) = P(yes) × P(outlook | yes) × P(temp | yes) × P(humidity | yes) × P(windy | yes)</span>
@@ -803,7 +889,7 @@ body{background:#ffffff}
 
     <!-- COUNT -->
     <section class="block" id="count">
-      <div class="block-head"><span class="eyebrow">36–46 min</span><h2>Step 1: count the training data</h2></div>
+      <div class="block-head"><span class="eyebrow">29–36 min</span><h2>Step 1: count the training data</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>"Training" Naive Bayes is nothing more than <mark>filling in a table of counts</mark>. Go through the 14 days one by one. For each day, add 1 to its class and add 1 to each of its attribute values under that class. That is the whole learning step.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>Watch the counting table fill up</h3><span class="caption">Next day ▶ counts one day; Play counts them all</span></div>
@@ -819,7 +905,7 @@ body{background:#ffffff}
 
     <!-- CLASSIFY -->
     <section class="block" id="classify">
-      <div class="block-head"><span class="eyebrow">46–62 min</span><h2>Step 2: classify a new day</h2></div>
+      <div class="block-head"><span class="eyebrow">36–46 min</span><h2>Step 2: classify a new day</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>For a new day, look up its values in the table. <mark>Multiply</mark> the fractions for "yes" (starting with 9/14) and, separately, for "no" (starting with 5/14). The bigger product wins. To turn the two products into percentages, <mark>divide each by their sum</mark> (this is called <mark>normalising</mark>).</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>Classify any day, step by step</h3><span class="caption">The default is the textbook's example. Change any value, then press the green button.</span></div>
@@ -850,11 +936,12 @@ body{background:#ffffff}
           </tbody></table></div>
         <p class="caption">0.0053 ÷ (0.0053 + 0.0206) = 20.5%. The products are tiny because we multiply many fractions; only their <b>comparison</b> matters.</p>
       </div>
+      <div class="note"><b class="tag">"79.5% sure" is the model's opinion, not a guarantee</b><p>The percentage is the model's <mark>estimated posterior probability</mark>. Because Naive Bayes multiplies clues as if they were independent, related clues get counted twice, and the percentages are often <b>too extreme</b> (too close to 0% or 100%). The predicted class is often right even when the percentage is not. How well the percentages match reality is called <mark>calibration</mark>: well-calibrated means that of cases given 80%, about 80% really happen. To find out how reliable the predictions really are, we must <mark>test the model on new data</mark>; you will do that in the churn case study.</p></div>
     </section>
 
     <!-- ZERO -->
     <section class="block" id="zero">
-      <div class="block-head"><span class="eyebrow">62–70 min</span><h2>The zero problem and the "+1" fix</h2></div>
+      <div class="block-head"><span class="eyebrow">46–51 min</span><h2>The zero problem and smoothing</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>In our 14 days, <b>no</b> overcast day ended in "no". So P(overcast | no) = 0/5 = <mark>0</mark>. Anything multiplied by 0 is 0, so one zero <mark>vetoes</mark> all the other evidence, like one judge who can cancel the whole panel. The fix, called the <mark>Laplace estimator</mark>, is to <b>add 1 to every count</b> so nothing is ever exactly zero.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>A new day: overcast, hot, high humidity, not windy</h3><span class="caption">Compare the two ways of counting</span></div>
@@ -872,11 +959,22 @@ body{background:#ffffff}
           <p class="caption" style="margin:0">For an attribute with k values, add 1 to each count and k to the total. Humidity and windy have 2 values each, so their totals grow by 2.</p>
         </div>
       </div>
+      <div class="formula">
+        <div><b>The general smoothing formula</b><span style="font-size:1.1rem">P(value | class) = <span class="frac"><span>n<sub>vc</sub> + α</span><span>n<sub>c</sub> + α × k</span></span></span>
+          <span><b>n<sub>vc</sub></b> = number of training rows of that class with that value (overcast and no: 0)</span>
+          <span><b>n<sub>c</sub></b> = number of training rows of that class (no: 5)</span>
+          <span><b>k</b> = number of possible values of the attribute (outlook: 3)</span>
+          <span><b>α</b> (alpha) = how much to smooth. α = 1 is the <mark>Laplace estimator</mark> ("add one"); α = 0 means raw counts; a small α such as 0.5 smooths less.</span></div>
+        <div><b>Try different α for outlook under "no"</b><span class="pill" style="font-size:.7rem;margin-left:.4rem">read at home</span>
+          <div class="slider"><label for="alS">α</label><input type="range" id="alS" min="0" max="3" step="0.5" value="1"><output id="alV">1</output></div>
+          <div class="tbl"><table id="alT"></table></div>
+          <span class="caption">The three fractions always add up to 1. Bigger α pulls them closer to equal (1/3 each).</span></div>
+      </div>
     </section>
 
     <!-- MISSING -->
     <section class="block" id="missing">
-      <div class="block-head"><span class="eyebrow">70–73 min</span><h2>Missing values: just leave them out</h2></div>
+      <div class="block-head"><span class="eyebrow">51–53 min</span><h2>Missing values: just leave them out</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>If a new day's outlook is unknown (?), Naive Bayes simply <mark>skips that factor</mark> for every class. The other attributes still vote. In training, a row with a missing value is simply not counted for that attribute.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>outlook = ?, temperature = cool, humidity = high, windy = true</h3><span class="caption">Press to compare with and without outlook</span></div>
@@ -885,11 +983,17 @@ body{background:#ffffff}
         <div class="normbars" id="mBars"></div>
         <p class="explain" id="mMsg"></p>
       </div>
+      <div class="note"><b class="tag">Different software, different rules · read at home</b><ul>
+        <li><b>Weka</b> (NaiveBayes) does what is shown here: a missing value is not counted in training and is skipped when classifying.</li>
+        <li><b>Python's scikit-learn</b> Naive Bayes models currently do not accept missing values: you must fill them in first (for example with the most common value). This is called <mark>imputation</mark>.</li>
+        <li>Some analysts treat "missing" as <b>its own value</b>, when the gap itself means something (a customer who refused to give their income).</li>
+        <li>So always check, and report, how your tool handles missing values.</li>
+      </ul></div>
     </section>
 
     <!-- NUMERIC -->
     <section class="block" id="numeric">
-      <div class="block-head"><span class="eyebrow">73–82 min</span><h2>Numeric attributes: the bell curve</h2></div>
+      <div class="block-head"><span class="eyebrow">53–58 min</span><h2>Numeric attributes: the bell curve</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>We cannot count "how many days were exactly 66 °F"; most temperatures appear once. Instead we draw a smooth <mark>bell curve</mark> (the <mark>normal distribution</mark>) over the temperatures of the "yes" days, and another over the "no" days. The <b>height</b> of a curve at 66 tells us how typical 66 is for that class. We use that height in place of the fraction.</p></div>
       <div class="exhibit gauss figsvg">
         <div class="exhibit-head"><h3>How typical is this temperature for "yes" and for "no"?</h3><span class="caption">Drag on the chart or use the slider</span></div>
@@ -903,6 +1007,7 @@ body{background:#ffffff}
         <div><b>Two numbers describe each curve</b><span><b>mean</b> (μ): the centre, the average value.</span><span><b>standard deviation</b> (σ): the width, how spread out the values are.</span><div class="stats" id="gStats"></div></div>
         <div><b>Height of the curve at x</b><span style="font-size:1.02rem">f(x) = <span class="frac"><span>1</span><span>√(2π) σ</span></span> × e<sup>−(x − μ)² / 2σ²</sup></span><span class="caption">You will not need to work this out by hand unless μ and σ are given. Just remember: the closer x is to the mean, the higher f(x).</span></div>
       </div>
+      <div class="note"><b class="tag">Density is not probability · read at home</b><p>The curve height f(x) is a <mark>probability density</mark>, not a probability. The chance of a temperature of <b>exactly</b> 66.000… is zero; real probabilities are <mark>areas</mark> under the curve over a range. For a narrow range, area ≈ height × width: P(65.5 ≤ temperature ≤ 66.5 | yes) ≈ 0.0340 × 1 ≈ 3.4%. A density can even be <b>bigger than 1</b> when the curve is very narrow (σ = 0.1 gives a peak of about 4). Naive Bayes may still use heights, because it compares the classes at the <b>same</b> x, and the width cancels out.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>The full textbook example with numbers</h3><span class="caption">outlook = sunny, temperature = 66, humidity = 90, windy = true</span></div>
         <div class="tbl"><table id="numT"></table></div>
@@ -910,9 +1015,111 @@ body{background:#ffffff}
       </div>
     </section>
 
+    <!-- CHURN -->
+    <section class="block" id="churn">
+      <div class="block-head"><span class="eyebrow">58–72 min · Business case</span><h2>Business case: which customers will leave?</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>A broadband company in Pune loses customers every month. Winning a new customer costs far more than keeping an old one. If we can spot the customers who are <mark>likely to leave (churn)</mark>, the retention team can call them <b>before</b> they go. Naive Bayes gives every customer a <mark>churn probability</mark>, and management turns it into an <mark>action</mark>.</p></div>
+      <figure class="exhibit wf" style="margin:0">
+        <div class="exhibit-head"><h3>The seven steps of a data mining project</h3><span class="caption">Press Play, or click any step</span></div>
+        <div class="toolbar"><button class="btn primary" id="wfPlay">Play</button></div>
+        <svg id="wfSvg" viewBox="0 0 760 150" role="img" aria-label="Seven steps from business problem to business decision"></svg>
+        <p class="explain" id="wfMsg"></p>
+      </figure>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Steps 2–3: the training data (20 past customers)</h3><span class="caption">Made-up data. Churn = left within 3 months.</span></div>
+        <div class="fbuild">
+          <div class="tbl"><table id="chTrain"></table></div>
+          <div style="display:grid;gap:.6rem;align-content:start"><b>Step 4: the counting table (training)</b><div class="tbl ft"><table id="chFreq"></table></div></div>
+        </div>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Step 5: score a customer and choose the action</h3><span class="caption">Default: Customer A. Change the profile and score again.</span></div>
+        <div class="opts3">
+          <div class="optrow" id="chO0"><span>contract</span></div>
+          <div class="optrow" id="chO1"><span>complaints</span></div>
+          <div class="optrow" id="chO2"><span>usage trend</span></div>
+          <div class="toolbar"><button class="btn primary" id="chGo">Score this customer</button></div>
+        </div>
+        <p class="explain" id="chMsg"></p>
+        <div class="chains"><div class="chain n" id="chcY"><span class="who">churn</span></div><div class="chain y" id="chcN"><span class="who">stay</span></div></div>
+        <div class="normbars" id="chBars"></div>
+        <div class="bigans" id="chAct"></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Churn probability</th><th>Action by the retention team</th><th>Cost per customer</th></tr></thead>
+        <tbody><tr><td><b>50% or more</b></td><td>Personal call + loyalty offer (one month at half price)</td><td>₹300</td></tr>
+        <tr><td><b>25% to under 50%</b></td><td>SMS with a discount code</td><td>₹20</td></tr>
+        <tr><td><b>Below 25%</b></td><td>No action, normal service</td><td>₹0</td></tr></tbody></table></div>
+      <div class="simple"><b class="tag">Class activity (5 min)</b><p><b>Customer B</b>: monthly contract, <b>no</b> complaints, usage <b>steady</b>. Using the counting table above, work out the churn probability and choose the action. Then check.</p></div>
+      <div class="exhibit">
+        <div class="ansin">
+          <label>Churn probability (as a %, e.g. 40)<input type="text" id="cbP" inputmode="decimal" placeholder="%"></label>
+          <label>Action<select id="cbA"><option value="">choose…</option><option value="call">Personal call + offer</option><option value="sms">SMS discount</option><option value="none">No action</option></select></label>
+        </div>
+        <div class="toolbar"><button class="btn primary" id="cbCheck">Check my answers</button><button class="btn" id="cbShow">Show the working</button></div>
+        <p class="explain" id="cbMsg">Hint: churn score = 6/20 × P(monthly | churn) × P(none | churn) × P(steady | churn).</p>
+        <div id="cbWork"></div>
+      </div>
+    </section>
+
+    <!-- EVALUATE -->
+    <section class="block" id="evaluate">
+      <div class="block-head"><span class="eyebrow">72–86 min</span><h2>Step 6: is the model any good? Test it on new customers</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>Never judge a model only on the data it learned from: that is like marking students on the exact questions they practised. Keep some customers aside as a <mark>test set</mark>, let the model predict them, and compare with what really happened. The four possible outcomes form the <mark>confusion matrix</mark>.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>10 test customers the model has never seen</h3><span class="caption">Press Run, then move the threshold</span></div>
+        <div class="toolbar"><button class="btn primary" id="tsRun">Run the model on the test set</button><button class="btn" id="tsReset">Reset</button></div>
+        <div class="slider"><label for="thr">Call a customer "churn" if P(churn) ≥</label><input type="range" id="thr" min="10" max="90" step="5" value="50"><output id="thrV">50%</output></div>
+        <div class="tcards" id="tsCards"></div>
+        <div class="cmwrap">
+          <table class="cm" id="cmT"></table>
+          <div class="stats" id="cmStats"></div>
+        </div>
+        <p class="explain" id="tsMsg">Press <b>Run the model on the test set</b>.</p>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Measure</th><th>Formula</th><th>The question it answers</th><th>Value now</th></tr></thead>
+        <tbody>
+          <tr><td><b>Accuracy</b></td><td>(TP + TN) ÷ all</td><td>How many predictions were right overall?</td><td class="num" id="mvA">–</td></tr>
+          <tr><td><b>Precision</b></td><td>TP ÷ (TP + FP)</td><td>Of the customers we <b>called</b>, how many really were leaving?</td><td class="num" id="mvP">–</td></tr>
+          <tr><td><b>Recall</b></td><td>TP ÷ (TP + FN)</td><td>Of the customers who <b>really left</b>, how many did we catch?</td><td class="num" id="mvR">–</td></tr>
+          <tr><td><b>F1-score</b></td><td>2 × P × R ÷ (P + R)</td><td>One number that balances precision and recall</td><td class="num" id="mvF">–</td></tr>
+        </tbody></table></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Step 7: the business decision</h3><span class="caption">Assumptions: a call + offer costs ₹300; a customer is worth ₹6,000 a year; a call keeps half of the customers who were about to leave</span></div>
+        <div class="stats" id="bizStats"></div>
+        <p class="explain" id="bizMsg"></p>
+      </div>
+      <div class="note"><b class="tag">Accuracy is not enough</b><p>If only 5 in 100 customers churn, a model that always says "stay" is 95% accurate and completely useless: it catches nobody. That is why managers look at <mark>precision</mark> (are we wasting calls?) and <mark>recall</mark> (are we missing leavers?). Sessions 10 and 11 cover testing in depth (train/test splits, cross-validation, ROC and costs).</p></div>
+    </section>
+
+    <!-- WRAP -->
+    <section class="block" id="wrap">
+      <div class="block-head"><span class="eyebrow">86–90 min</span><h2>Wrap-up and exit ticket</h2></div>
+      <div class="two">
+        <div><h3>Five things to remember</h3><ol style="margin:0;padding-left:1.2rem;display:grid;gap:.3rem">
+          <li>Probability = count ÷ total. Conditional probability = count inside a smaller group.</li>
+          <li>Bayes' rule turns P(evidence | class) into P(class | evidence).</li>
+          <li>"Naive" = assume attributes are independent once the class is known, so we can multiply.</li>
+          <li>Score each class: prior × one fraction per attribute. Divide by the sum to get percentages.</li>
+          <li>Zero counts veto everything: smooth (add 1). Missing values: skip. Numbers: use the bell curve. Test on new data and read precision and recall before acting.</li>
+        </ol></div>
+        <div><h3>Check yourself before you leave</h3><ol style="margin:0;padding-left:1.2rem;display:grid;gap:.3rem">
+          <li>From the weather table, what are P(windy = true | no) and P(no)?</li>
+          <li>Two scores are 0.003 (yes) and 0.001 (no). What is the chance of yes?</li>
+          <li>Why does P(overcast | no) = 0 cause a problem, and how is it fixed?</li>
+          <li>A churn model called 10 customers; 6 really were leaving, and 4 leavers were missed. What are its precision and recall?</li>
+        </ol></div>
+      </div>
+      <div class="note"><b class="tag">Before session 5</b><ul>
+        <li>Read Witten &amp; Frank, section 4.2 (simple probabilistic modelling).</li>
+        <li>Session 5 is about <b>decision trees</b>: how an algorithm chooses which question to ask first, using entropy and information gain.</li>
+      </ul></div>
+    </section>
+
     <!-- YOUR TURN -->
     <section class="block" id="yourturn">
-      <div class="block-head"><span class="eyebrow">82–88 min</span><h2>Your turn: classify a day by hand</h2></div>
+      <div class="block-head"><span class="eyebrow">Practice after class</span><h2>Your turn: classify a day by hand</h2></div>
       <div class="simple"><b class="tag">The question</b><p>New day: <b>outlook = rainy, temperature = hot, humidity = normal, windy = false</b>. Use the counting table (raw counts, no +1). Work out the two products and the chance of "yes". Write the fractions first, then multiply.</p></div>
       <div class="exhibit">
         <div class="ansin">
@@ -927,52 +1134,117 @@ body{background:#ffffff}
       </div>
     </section>
 
-    <!-- WRAP -->
-    <section class="block" id="wrap">
-      <div class="block-head"><span class="eyebrow">88–90 min</span><h2>Wrap-up and exit ticket</h2></div>
-      <div class="two">
-        <div><h3>Five things to remember</h3><ol style="margin:0;padding-left:1.2rem;display:grid;gap:.3rem">
-          <li>Probability = count ÷ total. Conditional probability = count inside a smaller group.</li>
-          <li>Bayes' rule turns P(evidence | class) into P(class | evidence).</li>
-          <li>"Naive" = assume attributes are independent once the class is known, so we can multiply.</li>
-          <li>Score each class: prior × one fraction per attribute. Divide by the sum to get percentages.</li>
-          <li>Zero counts veto everything: add 1 (Laplace). Missing values: skip. Numbers: use the bell curve.</li>
-        </ol></div>
-        <div><h3>Check yourself before you leave</h3><ol style="margin:0;padding-left:1.2rem;display:grid;gap:.3rem">
-          <li>From the weather table, what are P(windy = true | no) and P(no)?</li>
-          <li>Two scores are 0.006 (yes) and 0.002 (no). What is the chance of yes?</li>
-          <li>Why does P(overcast | no) = 0 cause a problem, and how is it fixed?</li>
-        </ol></div>
+
+    <!-- COMPARE -->
+    <section class="block" id="compare">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>ZeroR vs 1R vs Naive Bayes</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>Three classifiers, each one listening to more of the data: ZeroR listens to <b>nothing</b> (only the class), 1R to <b>one</b> attribute, Naive Bayes to <b>all</b> of them. Next come decision trees (session 5), which ask attributes <b>in a chosen order</b>.</p></div>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>ZeroR</th><th>1R (OneR)</th><th>Naive Bayes</th></tr></thead>
+        <tbody>
+          <tr><td><b>How it works</b></td><td>Always predicts the most common class</td><td>One rule per value of the single best attribute</td><td>Prior × one probability per attribute, for each class; pick the biggest</td></tr>
+          <tr><td><b>Attributes used</b></td><td>None</td><td>One</td><td>All</td></tr>
+          <tr><td><b>Complexity (training effort)</b></td><td>Count the classes: one pass</td><td>Count value × class for every attribute; sort numbers</td><td>Count value × class for every attribute: one pass</td></tr>
+          <tr><td><b>Assumptions</b></td><td>The future class mix is like the past</td><td>One attribute is enough</td><td>Attributes independent once the class is known</td></tr>
+          <tr><td><b>Output</b></td><td>A single class</td><td>A small rule set</td><td>A class and a probability for every class</td></tr>
+          <tr><td><b>Advantages</b></td><td>The baseline every model must beat</td><td>Very easy to explain</td><td>Uses all evidence; fast; works with little data and many attributes</td></tr>
+          <tr><td><b>Limitations</b></td><td>Ignores all attributes</td><td>Ignores all other attributes; overfits attributes with many values</td><td>Independence rarely true; percentages often over-confident</td></tr>
+          <tr><td><b>Weather data</b></td><td>"yes" always: 9/14 right</td><td>outlook rule: 10/14 right</td><td>uses outlook, temperature, humidity and windy</td></tr>
+          <tr><td><b>In Weka</b></td><td>rules → ZeroR</td><td>rules → OneR</td><td>bayes → NaiveBayes</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <!-- VARIANTS -->
+    <section class="block" id="variants">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>The Naive Bayes family</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>The recipe is always the same (prior × one probability per attribute). The variants differ only in <mark>how they work out P(attribute | class)</mark>, which depends on the <b>kind of data</b> you have.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Which variant fits my data?</h3><span class="caption">Pick the kind of attributes you have</span></div>
+        <div class="vpick" id="vPick"><button class="btn" data-v="0" aria-pressed="false">Numbers (income, age)</button><button class="btn" data-v="1" aria-pressed="false">Word or item counts</button><button class="btn" data-v="2" aria-pressed="false">Yes / no flags</button><button class="btn" data-v="3" aria-pressed="false">Categories (city, plan)</button><button class="btn" data-v="4" aria-pressed="false">Text with rare classes</button></div>
+        <div class="tbl vt"><table>
+          <thead><tr><th>Variant</th><th>Data it needs</th><th>How P(attribute | class) is found</th><th>Business example</th><th>Limitation</th><th>Software</th></tr></thead>
+          <tbody id="vT">
+            <tr><td><b>Gaussian</b></td><td>Numeric attributes</td><td>Bell curve per class (mean, σ), as in today's numeric section</td><td>Credit risk from income, age, EMI-to-income ratio</td><td>Lopsided data (most incomes low, a few very high) fits a bell curve badly; turn it into bands (low/medium/high) first</td><td>Weka NaiveBayes; scikit-learn GaussianNB</td></tr>
+            <tr><td><b>Multinomial</b></td><td>Counts (how many times each word or item appears)</td><td>Share of each word's count among all words in that class</td><td>Route customer emails to billing, technical or sales</td><td>Needs counts of zero or more; ignores word order</td><td>Weka NaiveBayesMultinomial; scikit-learn MultinomialNB</td></tr>
+            <tr><td><b>Bernoulli</b></td><td>Yes / no (present / absent) flags</td><td>Share of the class's rows where the flag is "yes"; absence also counts as evidence</td><td>Spam SMS: does it contain "FREE", "winner", a link?</td><td>Ignores how many times something occurs</td><td>scikit-learn BernoulliNB (Weka: not in the standard menu)</td></tr>
+            <tr><td><b>Categorical</b></td><td>Nominal attributes with several categories</td><td>Counting fractions, exactly as we did today, with smoothing</td><td>Churn from contract type, complaints, usage trend</td><td>Many categories with few rows give unreliable counts</td><td>Weka NaiveBayes; scikit-learn CategoricalNB</td></tr>
+            <tr><td><b>Complement</b></td><td>Counts, usually text, with unbalanced classes</td><td>Uses counts from all the <b>other</b> classes (the complement), which are larger and more stable</td><td>Classify complaints when some categories are rare (fraud complaints)</td><td>Mainly for text; harder to explain</td><td>scikit-learn ComplementNB (Weka: add-on package)</td></tr>
+          </tbody></table></div>
+        <p class="explain" id="vMsg">Pick a data type above.</p>
       </div>
-      <div class="note"><b class="tag">Before session 5</b><ul>
-        <li>Read Witten &amp; Frank, section 4.2 (statistical modelling).</li>
-        <li>Session 5 is about <b>decision trees</b>: how an algorithm chooses which question to ask first, using entropy and information gain.</li>
-      </ul></div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section class="block" id="business">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Naive Bayes in business</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>In every case below, the pattern is the same: <b>past records</b> → counting table → a <mark>probability</mark> for each new case → a <mark>management action</mark> with a cost and a benefit.</p></div>
+      <div class="cards6">
+        <div><span class="dm">Marketing</span><b>Will this customer buy?</b><dl><dt>Evidence</dt><dd>age group, past purchases, opened last email, city tier</dd><dt>Class</dt><dd>buy / not buy</dd><dt>Action</dt><dd>send the costly catalogue only to high-probability buyers</dd></dl></div>
+        <div><span class="dm">Finance</span><b>Will this borrower default?</b><dl><dt>Evidence</dt><dd>income band, existing loans, credit score band, employment type</dd><dt>Class</dt><dd>default / repay</dd><dt>Action</dt><dd>approve, ask for a guarantor, or reject</dd></dl></div>
+        <div><span class="dm">Human resources</span><b>Will this employee resign?</b><dl><dt>Evidence</dt><dd>years in role, last rating, overtime, distance from office</dd><dt>Class</dt><dd>leave / stay</dd><dt>Action</dt><dd>career talk, role change or retention bonus</dd></dl></div>
+        <div><span class="dm">Operations</span><b>Will this supplier deliver late?</b><dl><dt>Evidence</dt><dd>supplier rating, order size, season, transport mode</dd><dt>Class</dt><dd>late / on time</dd><dt>Action</dt><dd>order earlier, or split the order between suppliers</dd></dl></div>
+        <div><span class="dm">CRM</span><b>Will this customer churn?</b><dl><dt>Evidence</dt><dd>contract, complaints, usage trend (today's case)</dd><dt>Class</dt><dd>churn / stay</dd><dt>Action</dt><dd>retention call, discount, or nothing</dd></dl></div>
+        <div><span class="dm">Banking</span><b>Is this transaction fraud?</b><dl><dt>Evidence</dt><dd>amount band, new device, unusual city, time of night</dd><dt>Class</dt><dd>fraud / genuine</dd><dt>Action</dt><dd>block, ask for OTP again, or allow</dd></dl></div>
+      </div>
+      <div class="note"><b class="tag">Fairness and law</b><p>Attributes like gender, religion or caste must not drive decisions about loans or jobs. Before using a model, check which attributes it relies on and whether its errors fall unfairly on one group.</p></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="block" id="logs">
+      <div class="block-head"><span class="eyebrow">Read after class · technical</span><h2>Very small numbers: use logarithms</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>With 4 attributes the scores were already tiny (0.0053). A spam filter may use <b>hundreds of words</b>: multiplying hundreds of small fractions gives a number so small that the computer rounds it to <mark>exactly 0</mark>. This is called <mark>numerical underflow</mark>. The fix: add the <mark>logarithms</mark> instead of multiplying the numbers. Since log(a × b) = log a + log b, the class with the biggest sum of logs is the same class as before.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Multiply many probabilities of 0.01</h3><span class="caption">Move the slider: how many attributes (words)?</span></div>
+        <div class="slider"><label for="lgN">Number of attributes</label><input type="range" id="lgN" min="10" max="300" step="10" value="50"><output id="lgV">50</output></div>
+        <div class="stats" id="lgStats"></div>
+        <p class="explain" id="lgMsg"></p>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>The weather example with logs (base 10)</h3><span class="caption">Same answer, no tiny numbers</span></div>
+        <div class="tbl"><table id="lgT"></table></div>
+        <p class="caption">To turn log scores back into percentages: subtract the biggest log score from each, take 10 to that power, then divide by the sum.</p>
+      </div>
     </section>
 
     <!-- WEKA -->
     <section class="block" id="weka">
-      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Naive Bayes in Weka and in real life</h2></div>
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Naive Bayes in Weka</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>Weka's <span class="mono">NaiveBayes</span> (Classify tab → bayes) prints the same counting table you built today. Note that Weka <mark>always adds 1</mark> to every count (even the class counts), so its numbers are your counts + 1. You will run it in the lab in session 9.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>Weka's output for weather.nominal.arff</h3><span class="caption">Each attribute number is the count + 1. The numbers in brackets are the class probabilities, also with +1: (9+1)/(14+2) = 0.63 and (5+1)/(14+2) = 0.38. In class we kept the prior as 9/14 and 5/14, as the textbook does.</span></div>
         <pre class="wekaout" id="wekaOut"></pre>
       </div>
-      <h3>Where is Naive Bayes used?</h3>
-      <div class="cards4">
-        <div><span class="ic">✉️</span><b>Spam filters</b><span>Each word in an email or SMS is one piece of evidence: "FREE", "winner", "click".</span></div>
-        <div><span class="ic">📰</span><b>Sorting news</b><span>Is this article about sport, business or politics? Words again are the attributes.</span></div>
-        <div><span class="ic">⭐</span><b>Review sentiment</b><span>Is a product review positive or negative? "excellent" and "broken" tip the balance.</span></div>
-        <div><span class="ic">🩺</span><b>First medical check</b><span>Symptoms as attributes, possible illness as the class, with a probability for each.</span></div>
-      </div>
+      <h3>Strengths and weaknesses</h3>
       <div class="tbl"><table>
         <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
         <tbody>
           <tr><td>Very fast: training is just counting</td><td>Assumes attributes are independent, which is rarely true</td></tr>
           <tr><td>Works with little data and many attributes (thousands of words)</td><td>The percentages can be over-confident, even when the chosen class is right</td></tr>
           <tr><td>Easy to explain: each attribute's evidence is visible</td><td>Copying an attribute twice makes it count twice</td></tr>
-          <tr><td>Handles missing values naturally</td><td>Numeric attributes that are not bell-shaped are modelled badly</td></tr>
+          <tr><td>Handles missing values naturally (in Weka)</td><td>Numeric attributes that are not bell-shaped are modelled badly</td></tr>
         </tbody></table></div>
+    </section>
+
+
+    <!-- RESOURCES -->
+    <section class="block" id="resources">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Datasets and references</h2></div>
+      <div class="simple"><b class="tag">Practise on your own</b><p>Download the files and open them in Weka (Explorer → Open file). Train NaiveBayes on <b>churn-train.arff</b>, then use "Supplied test set" with <b>churn-test.arff</b> and compare Weka's confusion matrix with the one in class. CSV files open in Excel.</p></div>
+      <div class="dl">
+        <a href="data/churn-train.arff" download>⬇ churn-train.arff</a>
+        <a href="data/churn-test.arff" download>⬇ churn-test.arff</a>
+        <a href="data/churn-train.csv" download>⬇ churn-train.csv</a>
+        <a href="data/churn-test.csv" download>⬇ churn-test.csv</a>
+        <a href="data/weather.nominal.arff" download>⬇ weather.nominal.arff</a>
+      </div>
+      <h3>References</h3>
+      <ol class="refs">
+        <li>Witten, I. H., Frank, E., Hall, M. A. &amp; Pal, C. J. <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, 4th ed., Morgan Kaufmann, 2017. Section 4.2 (Naive Bayes) and chapter 5 (evaluation).</li>
+        <li>Han, J., Kamber, M. &amp; Pei, J. <i>Data Mining: Concepts and Techniques</i>, 3rd ed., Morgan Kaufmann, 2012. Section 8.3 (Bayes classification) and 8.5 (evaluation measures).</li>
+        <li>Domingos, P. &amp; Pazzani, M. "On the optimality of the simple Bayesian classifier under zero-one loss." <i>Machine Learning</i> 29, 103–130, 1997. Why Naive Bayes works even when its assumption is false.</li>
+        <li>Weka documentation: NaiveBayes class, <a href="https://weka.sourceforge.io/doc.stable/weka/classifiers/bayes/NaiveBayes.html">weka.sourceforge.io</a>.</li>
+        <li>scikit-learn user guide: Naive Bayes (Gaussian, Multinomial, Complement, Bernoulli, Categorical), <a href="https://scikit-learn.org/stable/modules/naive_bayes.html">scikit-learn.org</a>.</li>
+      </ol>
     </section>
 
     <!-- GLOSSARY -->
@@ -988,7 +1260,7 @@ body{background:#ffffff}
       <div class="block-head"><span class="eyebrow">Read after class</span><h2>Practice questions</h2></div>
       <p class="prose">These are like the questions in Test 1. Do the multiple-choice questions first, then write the long answers before you open the model answers.</p>
       <div class="exhibit">
-        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="mcqBar" style="width:0"></div></div><span id="mcqTxt">0 / 10</span></div>
+        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="mcqBar" style="width:0"></div></div><span id="mcqTxt">0 / 14</span></div>
         <div class="mcq" id="mcq"></div>
         <div class="toolbar"><button class="btn" id="mcqReset">Try again</button></div>
       </div>
@@ -1013,6 +1285,18 @@ body{background:#ffffff}
         <details><summary>6. Give two applications of Naive Bayes and two of its limitations. (5 marks)</summary><div class="ma">
           <p>Applications: spam filtering (words as attributes), document or news classification, sentiment analysis of reviews, simple medical diagnosis.</p>
           <p>Limitations: the independence assumption (dependent or duplicated attributes distort results); probability estimates can be poorly calibrated; numeric attributes that are not normally distributed are modelled badly; zero frequencies need smoothing.</p></div></details>
+        <details><summary>7. A broadband company wants to reduce churn. Describe how you would use Naive Bayes, from the business problem to the decision. Use Customer A (monthly contract, some complaints, usage down) as an example. (10 marks)</summary><div class="ma">
+          <p><b>Workflow:</b> define the problem (who will leave in 3 months?); collect and clean data (contract, complaints, usage trend, churn flag); split into training (20) and test (10) customers; train by counting; predict; evaluate with a confusion matrix; decide the action.</p>
+          <p><b>Customer A:</b> churn score = 6/20 × 5/6 × 4/6 × 4/6 = 0.1111; stay score = 14/20 × 5/14 × 3/14 × 2/14 = 0.0077. P(churn) = 0.1111 ÷ (0.1111 + 0.0077) ≈ 93.6%.</p>
+          <p><b>Action:</b> above 50%, so a personal call and loyalty offer (₹300), which is worth it because a customer brings ₹6,000 a year.</p></div></details>
+        <details><summary>8. Explain the confusion matrix, accuracy, precision, recall and F1-score. Why is accuracy alone misleading for churn? (10 marks)</summary><div class="ma">
+          <p>The confusion matrix counts true positives (predicted churn, did churn), false positives (predicted churn, stayed), false negatives (predicted stay, churned) and true negatives.</p>
+          <p>Accuracy = (TP + TN) ÷ all. Precision = TP ÷ (TP + FP): how many flagged customers really churned. Recall = TP ÷ (TP + FN): how many churners were caught. F1 = 2PR ÷ (P + R).</p>
+          <p>With the 10 test customers used in class, at a 50% threshold: TP 3, FP 2, FN 1, TN 4, so accuracy 70%, precision 60%, recall 75%, F1 ≈ 0.67. If churners are rare, a model that predicts "stay" for everyone has high accuracy but zero recall, so it is useless for the business.</p></div></details>
+        <details><summary>9. Compare Gaussian, Multinomial and Bernoulli Naive Bayes with one business example each. (5 marks)</summary><div class="ma">
+          <p><b>Gaussian:</b> numeric attributes modelled with a bell curve per class; e.g. credit risk from income and age.</p>
+          <p><b>Multinomial:</b> counts, such as how often each word appears; e.g. routing customer emails to departments.</p>
+          <p><b>Bernoulli:</b> yes/no flags, where absence also counts as evidence; e.g. spam SMS by whether words like "FREE" appear.</p></div></details>
       </div>
     </section>
 
@@ -1023,7 +1307,7 @@ body{background:#ffffff}
   </main>
 </div>
 
-<footer><div class="wrap">Data Mining (T3397) · Session 4 of 20 · Reference: Ian H. Witten &amp; Eibe Frank, <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, Morgan Kaufmann, section 4.2. The weather data is the textbook's; the SMS numbers are made-up examples for practice.</div></footer>
+<footer><div class="wrap">Data Mining (T3397) · Session 4 of 20 · Reference: Ian H. Witten &amp; Eibe Frank, <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, Morgan Kaufmann, section 4.2. The weather data is the textbook's; the SMS, mall, churn and business examples are made-up data for practice.</div></footer>
 
 <script>
 (function(){
@@ -1322,7 +1606,7 @@ function dens(x,s){return Math.exp(-(x-s.m)*(x-s.m)/(2*s.sd*s.sd))/(Math.sqrt(2*
   function near(v,t,rel){return isFinite(v)&&Math.abs(v-t)<=Math.max(t*rel,0.00006)}
   $('ytCheck').addEventListener('click',function(){var r=[['ytY',near(num($('ytY').value),py,.04)],['ytN',near(num($('ytN').value),pn,.04)],['ytP',isFinite(num($('ytP').value))&&Math.abs(num($('ytP').value)-ap)<=1.5],['ytC',$('ytC').value===win]],ok=0;
     r.forEach(function(x){var e=$(x[0]);e.classList.toggle('ok',x[1]);e.classList.toggle('bad',!x[1]);if(x[1])ok++});
-    var m=$('ytMsg');swap(m);m.innerHTML=ok===4?'<b style="color:var(--good)">All correct!</b> Rainy and hot lean slightly to no, but normal humidity (6/9 vs 1/5) and no wind (6/9 vs 2/5) point strongly to yes, so the answer is a confident <b>yes</b>.':ok+' of 4 correct. Check the red boxes, or press "Show the working".'});
+    var m=$('ytMsg');swap(m);m.innerHTML=ok===4?'<b style="color:var(--good)">All correct!</b> Rainy leans slightly to no (3/9 vs 2/5) and hot clearly to no (2/9 vs 2/5), but normal humidity (6/9 vs 1/5) and no wind (6/9 vs 2/5) point strongly to yes, so the answer is a confident <b>yes</b>.':ok+' of 4 correct. Check the red boxes, or press "Show the working".'});
   $('ytShow').addEventListener('click',function(){var row=function(c){return '<tr><td><b style="color:'+CCOL[c]+'">'+c+'</b></td><td>'+nC(c)+'/14</td>'+DAY.map(function(v,a){return '<td>'+frS(a,v,c)+'</td>'}).join('')+'<td class="num">'+d4(score(DAY,c))+'</td><td class="num"><b>'+pct(score(DAY,c)/(py+pn))+'</b></td></tr>'};
     $('ytWork').innerHTML='<div class="tbl" style="margin-top:.6rem"><table><thead><tr><th></th><th>prior</th><th>rainy</th><th>hot</th><th>normal</th><th>false</th><th>product</th><th>÷ sum</th></tr></thead><tbody>'+row('yes')+row('no')+'</tbody></table></div><p class="caption">Prediction: <b>'+win+'</b>.</p>'});
 })();
@@ -1336,15 +1620,158 @@ function dens(x,s){return Math.exp(-(x-s.m)*(x-s.m)/(2*s.sd*s.sd))/(Math.sqrt(2*
   $('wekaOut').textContent=L.join('\n');
 })();
 
+
+/* ===== review revisions ===== */
+function fmtIN(n){return Math.round(n).toLocaleString('en-IN')}
+/* Bayes: four parts */
+(function(){
+  var bs=[].slice.call(document.querySelectorAll('#bpF .bp')),rows=[].slice.call($('bpT').children),ROW=[3,1,0,2],run=0;
+  var MSG=['<b style="color:var(--c3)">Posterior</b> P(H | E): the answer after reading the message. 75% × 20% ÷ 19% = <mark>79%</mark>. In words: posterior = likelihood × prior ÷ evidence.',
+    '<b style="color:var(--accent)">Likelihood</b> P(E | H): <b>inside</b> the spam group, how often does "FREE" appear? 75%. Note the order: the evidence <b>given</b> the class.',
+    '<b style="color:var(--ore)">Prior</b> P(H): start here. <b>Before</b> reading anything, 20% of all messages are spam. In the weather data, 9 of 14 days were "yes".',
+    '<b style="color:var(--c4)">Evidence</b> P(E): how often "FREE" appears in <b>all</b> messages, spam or not: 15 + 4 = 19 of 100. It is the same for every class, so Naive Bayes can skip it when it only <b>compares</b> classes, and divide by the sum at the end instead.'];
+  function on(k){bs.forEach(function(b){b.classList.toggle('on',+b.dataset.k===k)});rows.forEach(function(r,i){r.classList.toggle('on',i===ROW[k])});var m=$('bpMsg');swap(m);m.innerHTML=MSG[k]}
+  bs.forEach(function(b){b.addEventListener('click',function(){run++;on(+b.dataset.k)})});
+  $('bpGo').addEventListener('click',async function(){var my=++run;for(var k of [2,1,3,0]){if(my!==run)return;on(k);await sleep(2600)}});
+})();
+/* Conditional independence */
+(function(){
+  var G={all:{n:1000,g:450,gl:450,b:325,t:'everyone'},young:{n:500,g:50,gl:50,b:5,t:'shoppers under 45'},old:{n:500,g:400,gl:400,b:320,t:'shoppers 45 and over'}};
+  function show(m){var x=G[m],p1=x.gl/x.n,p2=x.b/x.g;
+    $('ciBars').innerHTML=[['P(glasses)',p1,x.gl+' of '+x.n,'var(--accent)'],['P(glasses | grey hair)',p2,x.b+' of '+x.g+' grey-haired','var(--ore)']].map(function(r){return '<div class="nb"><b>'+r[0]+'</b><div class="tr"><i style="background:'+r[3]+'"></i></div><span class="v">'+Math.round(r[1]*100)+'%</span></div><div class="caption" style="margin:-.3rem 0 .2rem">'+r[2]+'</div>'}).join('');
+    var is=$('ciBars').querySelectorAll('i');requestAnimationFrame(function(){requestAnimationFrame(function(){is[0].style.width=p1*100+'%';is[1].style.width=p2*100+'%'})});
+    var msg=$('ciMsg');swap(msg);
+    msg.innerHTML=m==='all'?'Among <b>everyone</b>, grey hair makes glasses much more likely: 72% instead of 45%. So grey hair and glasses are <mark>not independent</mark>. The hidden reason is <b>age</b>.':
+      'Among <b>'+x.t+'</b>, grey hair tells you <b>nothing extra</b>: '+Math.round(p2*100)+'% either way. Once age is known, the two are <mark>conditionally independent</mark>. Naive Bayes assumes this, with the <b>class</b> playing the role of age.'}
+  modeBtns('#ciModes .btn',show);show('all');
+})();
+/* Smoothing alpha */
+(function(){
+  var sl=$('alS');function show(){var al=+sl.value,k=3,n=5;$('alV').textContent=al;var tot=0;
+    $('alT').innerHTML='<thead><tr><th>outlook</th><th>count n<sub>vc</sub></th><th>(n<sub>vc</sub> + α) ÷ (5 + 3α)</th><th>value</th></tr></thead><tbody>'+VALS[0].map(function(v){var c=cnt(0,v,'no'),f=(c+al)/(n+al*k);tot+=f;return '<tr><td>'+v+'</td><td class="num">'+c+'</td><td>('+c+' + '+al+') ÷ ('+n+' + '+(al*k)+')</td><td class="num"'+(f===0?' style="color:var(--bad);font-weight:700"':'')+'>'+f.toFixed(3)+'</td></tr>'}).join('')+'<tr><td><b>total</b></td><td></td><td></td><td class="num"><b>'+tot.toFixed(3)+'</b></td></tr></tbody>'}
+  sl.addEventListener('input',show);show();
+})();
+/* ===== Churn case ===== */
+var CHD={"train": [["C01", "monthly", "some", "down", "yes"], ["C02", "monthly", "some", "down", "no"], ["C03", "monthly", "none", "steady", "no"], ["C04", "monthly", "some", "down", "yes"], ["C05", "monthly", "none", "up", "no"], ["C06", "monthly", "none", "steady", "no"], ["C07", "monthly", "some", "down", "yes"], ["C08", "monthly", "some", "up", "no"], ["C09", "yearly", "some", "steady", "no"], ["C10", "yearly", "none", "down", "no"], ["C11", "monthly", "none", "down", "yes"], ["C12", "yearly", "none", "steady", "no"], ["C13", "yearly", "none", "up", "no"], ["C14", "yearly", "none", "steady", "no"], ["C15", "monthly", "some", "steady", "yes"], ["C16", "yearly", "none", "up", "no"], ["C17", "yearly", "none", "steady", "no"], ["C18", "yearly", "none", "up", "yes"], ["C19", "yearly", "none", "up", "no"], ["C20", "yearly", "none", "up", "no"]], "test": [["T01", "monthly", "some", "down", "yes"], ["T02", "monthly", "none", "steady", "yes"], ["T03", "yearly", "none", "up", "no"], ["T04", "monthly", "some", "steady", "no"], ["T05", "yearly", "some", "down", "yes"], ["T06", "yearly", "none", "steady", "no"], ["T07", "monthly", "none", "down", "no"], ["T08", "yearly", "none", "up", "no"], ["T09", "monthly", "some", "up", "yes"], ["T10", "yearly", "none", "steady", "no"]]},CHA=['contract','complaints','usage trend'],CHV=[['monthly','yearly'],['some','none'],['down','steady','up']],CHC=['yes','no'];
+function chN(c){return CHD.train.filter(function(r){return r[4]===c}).length}
+function chCnt(a,v,c){return CHD.train.filter(function(r){return r[a+1]===v&&r[4]===c}).length}
+function chScore(p,c){var s=chN(c)/CHD.train.length;p.forEach(function(v,a){s*=chCnt(a,v,c)/chN(c)});return s}
+function chP(p){var y=chScore(p,'yes'),n=chScore(p,'no');return y/(y+n)}
+function chAction(pc){return pc>=.5?['call','Personal call + offer (₹300)','no']:pc>=.25?['sms','SMS discount code (₹20)','unk']:['none','No action','yes']}
+(function(){
+  // workflow
+  var svg=$('wfSvg'),ST=[['Business','problem'],['Collect &','prepare data'],['Train / test','split'],['Train','model'],['Predict',''],['Evaluate',''],['Business','decision']],gs=[],run=0;
+  var MSG=['<b>1. Business problem.</b> Put the question in business words: <mark>which customers are likely to leave in the next 3 months</mark>, and what will we do about them?',
+    '<b>2. Collect and prepare data.</b> Pull billing, complaint and usage records; clean them; make simple categories (contract monthly/yearly, complaints some/none, usage down/steady/up); one row per customer (session 2).',
+    '<b>3. Train / test split.</b> Use <b>20</b> past customers to learn (the <mark>training set</mark>) and keep <b>10</b> aside to check the model later (the <mark>test set</mark>). The model never sees the test customers while learning.',
+    '<b>4. Train the model.</b> For Naive Bayes, training = <mark>filling the counting table</mark> from the 20 training customers.',
+    '<b>5. Predict.</b> For any customer, multiply the fractions for churn and for stay, then normalise to get <mark>P(churn)</mark>.',
+    '<b>6. Evaluate.</b> Predict the 10 test customers and compare with what really happened: <mark>confusion matrix, precision, recall</mark>.',
+    '<b>7. Business decision.</b> Turn probabilities into actions (call, SMS, nothing) and check that the money saved is more than the cost.'];
+  for(var i=0;i<7;i++){var x=58+i*107;if(i<6)S('line',{x1:x+28,y1:46,x2:x+79,y2:46,stroke:'var(--line)','stroke-width':3},svg);
+    var g=S('g',{class:'st'},svg);S('circle',{cx:x,cy:46,r:26},g);T(g,x,53,String(i+1),'font-family:var(--f-display);font-weight:700;font-size:20px;fill:var(--ink)','middle');
+    T(g,x,100,ST[i][0],'font-size:15px;font-weight:700;fill:var(--ink)','middle');T(g,x,120,ST[i][1],'font-size:15px;font-weight:700;fill:var(--ink)','middle');gs.push(g)}
+  function on(k){gs.forEach(function(g,i){g.classList.toggle('on',i===k);g.classList.toggle('done',i<k)});var m=$('wfMsg');swap(m);m.innerHTML=MSG[k]}
+  gs.forEach(function(g,i){g.addEventListener('click',function(){run++;on(i)})});
+  $('wfPlay').addEventListener('click',async function(){var my=++run;for(var k=0;k<7;k++){if(my!==run)return;on(k);await sleep(2400)}});
+  on(0);
+  // training table + counting table
+  $('chTrain').innerHTML='<thead><tr><th>customer</th><th>contract</th><th>complaints</th><th>usage trend</th><th>churned?</th></tr></thead><tbody>'+CHD.train.map(function(r){return '<tr>'+r.map(function(v,j){return '<td'+(j===4?' style="font-weight:700;color:'+(v==='yes'?'var(--ore)':'var(--accent)')+'"':'')+'>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+  var h='<thead><tr><th>attribute = value</th><th style="color:var(--ore)">churn (6)</th><th style="color:var(--accent)">stay (14)</th></tr></thead><tbody>';
+  CHV.forEach(function(vs,a){h+='<tr class="grp"><td colspan="3">'+CHA[a]+'</td></tr>';vs.forEach(function(v){h+='<tr><td>'+v+'</td>'+CHC.map(function(c){return '<td class="c '+(c==='yes'?'n':'y')+'" id="chf'+a+'-'+v+'-'+c+'">'+chCnt(a,v,c)+'/'+chN(c)+'</td>'}).join('')+'</tr>'})});
+  h+='<tr class="grp"><td colspan="3">class</td></tr><tr><td>customers</td>'+CHC.map(function(c){return '<td class="c '+(c==='yes'?'n':'y')+'" id="chfP-'+c+'">'+chN(c)+'/20</td>'}).join('')+'</tr></tbody>';$('chFreq').innerHTML=h;
+  // scorer
+  var prof=['monthly','some','down'],srun=0;
+  [0,1,2].forEach(function(a){optRow($('chO'+a),CHV[a],prof[a],function(v){prof[a]=v;srun++;clearS()})});
+  function clearS(){[].forEach.call($('chFreq').querySelectorAll('.sel'),function(e){e.classList.remove('sel')});$('chcY').innerHTML='<span class="who">churn</span>';$('chcN').innerHTML='<span class="who">stay</span>';$('chBars').innerHTML='';$('chAct').innerHTML='';
+    $('chMsg').innerHTML='Customer: <b>'+prof.map(function(v,a){return CHA[a]+' = '+v}).join(', ')+'</b>. Press <b>Score this customer</b>.'}
+  function chip(el,html){var s=document.createElement('span');s.className='chip2';s.innerHTML=html;el.appendChild(s)}
+  function xx(el){var s=document.createElement('span');s.className='x';s.textContent='×';el.appendChild(s)}
+  $('chGo').addEventListener('click',async function(){var my=++srun;clearS();var Y=$('chcY'),N=$('chcN'),m=$('chMsg');
+    $('chfP-yes').classList.add('sel');$('chfP-no').classList.add('sel');chip(Y,'6/20<small>P(churn)</small>');chip(N,'14/20<small>P(stay)</small>');swap(m);m.innerHTML='Start with the <b>prior</b>: 6 of 20 past customers churned.';await sleep(1300);if(my!==srun)return;
+    for(var a=0;a<3;a++){var v=prof[a];[].forEach.call($('chFreq').querySelectorAll('.sel'),function(e){e.classList.remove('sel')});$('chf'+a+'-'+v+'-yes').classList.add('sel');$('chf'+a+'-'+v+'-no').classList.add('sel');
+      xx(Y);xx(N);chip(Y,chCnt(a,v,'yes')+'/6<small>'+v+'</small>');chip(N,chCnt(a,v,'no')+'/14<small>'+v+'</small>');var fy=chCnt(a,v,'yes')/6,fn=chCnt(a,v,'no')/14;
+      swap(m);m.innerHTML='<b>'+CHA[a]+' = '+v+'</b>: churn '+chCnt(a,v,'yes')+'/6, stay '+chCnt(a,v,'no')+'/14 → points to <b style="color:'+(fy>fn?'var(--ore)':'var(--accent)')+'">'+(fy>fn?'churn':'stay')+'</b>.';await sleep(1500);if(my!==srun)return}
+    var sy=chScore(prof,'yes'),sn=chScore(prof,'no'),pc=sy/(sy+sn);
+    [[Y,sy],[N,sn]].forEach(function(o){var s=document.createElement('span');s.className='eq';s.textContent='= '+o[1].toFixed(4);o[0].appendChild(s)});
+    $('chBars').innerHTML=[['P(churn)',pc,'var(--ore)'],['P(stay)',1-pc,'var(--accent)']].map(function(r){return '<div class="nb"><b style="color:'+r[2]+'">'+r[0]+'</b><div class="tr"><i style="background:'+r[2]+'"></i></div><span class="v" style="color:'+r[2]+'">'+pct(r[1])+'</span></div>'}).join('');
+    var is=$('chBars').querySelectorAll('i');requestAnimationFrame(function(){requestAnimationFrame(function(){is[0].style.width=pc*100+'%';is[1].style.width=(1-pc)*100+'%'})});
+    var ac=chAction(pc);$('chAct').innerHTML='<span>Action:</span><b class="'+ac[2]+'">'+ac[1]+'</b>';
+    swap(m);m.innerHTML='P(churn) = '+sy.toFixed(4)+' ÷ ('+sy.toFixed(4)+' + '+sn.toFixed(4)+') = <mark>'+pct(pc)+'</mark>. By the company\'s policy table below, the action is: <b>'+ac[1]+'</b>.'});
+  clearS();
+  // Customer B activity
+  var B=['monthly','none','steady'],pb=chP(B),ab=chAction(pb);
+  $('cbCheck').addEventListener('click',function(){var v=parseFloat(String($('cbP').value).replace('%','').replace(',','.')),ok1=isFinite(v)&&Math.abs(v-pb*100)<=2,ok2=$('cbA').value===ab[0];
+    $('cbP').classList.toggle('ok',ok1);$('cbP').classList.toggle('bad',!ok1);$('cbA').classList.toggle('ok',ok2);$('cbA').classList.toggle('bad',!ok2);
+    var m=$('cbMsg');swap(m);m.innerHTML=ok1&&ok2?'<b style="color:var(--good)">Correct!</b> Customer B has a monthly contract (a risk), but no complaints and steady usage, so P(churn) is only about '+Math.round(pb*100)+'%: <b>no action</b>. Spending ₹300 on every monthly customer would waste money. But note T02 in the test set has the same profile and did leave: a low probability is not zero.':(ok1?'Probability correct. ':'Check the probability. ')+(ok2?'Action correct.':'Check the action against the policy table.')});
+  $('cbShow').addEventListener('click',function(){var sy=chScore(B,'yes'),sn=chScore(B,'no');
+    $('cbWork').innerHTML='<div class="tbl" style="margin-top:.6rem"><table><thead><tr><th></th><th>prior</th><th>monthly</th><th>none</th><th>steady</th><th>score</th><th>÷ sum</th></tr></thead><tbody>'+
+      '<tr><td><b style="color:var(--ore)">churn</b></td><td>6/20</td>'+B.map(function(v,a){return '<td>'+chCnt(a,v,'yes')+'/6</td>'}).join('')+'<td class="num">'+sy.toFixed(4)+'</td><td class="num"><b>'+pct(pb)+'</b></td></tr>'+
+      '<tr><td><b style="color:var(--accent)">stay</b></td><td>14/20</td>'+B.map(function(v,a){return '<td>'+chCnt(a,v,'no')+'/14</td>'}).join('')+'<td class="num">'+sn.toFixed(4)+'</td><td class="num"><b>'+pct(1-pb)+'</b></td></tr></tbody></table></div><p class="caption">'+pct(pb)+' is below 25%, so: <b>'+ab[1]+'</b>.</p>'});
+})();
+/* ===== Evaluate ===== */
+(function(){
+  var cards=$('tsCards'),thr=$('thr'),ran=false,run=0;
+  cards.innerHTML=CHD.test.map(function(r){return '<div class="tc"><span class="id">'+r[0]+'</span><span>'+r[1]+', '+r[2]+' complaints, usage '+r[3]+'</span><span class="act">really: '+(r[4]==='yes'?'<span style="color:var(--ore)">churned</span>':'<span style="color:var(--accent)">stayed</span>')+'</span><span class="pr"></span><span class="tag2"></span></div>'}).join('');
+  var cs=[].slice.call(cards.children);
+  $('cmT').innerHTML='<tr><th></th><th>Predicted: churn</th><th>Predicted: stay</th></tr><tr><th>Really churned</th><td class="cell tp" id="cmTP">0<small>TP · true positive: caught</small></td><td class="cell fn" id="cmFN">0<small>FN · false negative: missed</small></td></tr><tr><th>Really stayed</th><td class="cell fp" id="cmFP">0<small>FP · false positive: wasted call</small></td><td class="cell tn" id="cmTN">0<small>TN · true negative</small></td></tr>';
+  var LAB={tp:'TP · true positive: caught',fn:'FN · false negative: missed',fp:'FP · false positive: wasted call',tn:'TN · true negative'};
+  function kind(r,t){var pr=chP(r.slice(1,4))>=t,ac=r[4]==='yes';return pr&&ac?'tp':pr?'fp':ac?'fn':'tn'}
+  function setCell(k,n,bump){var e=$('cm'+k.toUpperCase());e.innerHTML=n+'<small>'+LAB[k]+'</small>';if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+  function pc(x){return isFinite(x)?Math.round(x*100)+'%':'–'}
+  function summary(C){var all=C.tp+C.tn+C.fp+C.fn,A=(C.tp+C.tn)/all,Pp=C.tp/(C.tp+C.fp),R=C.tp/(C.tp+C.fn),F=2*Pp*R/(Pp+R);
+    $('cmStats').innerHTML=stat('Accuracy',pc(A))+stat('Precision',pc(Pp),true)+stat('Recall',pc(R),true)+stat('F1-score',isFinite(F)?F.toFixed(2):'–');
+    $('mvA').textContent=pc(A);$('mvP').textContent=pc(Pp);$('mvR').textContent=pc(R);$('mvF').textContent=isFinite(F)?F.toFixed(2):'–';
+    var calls=C.tp+C.fp,cost=calls*300,kept=C.tp*.5*6000,net=kept-cost,t=+thr.value;
+    $('bizStats').innerHTML=stat('Calls made',calls)+stat('Cost of calls','₹'+fmtIN(cost))+stat('Revenue kept','₹'+fmtIN(kept))+stat('Net benefit','₹'+fmtIN(net),true)+stat('Leavers missed',C.fn);
+    var b=$('bizMsg');swap(b);b.innerHTML='At a <b>'+t+'%</b> threshold the team makes <b>'+calls+'</b> call'+(calls===1?'':'s')+' (₹'+fmtIN(cost)+'). It reaches <b>'+C.tp+'</b> real leaver'+(C.tp===1?'':'s')+'; if half of them stay, that keeps ₹'+fmtIN(kept)+' of revenue: net <mark>₹'+fmtIN(net)+'</mark>. '+(C.fn?'<b>'+C.fn+'</b> leaver'+(C.fn>1?'s were':' was')+' missed. ':'No leavers were missed. ')+'Move the threshold: lower = more calls, higher recall, more wasted calls; higher = fewer calls, higher precision, more missed leavers.';
+    var m=$('tsMsg');swap(m);m.innerHTML='Threshold '+t+'%: the model flagged <b>'+calls+'</b> customer'+(calls===1?'':'s')+'. <b>Precision '+pc(Pp)+'</b>: of those flagged, '+C.tp+' really left. <b>Recall '+pc(R)+'</b>: of the '+(C.tp+C.fn)+' who really left, it caught '+C.tp+'. Accuracy '+pc(A)+'.'}
+  function instant(){var t=+thr.value/100,C={tp:0,tn:0,fp:0,fn:0};CHD.test.forEach(function(r,i){var p=chP(r.slice(1,4)),k=kind(r,t);C[k]++;cs[i].className='tc '+k;cs[i].querySelector('.pr').textContent='P(churn) '+Math.round(p*100)+'% → '+(p>=t?'churn':'stay');cs[i].querySelector('.tag2').textContent=LAB[k]});
+    ['tp','tn','fp','fn'].forEach(function(k){setCell(k,C[k],false)});summary(C)}
+  function reset(){run++;ran=false;cs.forEach(function(c){c.className='tc';c.querySelector('.pr').textContent='';c.querySelector('.tag2').textContent=''});['tp','tn','fp','fn'].forEach(function(k){setCell(k,0,false)});
+    ['mvA','mvP','mvR','mvF'].forEach(function(id){$(id).textContent='–'});$('cmStats').innerHTML='';$('bizStats').innerHTML='';$('bizMsg').innerHTML='Run the model first.';$('tsMsg').innerHTML='Press <b>Run the model on the test set</b>.'}
+  $('tsRun').addEventListener('click',async function(){var my=++run;reset();run=my;var t=+thr.value/100,C={tp:0,tn:0,fp:0,fn:0};
+    for(var i=0;i<CHD.test.length;i++){if(my!==run)return;var r=CHD.test[i],p=chP(r.slice(1,4)),k=kind(r,t);C[k]++;cs[i].className='tc '+k;cs[i].querySelector('.pr').textContent='P(churn) '+Math.round(p*100)+'% → '+(p>=t?'churn':'stay');cs[i].querySelector('.tag2').textContent=LAB[k];setCell(k,C[k],true);
+      var m=$('tsMsg');m.innerHTML='<b>'+r[0]+'</b>: P(churn) = '+Math.round(p*100)+'%, so the model says <b>'+(p>=t?'churn':'stay')+'</b>; really '+(r[4]==='yes'?'churned':'stayed')+' → <b>'+LAB[k]+'</b>.';await sleep(900)}
+    if(my!==run)return;ran=true;summary(C)});
+  $('tsReset').addEventListener('click',reset);
+  thr.addEventListener('input',function(){$('thrV').textContent=thr.value+'%';run++;ran=true;instant()});
+  reset();
+})();
+/* Variants picker */
+(function(){
+  var rows=[].slice.call($('vT').children),bs=[].slice.call(document.querySelectorAll('#vPick .btn'));
+  var MSG=['Numbers → <mark>Gaussian</mark>: a bell curve per class, as in today\'s temperature example.','Counts of words or items → <mark>Multinomial</mark>: the standard choice for text such as emails and complaints.','Yes / no flags → <mark>Bernoulli</mark>: it also learns from what is <b>absent</b>.','Categories → <mark>Categorical</mark>: exactly the counting method used in class today.','Text where some classes are rare → <mark>Complement</mark>: more stable for unbalanced classes.'];
+  bs.forEach(function(b){b.addEventListener('click',function(){var v=+b.dataset.v;pressGroup(bs,b);rows.forEach(function(r,i){r.classList.toggle('on',i===v)});var m=$('vMsg');swap(m);m.innerHTML=MSG[v]})});
+})();
+/* Logs */
+(function(){
+  var sl=$('lgN');function show(){var n=+sl.value,pr=Math.pow(0.01,n),lg=-2*n;$('lgV').textContent=n;
+    $('lgStats').innerHTML=stat('True value','10<sup>'+lg+'</sup>')+stat('Product the computer stores',pr===0?'0 (underflow!)':pr.toExponential(1),pr===0)+stat('Sum of log₁₀',lg,true);
+    var m=$('lgMsg');m.innerHTML=pr===0?'The true answer is 10<sup>'+lg+'</sup>, but a computer cannot store numbers that small (the limit is about 10<sup>−320</sup>), so the product becomes <b>0</b> and every class would tie at 0. The sum of logs, <b>'+lg+'</b>, is an ordinary number and still compares correctly.':'With '+n+' attributes the product is still stored ('+pr.toExponential(1)+'). Push the slider past about 160 and watch it collapse to 0.'}
+  sl.addEventListener('input',show);show();
+  var DAY=['sunny','cool','high','true'];
+  var rows=CL.map(function(c){var f=[prior(c)].concat(DAY.map(function(v,a){return fr(a,v,c)})),l=f.map(function(x){return Math.log10(x)});return{c:c,f:f,l:l,sum:l.reduce(function(a,b){return a+b},0)}});
+  var mx=Math.max(rows[0].sum,rows[1].sum),ex=rows.map(function(r){return Math.pow(10,r.sum-mx)}),tot=ex[0]+ex[1];
+  $('lgT').innerHTML='<thead><tr><th></th><th>log prior</th><th>log sunny</th><th>log cool</th><th>log high</th><th>log true</th><th>sum</th><th>back to %</th></tr></thead><tbody>'+rows.map(function(r,i){return '<tr><td><b style="color:'+CCOL[r.c]+'">'+r.c+'</b></td>'+r.l.map(function(x){return '<td class="num">'+x.toFixed(3)+'</td>'}).join('')+'<td class="num"><b>'+r.sum.toFixed(3)+'</b></td><td class="num"><b>'+pct(ex[i]/tot)+'</b></td></tr>'}).join('')+'</tbody>';
+})();
+
 /* Glossary */
 (function(){
   var G=[['Probability','A share between 0 and 1: count of cases ÷ total cases.'],['Conditional probability','A probability counted only inside a smaller group, written P(A | B), "A given B".'],['Prior probability','The probability of a class before looking at any evidence, e.g. P(yes) = 9/14.'],
     ['Likelihood','How often the evidence appears within a class, e.g. P(sunny | yes) = 2/9.'],['Posterior probability','The probability of a class after seeing the evidence, e.g. P(no | sunny, cool, high, true) = 79.5%.'],
-    ["Bayes' rule",'P(H | E) = P(E | H) × P(H) ÷ P(E). Turns a "wrong-way-round" probability into the one we need.'],['Evidence','The attribute values of the instance we want to classify.'],
+    ["Bayes' rule",'P(H | E) = P(E | H) × P(H) ÷ P(E). Turns a "wrong-way-round" probability into the one we need.'],['Evidence','The attribute values of the instance we want to classify. In Bayes\' rule, P(E) is how common that evidence is over all classes.'],
     ['Naive Bayes','A classifier that multiplies the prior by one conditional probability per attribute and picks the class with the biggest result.'],['Independence assumption','The "naive" assumption: given the class, the attributes do not affect each other.'],
     ['Normalisation','Dividing each class score by the sum of all scores so the results add up to 100%.'],['Zero-frequency problem','An attribute value never seen with a class gives a factor of 0 and wipes out the whole product.'],
     ['Laplace estimator','Adding 1 to every count (and the number of values to the total) so no probability is zero.'],['Normal distribution','The bell-shaped curve, described by its mean and standard deviation.'],
-    ['Mean (μ)','The average: the centre of the bell curve.'],['Standard deviation (σ)','How spread out the values are: the width of the bell curve.'],['Probability density','The height of the bell curve at a value; used in place of a fraction for numeric attributes.']];
+    ['Mean (μ)','The average: the centre of the bell curve.'],['Standard deviation (σ)','How spread out the values are: the width of the bell curve.'],['Probability density','The height of the bell curve at a value; used in place of a fraction for numeric attributes. Not itself a probability: probabilities are areas under the curve.'],
+    ['Conditional independence','Two things are unrelated once a third thing (for Naive Bayes, the class) is known, even if they are related overall.'],['Smoothing parameter (α)','The number added to every count: α = 1 is the Laplace estimator; α = 0 means raw counts.'],
+    ['Imputation','Filling in missing values, e.g. with the most common value, before modelling.'],['Calibration','How well predicted probabilities match reality: of cases given 80%, do about 80% really happen?'],
+    ['Churn','A customer leaving (stopping the service).'],['Training set','The rows a model learns from.'],['Test set','Rows kept aside to check the model; never used for learning.'],
+    ['Confusion matrix','A 2 × 2 table of predicted vs actual classes: true positives, false positives, false negatives, true negatives.'],
+    ['Accuracy','Share of all predictions that were right: (TP + TN) ÷ all.'],['Precision','Of the cases predicted positive, the share that really were: TP ÷ (TP + FP).'],
+    ['Recall','Of the real positive cases, the share the model caught: TP ÷ (TP + FN).'],['F1-score','The balance of precision and recall: 2PR ÷ (P + R).'],
+    ['Numerical underflow','A number too small for the computer to store, so it becomes 0.'],['Log probability','The logarithm of a probability; adding logs replaces multiplying many small probabilities.']];
   var gl=$('gl'),q=$('glq');
   function rg(){var t=q.value.trim().toLowerCase();gl.innerHTML='';var n=0;G.forEach(function(g){if(t&&(g[0]+' '+g[1]).toLowerCase().indexOf(t)<0)return;n++;var d=document.createElement('div');d.innerHTML='<b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span>';gl.appendChild(d)});
     if(!n)gl.innerHTML='<p class="muted">No term matches "'+esc(q.value)+'". Try a shorter word.</p>'}
@@ -1362,7 +1789,11 @@ function dens(x,s){return Math.exp(-(x-s.m)*(x-s.m)/(2*s.sd*s.sd))/(Math.sqrt(2*
     ['With the Laplace estimator, outlook = overcast under "no" (0 of 5 days, 3 outlook values) becomes:',['0/5','1/5','1/8','1/6'],2,'(0 + 1) ÷ (5 + 3) = 1/8.'],
     ['A new instance has a missing value. Naive Bayes:',['rejects the instance','replaces it with 0','leaves that attribute out of the product','uses the class mean'],2,'The attribute simply does not vote.'],
     ['For a numeric attribute, Naive Bayes usually uses:',['the median','a bell curve (normal distribution) per class','a decision tree','the mode'],1,'It needs the mean and standard deviation per class.'],
-    ['Training a Naive Bayes model mainly involves:',['searching for the best tree','counting how often each value occurs with each class','trying every rule','measuring distances'],1,'Learning = filling the counting table.']];
+    ['Training a Naive Bayes model mainly involves:',['searching for the best tree','counting how often each value occurs with each class','trying every rule','measuring distances'],1,'Learning = filling the counting table.'],
+    ['Precision answers which question?',['Of all real churners, how many did we catch?','Of the customers we flagged, how many really churned?','How many predictions were right overall?','How fast is the model?'],1,'Precision = TP ÷ (TP + FP).'],
+    ['A churn model has TP = 8 and FN = 2. Its recall is:',['20%','80%','8%','cannot tell'],1,'8 ÷ (8 + 2) = 80%.'],
+    ['Which variant suits word counts in emails?',['Gaussian','Multinomial','Bernoulli','Categorical'],1,'Multinomial Naive Bayes models counts.'],
+    ['Adding log-probabilities instead of multiplying probabilities avoids:',['overfitting','numerical underflow','missing values','the zero-frequency problem'],1,'Products of many small numbers become 0 in a computer; sums of logs do not. (Logs do not fix zeros: log 0 is minus infinity.)']];
   var mb=$('mcq'),got={};
   function sc(){var a=Object.keys(got).length,c=0;for(var k in got)if(got[k])c++;$('mcqTxt').textContent=c+' / '+M.length+(a===M.length?' · done':'');$('mcqBar').style.width=(c/M.length*100)+'%'}
   function rm(){mb.innerHTML='';got={};sc();

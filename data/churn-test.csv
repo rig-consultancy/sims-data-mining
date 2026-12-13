@@ -1,0 +1,11 @@
+customer,contract,complaints,usage_trend,churn
+T01,monthly,some,down,yes
+T02,monthly,none,steady,yes
+T03,yearly,none,up,no
+T04,monthly,some,steady,no
+T05,yearly,some,down,yes
+T06,yearly,none,steady,no
+T07,monthly,none,down,no
+T08,yearly,none,up,no
+T09,monthly,some,up,yes
+T10,yearly,none,steady,no
