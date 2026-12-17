@@ -1,0 +1,29 @@
+% Session 5: did the customer accept a personal-loan offer? (made-up data)
+% income in Rs thousand per month. Use Classify -> lazy -> IBk.
+@relation loan-offer
+
+@attribute age numeric
+@attribute income_thousand numeric
+@attribute accepted {yes, no}
+
+@data
+25,60,yes
+28,75,yes
+30,90,yes
+32,55,yes
+35,110,yes
+27,48,yes
+33,80,yes
+38,95,yes
+29,65,yes
+31,120,yes
+45,40,no
+50,60,no
+55,85,no
+48,30,no
+42,25,no
+58,110,no
+52,45,no
+24,20,no
+26,28,no
+60,70,no

@@ -1,0 +1,23 @@
+% Session 5: 10 kirana shopping baskets (made-up data)
+% t = bought, ? = not bought. Use Associate -> Apriori.
+@relation basket
+
+@attribute milk {t}
+@attribute bread {t}
+@attribute butter {t}
+@attribute eggs {t}
+@attribute tea {t}
+@attribute sugar {t}
+@attribute biscuits {t}
+
+@data
+t,t,t,?,?,?,?
+t,t,?,t,?,?,?
+t,?,?,?,t,t,?
+?,t,t,t,?,?,?
+t,t,t,?,t,?,?
+?,?,?,?,t,t,t
+t,t,t,?,?,?,?
+t,?,?,?,t,t,t
+?,t,?,t,?,?,?
+t,t,?,?,t,t,?
