@@ -1248,7 +1248,7 @@ body{background:#ffffff}
     <!-- LAB -->
     <section class="block" id="lab">
       <div class="block-head"><span class="eyebrow">Practice after class (after session 6)</span><h2>Weka lab sheet: do it yourself, step by step</h2></div>
-      <div class="simple"><b class="tag">Before you start</b><p>Install Weka 3.8 and download the <b>.arff</b> files and <b>store-sales.csv</b> from <a href="#resources">Datasets</a>. In Weka: <b>GUI Chooser → Explorer → Preprocess → Open file…</b>. Each exercise says what to click and what you should see. If your result is different, check the settings first.</p></div>
+      <div class="simple"><b class="tag">Before you start</b><p>Install Weka 3.8 and download the <b>.arff</b> files and <b>store-sales.csv</b> from <a href="#resources">Datasets</a>. In Weka: <b>GUI Chooser → Explorer → Preprocess → Open file…</b>. Each exercise says what to click and what you should see. The expected results were checked in Weka 3.8.6. If your result is different, check the settings first.</p></div>
       <div class="labs">
         <details open><summary><b>Lab 1 · Apriori on basket.arff</b> (Associate tab)</summary><ol>
           <li>Open <b>basket.arff</b>. Preprocess shows 10 instances and 7 attributes (milk … biscuits); "?" means not bought.</li>
@@ -1263,23 +1263,25 @@ body{background:#ffffff}
           <li>Classify → Choose → rules → <b>Prism</b>. Test options: <b>Use training set</b>. Start.</li>
           <li><b>You should see</b> the same rules as in class, e.g. "If astigmatism = yes and tear-prod-rate = normal and spectacle-prescrip = myope then hard" (Weka prints each rule over several lines), and 24 of 24 correct on the training set.</li>
           <li>Now choose rules → <b>JRip</b> and Start. JRip makes fewer, shorter rules. Then set Test options to <b>Cross-validation, 10 folds</b> and compare the two methods' accuracy on unseen data. Prism may leave some test patients <b>unclassified</b> (no rule fires); JRip always predicts because it has a default rule.</li>
+          <li><b>You should see</b> for JRip 3 rules and 21 of 24 correct on the training set. With 10 folds: <b>Prism 13 of 24</b> (54%; 7 wrong, 4 unclassified) and <b>JRip 18 of 24</b> (75%). Prism was perfect on the training set but weaker on new patients: that is <mark>overfitting</mark>.</li>
         </ol></details>
         <details><summary><b>Lab 3 · LinearRegression on store-sales.csv</b> (Classify tab)</summary><ol>
           <li>Open <b>store-sales.csv</b> (file type: CSV). In Preprocess, tick <b>store</b> and click <b>Remove</b> (it is only an ID).</li>
           <li>Classify → functions → <b>LinearRegression</b>. Check that the target above Start is <b>(Num) sales_lakh</b>. Test options: Use training set. Start.</li>
-          <li><b>You should see</b> a model close to: <span class="mono">sales_lakh = 0.4452 * area_hundred_sqft + 7.631</span>, printed over several lines ("*" means multiply). It is the same line as in class.</li>
+          <li><b>You should see</b> the model <span class="mono">sales_lakh = 0.4452 * area_hundred_sqft + 7.631</span>, printed over several lines ("*" means multiply). It is the same line as in class.</li>
         </ol></details>
         <details><summary><b>Lab 4 · IBk (k-NN) on loan-offer.arff</b> (Classify tab)</summary><ol>
           <li>Open <b>loan-offer.arff</b>. Classify → lazy → <b>IBk</b>; set <b>KNN = 3</b>.</li>
           <li>Test options: <b>Cross-validation</b> with <b>Folds = 20</b>. With 20 customers this is leave-one-out, as in class.</li>
           <li>Start and read "Correctly Classified Instances". Repeat for KNN = 1, 5 and 7 and make a small table. Which k is best? Weka scales the attributes for you.</li>
-          <li><b>You should see</b> about 20 of 20 correct (100%) for k = 1, and 18 of 20 (90%) for k = 3, 5 and 7, as in class. A difference of one customer is possible, because Weka treats equal distances differently.</li>
+          <li><b>You should see</b> 20 of 20 correct (100%) for k = 1, and 18 of 20 (90%) for k = 3, 5 and 7, as in class.</li>
         </ol></details>
         <details><summary><b>Lab 5 · SimpleKMeans on shoppers.arff</b> (Cluster tab)</summary><ol>
           <li>Open <b>shoppers.arff</b>. Cluster tab → Choose → <b>SimpleKMeans</b>; set <b>numClusters = 3</b>.</li>
-          <li>Start. Read the cluster centroids (mean visits and bill for each cluster) and "Within cluster sum of squared errors".</li>
+          <li>Start. Read the cluster centroids (mean visits and bill for each cluster) and "Within cluster sum of squared errors". <b>You should see</b> three clusters of 6 customers each and an error of about <b>0.27</b>.</li>
           <li>Right-click the result → <b>Visualize cluster assignments</b>; put visits on X and bill on Y. You should see the three groups from class.</li>
-          <li>Change <b>seed</b> (e.g. 1, 2, 3) and run again. Does the answer change? Set <b>initializationMethod = k-means++</b> and compare.</li>
+          <li>Change <b>seed</b> from 10 to 1, 2 and 3 and run again. <b>You should see</b> seed 2 give 0.27 again, but seeds 1 and 3 give about <b>1.15</b> and <b>1.16</b>: a bad start, with one cluster of 12 customers. Keep the run with the lowest error.</li>
+          <li>Set <b>initializationMethod = k-means++</b> and try seeds 1 and 3 again: both now give 0.27. When we tried seeds 1 to 20, random starts went wrong 8 times and k-means++ only once. It is better, but not perfect, so still try several seeds.</li>
         </ol></details>
       </div>
     </section>
@@ -1338,7 +1340,7 @@ Best rules found:
  4. milk=t butter=t 3 ==&gt; bread=t 3    &lt;conf:(1)&gt; lift:(1.43)
  5. milk=t sugar=t 3 ==&gt; tea=t 3    &lt;conf:(1)&gt; lift:(2)
  ...</pre>
-        <p class="caption" style="margin:0">"4 ==&gt; 4" means: 4 baskets have butter, and all 4 also have bread. In basket.arff, "t" means bought and "?" means not bought, so Weka makes rules only about items that were bought. Weka shows a few more numbers per rule (leverage, conviction); the order of rules with equal confidence may differ.</p>
+        <p class="caption" style="margin:0">"4 ==&gt; 4" means: 4 baskets have butter, and all 4 also have bread. In basket.arff, "t" means bought and "?" means not bought, so Weka makes rules only about items that were bought. Weka shows a few more numbers per rule (leverage, conviction).</p>
       </figure>
     </section>
 
