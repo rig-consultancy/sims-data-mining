@@ -1,0 +1,1884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Session 8 · Reading Weka's output, and the other tabs · Data Mining (T3397)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lecture handout — sticky minute-by-minute agenda rail beside one reading column; every concept gets a live, animated exhibit. Teal "data" ink, amber "ore" for discovered patterns */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#132227; --muted:#566a6f; --line:#d6e0de;
+  --accent:#0e6a62; --accent-soft:#e0efec; --ore:#b97a06; --ore-soft:#fbefd4;
+  --good:#1f7a3d; --bad:#b4372c; --rock:#a3b0b2;
+  --c1:#0e6a62; --c2:#c07d00; --c3:#6a4fc0; --c4:#c2417a;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+
+
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.8rem,4.2vw,2.7rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:600;letter-spacing:-.01em}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+.mono{font-family:var(--f-mono);font-size:.86em}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+:focus-visible{outline:2px solid var(--ore);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+header.top .wrap{padding-block:2rem 1.6rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:2rem;align-items:center}
+@media (max-width:860px){header.top .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero-text{display:grid;gap:1rem;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill{font-family:var(--f-mono);font-size:.76rem;padding:.25rem .6rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--bg)}
+.pill.strong{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lead{max-width:62ch;color:var(--muted);font-size:1.08rem}
+.sift{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:.7rem;display:grid;gap:.5rem;min-width:0}
+.sift canvas{width:100%;height:210px;display:block}
+.sift .counters{display:flex;justify-content:space-between;gap:.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);flex-wrap:wrap}
+.sift .counters b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sift .counters b.g{color:var(--ore)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.42rem .85rem;border-radius:8px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed="true"],.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{color:var(--surface);filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* layout */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:2.5rem;padding-block:2rem 4rem}
+@media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.agenda{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem);align-self:start}
+@media (max-width:880px){aside.agenda{position:static}}
+.agenda h2{font-size:.8rem;font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+.agenda ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.agenda li a{display:grid;grid-template-columns:4rem 1fr;gap:.4rem;padding:.42rem 0 .42rem .9rem;text-decoration:none;color:var(--ink);font-size:.94rem;line-height:1.3;margin-left:-2px;border-left:2px solid transparent}
+.agenda li a:hover,.agenda li a.on{border-left-color:var(--accent);color:var(--accent)}
+.agenda .t{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);padding-top:.12rem;font-variant-numeric:tabular-nums}
+.agenda .total{margin-top:1rem;font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+main{display:grid;gap:3.2rem;min-width:0}
+section.block{display:grid;gap:1.1rem;scroll-margin-top:1rem;min-width:0}
+.block-head{display:grid;gap:.35rem;border-top:1px solid var(--line);padding-top:1.4rem}
+.prose{display:grid;gap:.85rem;max-width:68ch}
+.prose ul,.prose ol{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}
+
+/* exhibit frame */
+.exhibit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;display:grid;gap:.8rem;min-width:0}
+.exhibit-head{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:baseline}
+.exhibit-head h3{font-size:1rem}
+.caption{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* notes */
+.note{border:1px dashed var(--ore);background:var(--ore-soft);border-radius:10px;padding:.9rem 1.1rem;display:grid;gap:.45rem;max-width:72ch;font-size:.95rem}
+.note b.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ore)}
+.note ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+body.present .note{display:none}
+
+.obj{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+.obj div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.3rem;align-content:start}
+.obj span{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);letter-spacing:.08em}
+
+/* hbar charts (course hours, marks, confidence) */
+.hbars{display:grid;gap:.55rem}
+.hrow{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.6rem;gap:.7rem;align-items:center;font-size:.92rem}
+@media (max-width:520px){.hrow{grid-template-columns:minmax(0,1fr) 4.2rem}.hrow .track{grid-column:1 / -1;grid-row:2}}
+.hrow .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .lbl small{color:var(--muted);font-family:var(--f-mono);font-size:.72rem;margin-right:.35rem}
+.track{height:1.25rem;background:var(--bg);border-radius:5px;display:flex;overflow:hidden;min-width:0}
+.seg{height:100%;transform-origin:left center;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.seg.cls{background:var(--accent)} .seg.lab{background:var(--ore)}
+.hrow .val{font-family:var(--f-mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.grow .seg{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.marks{display:flex;height:2.6rem;border-radius:8px;overflow:hidden;gap:2px}
+.marks div{display:grid;place-items:center;color:var(--surface);font-weight:700;font-size:.85rem;text-align:center;line-height:1.1;padding:0 .3rem;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.marks small{display:block;font-weight:400;font-size:.7rem}
+
+/* baskets */
+.baskets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.55rem}
+.basket{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;display:grid;gap:.35rem;align-content:start}
+.basket.new{animation:drop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.basket .id{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.items{display:flex;flex-wrap:wrap;gap:.3rem}
+.item{font-size:.83rem;padding:.1rem .45rem;border-radius:6px;background:var(--bg);border:1px solid var(--line);transition:background .3s,border-color .3s,color .3s}
+.reveal-on .item.hit-a{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.reveal-on .item.hit-b{background:var(--ore-soft);border-color:var(--ore);color:var(--ore);font-weight:600}
+.builder{display:grid;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{font-size:.85rem;padding:.25rem .65rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.findings{display:grid;gap:.8rem}
+.finding{border-left:3px solid var(--accent);padding:.15rem 0 .15rem .8rem;max-width:68ch}
+.finding.b{border-left-color:var(--ore)}
+.seg.conf{background:var(--accent)}
+.seg.conf.hi{background:var(--ore)}
+
+/* svg demos */
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{width:100%;min-width:320px;height:auto;display:block}
+svg text{font-family:var(--f-mono);fill:var(--muted);font-size:10px}
+svg .axis{stroke:var(--line);stroke-width:1}
+svg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg .pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+svg .pt{transition:fill .45s}
+svg .fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem}
+.stat{border-top:2px solid var(--line);padding-top:.35rem;display:grid;gap:.1rem}
+.stat span{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-family:var(--f-display);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat.hl{border-top-color:var(--ore)} .stat.hl b{color:var(--ore)}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;font-size:.9rem}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-mono);font-size:.85rem;min-width:4.5rem;text-align:right}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+.tab{font-family:var(--f-body);font-weight:600;font-size:.92rem;border:1px solid transparent;background:none;color:var(--muted);padding:.4rem .8rem;border-radius:8px}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.tabpanel{display:grid;gap:.8rem;min-width:0}
+
+/* kdd */
+.kdd canvas{width:100%;height:190px;display:block}
+.kdd-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.kdd-cols div{display:grid;gap:.1rem;padding:.4rem .3rem;border-top:2px solid var(--line);font-size:.78rem;line-height:1.25;min-width:0}
+.kdd-cols b{font-family:var(--f-display);font-size:.78rem;overflow-wrap:anywhere}
+.kdd-cols span{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);overflow-wrap:anywhere}
+.kdd-cols div.dm{border-top-color:var(--ore)}
+.kdd-cols div.dm b{color:var(--ore)}
+
+/* properties checker */
+.choices{display:grid;gap:.45rem}
+.choice{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:.55rem .8rem;font-size:.95rem}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.55rem}
+.prop{border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;display:grid;gap:.25rem;font-size:.88rem;align-content:start;background:var(--bg)}
+.prop .h{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.prop .mk{font-family:var(--f-mono);font-size:.8rem;padding:.05rem .4rem;border-radius:5px}
+.prop.yes{border-color:var(--good)} .prop.yes .mk{color:var(--good)}
+.prop.no{border-color:var(--bad)} .prop.no .mk{color:var(--bad)}
+.prop.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flip{from{transform:rotateX(80deg);opacity:0}to{transform:none;opacity:1}}
+.verdict{font-family:var(--f-display);font-weight:600}
+.verdict.yes{color:var(--good)} .verdict.no{color:var(--bad)}
+
+.def .big{font-family:var(--f-display);font-size:1.2rem;font-weight:600;line-height:1.45;max-width:62ch}
+.def .big em{font-style:normal;color:var(--ore)}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.compare div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.35rem;align-content:start;font-size:.95rem}
+.compare div.dmc{border-color:var(--ore)}
+
+/* crisp */
+.crisp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:1.2rem;align-items:start}
+@media (max-width:720px){.crisp{grid-template-columns:minmax(0,1fr)}}
+.crisp svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.crisp svg .node{cursor:pointer}
+.crisp svg .node circle{fill:var(--surface);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.crisp svg .node text{fill:var(--ink);font-family:var(--f-display);font-size:11px;font-weight:600;transition:fill .3s}
+.crisp svg .node.on circle{fill:var(--accent);stroke:var(--accent)}
+.crisp svg .node.on text{fill:var(--surface)}
+.crisp svg .node:focus-visible circle{stroke:var(--ore);stroke-width:3}
+.crisp svg .ring{fill:none;stroke:var(--line);stroke-width:2}
+.crisp svg .core{fill:var(--ore-soft);stroke:var(--ore)}
+.crisp svg .coretext{fill:var(--ore);font-family:var(--f-mono);font-size:11px;font-weight:600}
+.crisp svg .orb{fill:var(--ore)}
+.crisp svg .back{fill:none;stroke:var(--ore);stroke-width:1.5;stroke-dasharray:4 4}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;display:grid;gap:.6rem;min-width:0}
+.panel.swap{animation:fade .4s ease both}
+.panel .q{font-style:italic;color:var(--muted)}
+.panel dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;font-size:.95rem}
+.panel dt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.panel dd{margin:0}
+@media (max-width:480px){.panel dl{grid-template-columns:1fr}}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--ore)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.task-row{cursor:pointer}
+tr.task-row:hover td{background:var(--accent-soft)}
+.tag-task{font-family:var(--f-mono);font-size:.72rem;padding:.1rem .45rem;border-radius:5px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+
+/* quiz */
+.quiz{display:grid;gap:.6rem}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.75rem 1rem;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.8rem;align-items:center;transition:border-color .3s}
+.qcard.right{border-color:var(--good)} .qcard.wrong{border-color:var(--bad)}
+.qcard .n{font-family:var(--f-mono);color:var(--muted);font-size:.85rem}
+.qcard .vote{display:flex;gap:.35rem}
+.qcard .vote .btn{font-size:.82rem;padding:.28rem .7rem}
+.qcard .ans{grid-column:2 / -1;font-size:.92rem;border-top:1px solid var(--line);padding-top:.5rem;animation:fade .4s ease both}
+.qcard .ans b.yes{color:var(--good)} .qcard .ans b.no{color:var(--bad)}
+@media (max-width:520px){.qcard{grid-template-columns:2rem minmax(0,1fr)}.qcard .vote{grid-column:2}}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.score .track{height:.7rem}
+.score .seg{background:var(--good)}
+
+.ticket{display:grid;gap:.6rem;max-width:70ch}
+.ticket ol{margin:0;padding-left:1.3rem;display:grid;gap:.4rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer .wrap{padding-block:1.5rem 2.5rem}
+
+
+/* ---- expanded content ---- */
+.timeline{overflow-x:auto;padding-bottom:.4rem}
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);position:relative;min-width:860px;padding-top:1.6rem}
+.tl::before{content:"";position:absolute;left:0;right:0;top:2.15rem;height:3px;background:var(--line);transform-origin:left}
+.tl.play::before{animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+.tl button{background:none;border:0;color:var(--ink);text-align:left;padding:0 .4rem 0 0;display:grid;gap:.35rem;align-content:start;position:relative}
+.tl .dot{width:15px;height:15px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);margin-top:.1rem;transition:background .3s,transform .3s}
+.tl button[aria-pressed="true"] .dot{background:var(--ore);border-color:var(--ore);transform:scale(1.3)}
+.tl .yr{font-family:var(--f-mono);font-size:.78rem;color:var(--accent);font-weight:600}
+.tl .ti{font-size:.85rem;line-height:1.3}
+.tl.play button{animation:fade .5s ease both}
+.tl-detail{border-left:3px solid var(--ore);padding:.2rem 0 .2rem .9rem;max-width:70ch;display:grid;gap:.3rem}
+.tl-detail.swap{animation:fade .35s ease both}
+.dikw{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:1.2rem;align-items:center}
+@media (max-width:720px){.dikw{grid-template-columns:minmax(0,1fr)}}
+.dikw svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto}
+.dikw .lvl{cursor:pointer}
+.dikw .lvl path{stroke:var(--surface);stroke-width:3;transition:filter .2s,opacity .3s}
+.dikw .lvl text{fill:var(--surface);font-family:var(--f-display);font-size:13px;font-weight:600;pointer-events:none}
+.dikw .lvl.dim path{opacity:.35}
+.dikw .lvl:focus-visible path{stroke:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.8rem}
+.two > div{border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.45rem;align-content:start;background:var(--bg)}
+.two ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.55rem}
+.kind{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg);display:grid;gap:.25rem;align-content:start;font-size:.9rem;transition:border-color .2s,transform .2s}
+.kind:hover{border-color:var(--accent);transform:translateY(-2px)}
+.kind b{font-family:var(--f-display);font-size:.95rem}
+.kind .ex{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.acc + details.acc{margin-top:.5rem}
+details.acc summary{cursor:pointer;padding:.75rem 1rem;font-family:var(--f-display);font-weight:600;display:flex;gap:.7rem;align-items:baseline;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--accent)}
+details.acc[open] summary::after{content:"\2212"}
+details.acc summary .n{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+details.acc .body{padding:0 1rem 1rem;display:grid;gap:.6rem;max-width:72ch;animation:fade .35s ease both}
+details.acc .body ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.exbox{background:var(--accent-soft);border-radius:8px;padding:.6rem .8rem;font-size:.93rem}
+.exbox b{color:var(--accent)}
+.chal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+.chal button{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:.8rem .9rem;display:grid;gap:.3rem;align-content:start}
+.chal button:hover{border-color:var(--accent)}
+.chal button[aria-expanded="true"]{border-color:var(--ore)}
+.chal b{font-family:var(--f-display)}
+.chal .more{font-size:.9rem;display:grid;gap:.3rem;animation:fade .35s ease both}
+.chal .more i{font-style:normal;font-family:var(--f-mono);font-size:.72rem;color:var(--ore)}
+.gl-search{width:100%;max-width:420px;font:inherit;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.55rem}
+.gl div{border-top:2px solid var(--line);padding-top:.4rem;display:grid;gap:.15rem;font-size:.92rem}
+.gl b{font-family:var(--f-display)}
+.mcq{display:grid;gap:.7rem}
+.mq{border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:var(--surface);display:grid;gap:.5rem}
+.mq .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4rem}
+.mq .opts button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:.45rem .7rem;font-size:.93rem}
+.mq .opts button.ok{border-color:var(--good);color:var(--good);font-weight:600}
+.mq .opts button.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.mq .why{font-size:.9rem;color:var(--muted);animation:fade .35s ease both}
+.longq details{border-top:1px solid var(--line);padding:.6rem 0}
+.longq summary{cursor:pointer;font-weight:600}
+.longq .ma{padding-top:.5rem;display:grid;gap:.4rem;max-width:72ch;font-size:.95rem}
+.longq .ma ul{margin:0;padding-left:1.1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+
+/* ---- session 2 ---- */
+.recall{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem}
+.recall button{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:.8rem .9rem;display:grid;gap:.35rem;align-content:start;min-height:6.2rem}
+.recall button:hover{border-color:var(--accent)}
+.recall button[aria-expanded="true"]{border-color:var(--ore);background:var(--ore-soft)}
+.recall .q{font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.recall .a{font-size:.9rem;animation:fade .35s ease both}
+.recall .hint{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.phases{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.phases span{font-size:.84rem;padding:.3rem .65rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.phases span.today{border-color:var(--ore);background:var(--ore-soft);color:var(--ore);font-weight:600}
+.phases i{font-style:normal;color:var(--muted);font-family:var(--f-mono);font-size:.8rem}
+
+.wtbl table{font-size:.88rem}
+.wtbl th,.wtbl td{padding:.38rem .6rem;transition:background .25s,color .25s,opacity .25s}
+.wtbl td{cursor:pointer;font-family:var(--f-mono);font-size:.82rem}
+.wtbl td.rn{color:var(--muted);cursor:default}
+.wtbl .thb{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.wtbl tr.sel td{background:var(--accent-soft)}
+.wtbl .colsel{background:var(--accent-soft)}
+.wtbl .clscol{background:var(--ore-soft);color:var(--ore);font-weight:600}
+.wtbl .hid{opacity:.22}
+.wtbl tr.rule td{background:var(--accent-soft)}
+.wtbl tr.rule td.rulecol{color:var(--accent);font-weight:700}
+.wtbl tr.g1 td.rn{box-shadow:inset 4px 0 var(--c3)}
+.wtbl tr.g2 td.rn{box-shadow:inset 4px 0 var(--c4)}
+.modes{display:flex;flex-wrap:wrap;gap:.4rem}
+.split2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:1100px){.split2{grid-template-columns:minmax(0,1fr)}}
+
+.flat{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+.srcs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:.8rem;align-items:start}
+@media (max-width:760px){.srcs{grid-template-columns:minmax(0,1fr)}}
+.flat td{white-space:nowrap}
+.flat table{font-size:.84rem}
+.flat th,.flat td{padding:.32rem .5rem}
+.flat tr td{transition:background .3s}
+.flat tr.lit td{background:var(--ore-soft)}
+.flat tr.litc td{background:var(--accent-soft)}
+.flat tr.newrow td{animation:fade .5s ease both}
+.flat .cap{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);padding:.4rem .2rem;letter-spacing:.06em;text-transform:uppercase}
+
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;align-items:end}
+.ladder button{display:flex;flex-direction:column;justify-content:flex-end;gap:.35rem;background:none;border:0;padding:0;color:var(--ink);text-align:left}
+.ladder .bar{border-radius:8px 8px 0 0;background:var(--accent-soft);border:1px solid var(--accent);border-bottom:0;transform-origin:bottom;display:flex;align-items:flex-start;padding:.5rem .55rem;font-family:var(--f-display);font-weight:600;font-size:.95rem;color:var(--accent);transition:background .3s,color .3s}
+.ladder.play .bar{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ladder button[aria-pressed="true"] .bar{background:var(--accent);color:var(--surface)}
+.ladder small{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.ops{display:flex;flex-wrap:wrap;gap:.4rem}
+.op{font-family:var(--f-mono);font-size:.85rem;padding:.25rem .6rem;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--bg);transition:all .3s}
+.op.on{border-color:var(--good);color:var(--good);background:var(--surface);font-weight:600}
+
+.unitdemo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.unitdemo > div{border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;background:var(--bg);display:grid;gap:.6rem;align-content:start}
+.unitdemo svg{width:100%;height:auto;display:block}
+.ratio{font-family:var(--f-display);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ratio.bad{color:var(--bad)} .ratio.good{color:var(--good)}
+
+.pool{display:flex;flex-wrap:wrap;gap:.4rem;min-height:2.4rem;padding:.5rem;border:1px dashed var(--line);border-radius:10px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.55rem}
+.bin{border:2px dashed var(--line);border-radius:10px;padding:.55rem;display:grid;gap:.4rem;align-content:start;min-height:7rem;background:var(--bg);cursor:pointer;transition:border-color .2s,background .2s;text-align:left;color:var(--ink);font:inherit}
+.bin:hover,.bin.ready{border-color:var(--accent)}
+.bin .bh{font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.bin .bh small{display:block;font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.78rem}
+.bin .in{display:flex;flex-wrap:wrap;gap:.3rem}
+.chip.ok{border-color:var(--good);color:var(--good);background:var(--surface);font-weight:600}
+.chip.bad{border-color:var(--bad);color:var(--bad);background:var(--surface);text-decoration:line-through}
+.feedback{display:grid;gap:.3rem;font-size:.92rem;max-width:72ch}
+.feedback p{animation:fade .35s ease both}
+
+.arffcode{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem;display:grid;gap:1px;overflow-x:auto}
+.al{font-family:var(--f-mono);font-size:.84rem;text-align:left;background:none;border:0;color:var(--ink);padding:.22rem .55rem;border-radius:6px;white-space:pre;display:flex;gap:.8rem}
+.al:hover{background:var(--accent-soft)}
+.al.on{background:var(--ore-soft);outline:1px solid var(--ore)}
+.al .ln{color:var(--muted);min-width:1.4rem;text-align:right;user-select:none}
+.al .kw{color:var(--accent);font-weight:600}
+.al .cm{color:var(--muted);font-style:italic}
+.al .qm{color:var(--ore);font-weight:600}
+.al .br{color:var(--c3)}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:900px){.editor{grid-template-columns:minmax(0,1fr)}}
+.editor textarea{width:100%;min-height:340px;font-family:var(--f-mono);font-size:.82rem;line-height:1.55;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;tab-size:2}
+.editor textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.out{display:grid;gap:.6rem;min-width:0}
+.errs{margin:0;padding:0;list-style:none;display:grid;gap:.3rem;font-size:.88rem}
+.errs li{border-left:3px solid var(--bad);padding:.15rem .6rem;background:var(--surface)}
+.errs li.okmsg{border-left-color:var(--good);color:var(--good);font-weight:600}
+.errs li b{font-family:var(--f-mono);font-size:.78rem;color:var(--bad);margin-right:.4rem}
+.out table{font-size:.8rem}
+.out th,.out td{padding:.3rem .5rem;font-family:var(--f-mono)}
+.out td.badv{color:var(--bad);font-weight:700;background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.out td.miss{color:var(--ore);font-weight:700}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:.25rem;font-size:.9rem}
+.checks li::before{content:"\2717";color:var(--bad);font-weight:700;margin-right:.5rem;font-family:var(--f-mono)}
+.checks li.ok::before{content:"\2713";color:var(--good)}
+.task{border:1px solid var(--accent);border-radius:10px;padding:.8rem 1rem;background:var(--accent-soft);display:grid;gap:.55rem}
+.task table{background:var(--surface);font-size:.85rem}
+
+.cleantbl td{cursor:pointer;font-family:var(--f-mono);font-size:.82rem;transition:background .25s}
+.cleantbl td:hover{background:var(--accent-soft)}
+.cleantbl td.found{background:var(--ore-soft);box-shadow:inset 0 0 0 2px var(--ore);color:var(--ore);font-weight:700}
+.cleantbl td.fine{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cleanmsg{min-height:2.6rem;font-size:.95rem;border-left:3px solid var(--ore);padding:.2rem .8rem}
+.cleanmsg.swap{animation:fade .35s ease both}
+
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.contact .grp{display:grid;gap:.3rem}
+.contact .grp b{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.contact .sq{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.contact .sq span{aspect-ratio:1;border-radius:4px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.selrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:.9rem}
+.selrow select{font:inherit;padding:.3rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.csvlab{display:grid;gap:.5rem}
+.csvlab input{font-family:var(--f-mono);font-size:.88rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.fields{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.fields span{font-family:var(--f-mono);font-size:.82rem;padding:.2rem .5rem;border-radius:6px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);animation:pop .3s ease both}
+.fields span.x{border-color:var(--bad);background:var(--surface);color:var(--bad)}
+.sessnav{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:1.2rem}
+.sessnav a,.sessnav span{font-family:var(--f-display);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;background:var(--surface)}
+.sessnav span{color:var(--muted)}
+.sessnav a:hover{border-color:var(--accent)}
+
+/* ---- review additions ---- */
+.anat svg{min-width:600px}
+.anat .co{opacity:0}
+.anat.go .co{animation:fade .6s ease both}
+.ftree svg{min-width:520px}
+.pn rect{fill:var(--surface);stroke-width:1.5;cursor:pointer;transition:fill .25s,stroke .25s}
+.pn.m rect{stroke:var(--c1)} .pn.f rect{stroke:var(--c4)}
+.pn.a rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+.pn.b rect{fill:var(--ore-soft);stroke:var(--ore);stroke-width:3}
+.pn text{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
+.pn:focus-visible rect{stroke:var(--ore);stroke-width:3}
+.kin{stroke:var(--muted);stroke-width:1.4;fill:none}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr);gap:.6rem;align-items:stretch}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fq{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg);display:grid;gap:.35rem;align-content:start;font-size:.92rem;transition:border-color .3s,background .3s,opacity .3s}
+.fq b.n{font-family:var(--f-mono);font-size:.72rem;color:var(--accent)}
+.fq.on{border-color:var(--accent);background:var(--accent-soft)}
+.fq.dim{opacity:.4}
+.fq .fa{font-family:var(--f-mono);font-size:.85rem;min-height:1.3em;font-weight:600}
+.fq .fa.y{color:var(--good)} .fq .fa.n{color:var(--bad)}
+.fq .fx{font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:.35rem}
+.fq .fx.hit{color:var(--ore);font-weight:700}
+.fres{border:2px dashed var(--line);border-radius:10px;padding:.7rem;display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.15rem;min-height:5rem;transition:all .3s}
+.fres.on{border-style:solid;border-color:var(--ore);color:var(--ore);background:var(--ore-soft)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+.three > div{display:grid;gap:.35rem;align-content:start}
+.three pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;font-family:var(--f-mono);font-size:.78rem;line-height:1.5;overflow-x:auto}
+.three b{font-family:var(--f-display)}
+.sheet table{font-size:.85rem}
+.sheet th{text-align:center;font-size:.68rem;padding:.25rem .4rem}
+.sheet td{border-right:1px solid var(--line);white-space:nowrap;padding:.35rem .55rem}
+.sheet td.rh{background:var(--bg);color:var(--muted);font-family:var(--f-mono);font-size:.72rem;text-align:center;width:2rem}
+.sheet td.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.sheet td.good{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.mk{display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--bad);color:var(--surface);font-size:.66rem;font-family:var(--f-mono);font-weight:700;margin-left:.3rem;vertical-align:.1em}
+.fixlist{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.35rem .9rem;font-size:.9rem}
+.fixlist li{display:flex;gap:.5rem;align-items:baseline}
+.fixlist .mk{flex:none;margin:0}
+.pipe svg{min-width:660px}
+.pipe .st rect.box{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .4s,stroke .4s}
+.pipe .st.on rect.box{fill:var(--ore-soft);stroke:var(--ore);stroke-width:2.5}
+.pipe .ic{fill:none;stroke:var(--accent);stroke-width:2}
+.pipe .icf{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.contact .sq{max-width:220px}
+
+.sessnav small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:400}
+
+/* ---- session 3 ---- */
+:root{color-scheme:light}
+.simple{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:.75rem 1rem;display:grid;gap:.3rem;max-width:72ch;font-size:1.02rem}
+.simple b.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+mark{background:var(--ore-soft);color:inherit;padding:0 .25em;border-radius:4px;box-shadow:inset 0 -2px 0 var(--ore)}
+.figsvg svg{width:100%;height:auto;display:block}
+.iox .gear{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.iox .outlbl{transition:opacity .4s}
+.optrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.optrow > span{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);min-width:6.5rem}
+.optrow .btn{padding:.35rem .75rem;font-size:.88rem}
+.opts3{display:grid;gap:.5rem}
+.bigans{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-size:1.05rem}
+.bigans b{font-family:var(--f-display);font-size:1.6rem;padding:.15rem .8rem;border-radius:10px;transition:all .3s}
+.bigans b.yes{background:var(--accent-soft);color:var(--accent)}
+.bigans b.no{background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--bad)}
+.bigans b.unk{background:var(--ore-soft);color:var(--ore)}
+.dtab tr td{transition:background .35s}
+.dtab tr.hit td{background:var(--ore-soft);font-weight:700}
+.tree svg{min-width:560px}
+.tn rect{fill:var(--surface);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.tn.q rect{fill:var(--surface);stroke:var(--accent)}
+.tn.y rect{fill:var(--accent-soft);stroke:var(--accent)}
+.tn.n rect{fill:color-mix(in srgb,var(--bad) 12%,var(--surface));stroke:var(--bad)}
+.tn text{font-family:var(--f-display);font-weight:600;font-size:14px;fill:var(--ink);pointer-events:none}
+.tn.y text{fill:var(--accent)} .tn.n text{fill:var(--bad)}
+.tn.on rect{stroke:var(--ore);stroke-width:4;fill:var(--ore-soft)}
+.tn.leaf{cursor:pointer}
+.te line{stroke:var(--line);stroke-width:2.5;transition:stroke .3s,stroke-width .3s}
+.te.on line{stroke:var(--ore);stroke-width:5}
+.te rect{fill:var(--surface)}
+.te text{font-size:12px;fill:var(--muted);font-family:var(--f-mono)}
+.te.on text{fill:var(--ore);font-weight:700}
+.tcount{font-size:11px;fill:var(--muted);font-family:var(--f-mono)}
+.parts{opacity:0;transition:opacity .4s;pointer-events:none}
+.parts.show{opacity:1}
+.parts text{fill:var(--c3);font-weight:700;font-size:13px;font-family:var(--f-body)}
+.parts line{stroke:var(--c3);stroke-width:1.5}
+.walk{margin:0;padding-left:1.3rem;display:grid;gap:.3rem;font-size:.95rem;min-height:4.5rem}
+.walk li{animation:fade .4s ease both}
+.ruleanat{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;font-size:1.05rem}
+.ruleanat .kw{font-family:var(--f-mono);font-weight:700;color:var(--muted);align-self:center}
+.ruleanat .part{display:grid;gap:.3rem;text-align:center}
+.ruleanat .box{padding:.45rem .8rem;border-radius:8px;font-weight:600}
+.ruleanat .cond .box{background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent)}
+.ruleanat .concl .box{background:var(--ore-soft);border:2px solid var(--ore);color:var(--ore)}
+.ruleanat small{font-size:.8rem;color:var(--muted)}
+.rlist{display:grid;gap:.4rem}
+.rl{border:2px solid var(--line);border-radius:9px;padding:.5rem .8rem;font-family:var(--f-mono);font-size:.86rem;background:var(--surface);transition:all .3s;display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.rl .st{font-family:var(--f-body);font-weight:700;font-size:.85rem}
+.rl.chk{border-color:var(--accent);background:var(--accent-soft)}
+.rl.miss{opacity:.5}
+.rl.miss .st{color:var(--bad)}
+.rl.fire{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.rl.fire .st{color:var(--good)}
+.rl.new{animation:fade .5s ease both}
+.days{display:flex;flex-wrap:wrap;gap:.35rem}
+.days .chip{font-family:var(--f-mono);font-size:.8rem}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.5rem}
+.bk{border:2px solid var(--line);border-radius:10px;padding:.45rem .55rem;background:var(--surface);display:grid;gap:.25rem;transition:all .35s}
+.bk .id{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.bk .its{display:flex;flex-wrap:wrap;gap:.2rem}
+.bk .its span{font-size:.78rem;padding:.05rem .35rem;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.bk .its span.ia{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.bk .its span.ib{background:var(--ore-soft);border-color:var(--ore);color:var(--ore);font-weight:700}
+.bk.a{border-color:var(--accent)}
+.bk.both{border-color:var(--ore);background:var(--ore-soft);transform:translateY(-3px)}
+.bk.dim{opacity:.45}
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem}
+.formula > div{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--surface);display:grid;gap:.35rem}
+.frac{display:inline-grid;text-align:center;vertical-align:middle;font-size:.9rem;margin:0 .3rem}
+.frac span:first-child{border-bottom:2px solid var(--ink);padding:0 .3rem}
+.pass{font-family:var(--f-mono);font-size:.75rem;font-weight:700;padding:.1rem .45rem;border-radius:5px}
+.pass.ok{color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.pass.no{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.knn svg{cursor:crosshair;touch-action:manipulation}
+.knn .nl{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.oner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:1200px){.oner{grid-template-columns:minmax(0,1fr)}}
+.oner .tbl table{font-size:.82rem}
+.oner th,.oner td{padding:.3rem .5rem}
+.oner td{font-family:var(--f-mono);font-size:.8rem;transition:background .35s}
+.oner .colsel{background:var(--accent-soft)}
+.oner tr.hit td{background:var(--ore-soft)}
+.oner tr.hit td.colsel{background:var(--ore);color:var(--surface);font-weight:700}
+.oner td.ok{color:var(--good);font-weight:700} .oner td.err{color:var(--bad);font-weight:700}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem;display:grid;gap:2px}
+.pc div{font-family:var(--f-mono);font-size:.8rem;padding:.2rem .5rem;border-radius:6px;white-space:pre-wrap;transition:background .3s}
+.pc div.on{background:var(--ore-soft);box-shadow:inset 3px 0 var(--ore);font-weight:700}
+.tally{display:grid;gap:.4rem;min-height:6.5rem}
+.tally .row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.tally .lab{font-family:var(--f-mono);font-size:.8rem;min-width:3rem}
+.dot{width:1.05rem;height:1.05rem;border-radius:50%;display:inline-block;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.dot.y{background:var(--accent)} .dot.n{background:var(--ore)}
+.res td{font-family:var(--f-mono);font-size:.8rem;vertical-align:top}
+.res tr.best td{background:var(--ore-soft);font-weight:700}
+.res .rr{display:block;animation:fade .4s ease both}
+.ctrl{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.ctrl .mono{margin-left:auto}
+.stepbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.stepbar i{display:block;height:100%;background:var(--ore);transition:width .4s}
+.explain{font-size:1.02rem;min-height:3rem;border-left:4px solid var(--ore);padding:.3rem .9rem;background:var(--surface);border-radius:0 8px 8px 0}
+.explain.swap{animation:fade .35s ease both}
+.rulecard{border:2px solid var(--ore);border-radius:12px;background:var(--ore-soft);padding:.9rem 1.1rem;display:grid;gap:.3rem;font-family:var(--f-mono);font-size:.95rem}
+.rulecard b{font-family:var(--f-display)}
+.ansin{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem}
+.ansin label{display:grid;gap:.25rem;font-size:.9rem}
+.ansin input,.ansin select{font:inherit;font-size:1rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ansin input.ok,.ansin select.ok{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 25%,transparent)}
+.ansin input.bad,.ansin select.bad{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.wekaout{background:#fbfcfc;border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;font-family:var(--f-mono);font-size:.82rem;white-space:pre;overflow-x:auto;margin:0}
+.clview svg{min-width:420px}
+.probt td .bar{display:inline-block;height:.7rem;border-radius:3px;vertical-align:middle;margin-right:.4rem;transition:width .6s}
+
+/* ---- session 4 ---- */
+body{background:#ffffff}
+:root{--bg:#f6f8f8}
+.figsvg svg,.svgfull{width:100%;height:auto;display:block}
+.vote .arr{stroke-width:3;fill:none;transition:stroke .4s,opacity .4s}
+.vote .arr.flow{stroke-dasharray:8 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.vote .card rect{transition:fill .4s,stroke .4s,opacity .4s}
+.vote .off{opacity:.3}
+.jar svg{max-width:520px;margin:0 auto}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.45rem}
+.dc{border:2px solid var(--line);border-radius:10px;padding:.4rem .5rem;background:var(--surface);font-size:.8rem;display:grid;gap:.1rem;transition:opacity .35s,border-color .35s,background .35s,transform .35s}
+.dc .dn{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.dc .pl{font-weight:700}
+.dc .pl.y{color:var(--accent)} .dc .pl.n{color:var(--ore)}
+.dc.out{opacity:.22}
+.dc.hit{border-color:var(--ore);background:var(--ore-soft);transform:translateY(-3px)}
+.dc.hit .av{font-weight:700;color:var(--ore)}
+.bigfrac{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-size:1.05rem}
+.bigfrac .fr{display:inline-grid;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.5rem;line-height:1.15}
+.bigfrac .fr span:first-child{border-bottom:3px solid var(--ink);padding:0 .4rem;color:var(--ore)}
+.bigfrac .fr span:last-child{color:var(--accent)}
+.bigfrac .pct{font-family:var(--f-display);font-size:1.6rem;font-weight:700;background:var(--ore-soft);padding:.1rem .7rem;border-radius:10px}
+.g100{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:640px}
+@media (max-width:600px){.g100{grid-template-columns:repeat(10,1fr)}}
+.g100 i{aspect-ratio:1;border-radius:4px;background:var(--rock);opacity:.55;transition:background .4s,opacity .4s,transform .4s,box-shadow .4s;position:relative}
+.g100 i.sp{background:var(--bad);opacity:.85}
+.g100 i.hm{background:var(--accent);opacity:.75}
+.g100 i.fr{box-shadow:0 0 0 2.5px var(--ink);transform:scale(.82)}
+.g100 i.dim{opacity:.12}
+.bsteps{display:flex;flex-wrap:wrap;gap:.4rem}
+.net svg{max-width:640px;margin:0 auto}
+.net .ed{stroke:var(--accent);stroke-width:2.5;fill:none}
+.net .bad{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:6 5;fill:none;opacity:0;transition:opacity .4s}
+.net .bad.show{opacity:1}
+.net .badl{opacity:0;transition:opacity .4s}
+.net .badl.show{opacity:1}
+.fbuild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:1200px){.fbuild{grid-template-columns:minmax(0,1fr)}}
+.fbuild td,.fbuild th{padding:.28rem .5rem;font-size:.84rem}
+.fbuild td{font-family:var(--f-mono);transition:background .35s}
+.fbuild tr.hit td{background:var(--ore-soft)}
+.ft td.c{text-align:center;font-weight:700;font-size:.95rem}
+.ft td.c.y{color:var(--accent)} .ft td.c.n{color:var(--ore)}
+.ft td.c.bump{animation:bump .5s ease}
+@keyframes bump{0%{background:var(--ore);color:var(--surface);transform:scale(1.25)}100%{background:transparent;transform:none}}
+.ft tr.grp td{background:var(--bg);font-family:var(--f-body);font-weight:700;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ft td.sel{background:var(--ore-soft)!important;box-shadow:inset 0 0 0 2px var(--ore)}
+.ft td.zero{background:color-mix(in srgb,var(--bad) 14%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)!important}
+.chains{display:grid;gap:.6rem}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;padding:.55rem .7rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);min-height:3.2rem}
+.chain.y{border-color:var(--accent)} .chain.n{border-color:var(--ore)}
+.chain .who{font-family:var(--f-display);font-weight:700;min-width:5.6rem}
+.chain.y .who{color:var(--accent)} .chain.n .who{color:var(--ore)}
+.chip2{display:inline-grid;text-align:center;border-radius:8px;padding:.2rem .5rem;background:var(--bg);border:1px solid var(--line);font-family:var(--f-mono);font-size:.85rem;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.chip2 small{font-family:var(--f-body);font-size:.68rem;color:var(--muted)}
+.chip2.z{background:color-mix(in srgb,var(--bad) 14%,var(--surface));border-color:var(--bad);color:var(--bad);font-weight:700;animation:pop .4s both,shake .4s .4s 2}
+.chip2.skip{opacity:.45;text-decoration:line-through}
+.chain .x{color:var(--muted);font-weight:700}
+.chain .eq{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin-left:.2rem;animation:fade .4s both}
+.normbars{display:grid;gap:.45rem}
+.nb{display:grid;grid-template-columns:5.5rem 1fr 4.5rem;align-items:center;gap:.5rem}
+.nb .tr{height:1.6rem;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.nb .tr i{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.nb b{font-family:var(--f-display)}
+.nb span.v{font-family:var(--f-display);font-weight:700;font-size:1.1rem;text-align:right}
+.gauss svg{cursor:ew-resize}
+.gauss .cy{stroke:var(--accent);stroke-width:3;fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+.gauss .cn{stroke:var(--ore);stroke-width:3;fill:color-mix(in srgb,var(--ore) 10%,transparent)}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem}
+.cards4 > div{border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;background:var(--surface);display:grid;gap:.3rem;align-content:start}
+.cards4 .ic{font-size:1.6rem}
+.mini2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+@media (max-width:800px){.mini2{grid-template-columns:minmax(0,1fr)}}
+.lap td,.lap th{text-align:center}
+.lap td.z{color:var(--bad);font-weight:700}
+.lap td.p1{color:var(--good);font-weight:700}
+
+/* ---- review revisions ---- */
+.bparts{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:1.15rem;font-family:var(--f-display);font-weight:700}
+.bp{border:2.5px solid currentColor;border-radius:10px;padding:.35rem .7rem;display:grid;text-align:center;cursor:pointer;background:var(--surface);transition:transform .3s,box-shadow .3s,background .3s;font:inherit}
+.bp small{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+.bp.on{transform:translateY(-4px) scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.bp.k0{color:var(--c3)} .bp.k1{color:var(--accent)} .bp.k2{color:var(--ore)} .bp.k3{color:var(--c4)}
+.bp.k0.on{background:color-mix(in srgb,var(--c3) 12%,var(--surface))} .bp.k1.on{background:var(--accent-soft)} .bp.k2.on{background:var(--ore-soft)} .bp.k3.on{background:color-mix(in srgb,var(--c4) 12%,var(--surface))}
+.bpt tr td{transition:background .35s}
+.bpt tr.on td{background:var(--ore-soft)}
+.cib{display:grid;gap:.5rem}
+.cib .nb{grid-template-columns:minmax(9rem,14rem) 1fr 4rem}
+.wf svg{width:100%;height:auto;display:block}
+.wf .st circle{fill:var(--surface);stroke:var(--line);stroke-width:3;transition:fill .35s,stroke .35s}
+.wf .st.on circle{fill:var(--ore-soft);stroke:var(--ore)}
+.wf .st.done circle{fill:var(--accent-soft);stroke:var(--accent)}
+.wf .st{cursor:pointer}
+.wf .st text{pointer-events:none}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem}
+.tc{border:2px solid var(--line);border-radius:10px;padding:.45rem .55rem;background:var(--surface);font-size:.8rem;display:grid;gap:.12rem;transition:border-color .35s,background .35s}
+.tc .id{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.tc .act{font-weight:700}
+.tc .pr{font-family:var(--f-mono);font-weight:700;min-height:1.2em}
+.tc.tp{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.tc.tn{border-color:var(--accent)}
+.tc.fp,.tc.fn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.tc .tag2{font-family:var(--f-mono);font-size:.7rem;font-weight:700}
+.cm{border-collapse:separate;border-spacing:6px;margin:0 auto}
+.cm th{font-size:.8rem;font-family:var(--f-mono);color:var(--muted);font-weight:600;padding:.2rem .4rem}
+.cm td.cell{width:9rem;height:4.4rem;text-align:center;border-radius:12px;font-family:var(--f-display);font-size:1.7rem;font-weight:700;border:2px solid var(--line)}
+.cm td.cell small{display:block;font-family:var(--f-body);font-size:.72rem;font-weight:600}
+.cm td.tp{background:color-mix(in srgb,var(--good) 14%,var(--surface));border-color:var(--good);color:var(--good)}
+.cm td.tn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.cm td.fp,.cm td.fn{background:color-mix(in srgb,var(--bad) 10%,var(--surface));border-color:var(--bad);color:var(--bad)}
+.cm td.bump{animation:bump .5s ease}
+.cmwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center}
+@media (max-width:800px){.cmwrap{grid-template-columns:minmax(0,1fr)}}
+.vpick{display:flex;flex-wrap:wrap;gap:.4rem}
+.vt tr td{transition:background .35s}
+.vt tr.on td{background:var(--ore-soft)}
+.cards6{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.6rem}
+.cards6 > div{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:.75rem .85rem;background:var(--surface);display:grid;gap:.3rem;align-content:start;font-size:.92rem}
+.cards6 .dm{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.cards6 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .5rem}
+.cards6 dt{font-weight:700;color:var(--muted);font-size:.8rem}
+.cards6 dd{margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:.5rem}
+.dl a{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--accent);border-radius:8px;padding:.4rem .75rem;color:var(--accent);text-decoration:none;font-weight:600;background:var(--accent-soft)}
+.dl a:hover{background:var(--surface)}
+.refs li{margin-bottom:.35rem}
+.big0{font-family:var(--f-mono);font-size:1.05rem;font-weight:700}
+
+/* ---- session 5 ---- */
+.qmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem}
+.qm{font:inherit;font-size:.95rem;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--surface);padding:.6rem .8rem;cursor:pointer;transition:border-color .3s,background .3s,transform .3s;color:var(--ink)}
+.qm:hover{border-color:var(--accent)}
+.qm.on{border-color:var(--ore);background:var(--ore-soft);transform:translateY(-2px)}
+#cvSvg .grow{animation:fade .5s ease both}
+.prism{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:1rem;align-items:start}
+@media (max-width:1200px){.prism{grid-template-columns:minmax(0,1fr)}}
+.prism > div{display:grid;gap:.4rem;min-width:0}
+.cand td,.cand th,.lens td,.lens th{padding:.25rem .5rem;font-size:.82rem}
+.cand td{font-family:var(--f-mono);white-space:nowrap}
+.cand tr{animation:fade .35s ease both}
+.cand tr.best td{background:var(--ore-soft);font-weight:700;box-shadow:inset 0 2px var(--ore),inset 0 -2px var(--ore)}
+.cand .bar{display:inline-block;height:.6rem;border-radius:3px;background:var(--accent);margin-right:.4rem;vertical-align:middle;transition:width .5s}
+.lens td{font-family:var(--f-mono);font-size:.76rem;transition:background .35s,opacity .35s}
+.lens tr.tg td.cl{color:var(--accent);font-weight:700}
+.lens tr.cov td{background:var(--accent-soft)}
+.lens tr.cov.tg td{background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.lens tr.gone td{opacity:.3;text-decoration:line-through}
+.key{display:inline-block;font-size:.75rem;padding:.05rem .45rem;border-radius:5px;margin-left:.4rem;font-weight:600}
+.key.cov{background:var(--accent-soft);border:1px solid var(--accent)}
+.key.gone{opacity:.5;text-decoration:line-through;border:1px solid var(--line)}
+.key.ia{background:var(--surface);border:2px solid var(--accent)}
+.key.both{background:var(--ore-soft);border:2px solid var(--ore)}
+.tn.rep rect{stroke:var(--ore);stroke-width:3}
+.te.rep line{stroke:var(--ore)}
+.aplev{display:grid;gap:.5rem}
+.apl{display:grid;grid-template-columns:3rem 9rem minmax(0,1fr);gap:.6rem;align-items:start;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:var(--surface);animation:fade .45s ease both}
+@media (max-width:700px){.apl{grid-template-columns:3rem minmax(0,1fr)}.apl .caption{grid-column:2}.apl .ach{grid-column:1 / -1}}
+.apl.now{border-color:var(--ore);box-shadow:0 0 0 2px var(--ore-soft)}
+.apl > b{font-family:var(--f-display);font-size:1.15rem}
+.ach{display:flex;flex-wrap:wrap;gap:.35rem}
+.ais{font-family:var(--f-mono);font-size:.8rem;padding:.15rem .5rem;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.ais b{margin-left:.2rem}
+.ais.ok,.ais.keep{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface));color:var(--good)}
+.ais.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:.75}
+.ais.pr{border-style:dashed;border-color:var(--c3);color:var(--c3);background:color-mix(in srgb,var(--c3) 8%,var(--surface))}
+.ais.pr small{display:block;font-size:.66rem;font-family:var(--f-body)}
+.ais.rule{border-color:var(--ore);background:var(--ore-soft);color:var(--ink)}
+.pgrid{overflow-x:auto}
+.pg{border-collapse:separate;border-spacing:3px;font-family:var(--f-mono);font-size:.82rem}
+.pg th{font-weight:600;color:var(--muted);padding:.2rem .4rem;font-size:.75rem}
+.pg td{width:3rem;height:2.2rem;text-align:center;border-radius:6px;background:var(--bg);border:1px solid var(--line);animation:pop .35s both}
+.pg td.f{background:color-mix(in srgb,var(--good) 18%,var(--surface));border-color:var(--good);color:var(--good);font-weight:700}
+.pg td.x{background:#eef1f1;color:var(--muted);border-color:transparent}
+.rt td{font-size:.86rem;padding:.3rem .55rem;transition:background .3s,opacity .3s}
+.rt tr.pass td{background:color-mix(in srgb,var(--good) 8%,var(--surface))}
+.rt tr.fail td{opacity:.55}
+.rt td.low{color:var(--bad);font-weight:700}
+.knn .pulse{animation:kpulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes kpulse{50%{transform:scale(1.15)}}
+.kt td,.kt th{padding:.25rem .55rem;font-size:.84rem}
+.kt tr{animation:fade .35s ease both}
+#kmSvg .kd{transition:fill .45s}
+.segs{display:grid;gap:.5rem}
+.segs > div{border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:.55rem .7rem;display:grid;gap:.15rem;font-size:.9rem}
+.segs em{font-style:normal;color:var(--accent);font-weight:600;font-size:.85rem}
+.cmpt td,.cmpt th{font-size:.82rem;padding:.35rem .5rem;vertical-align:top;min-width:7.5rem}
+.cmpt td:first-child{min-width:7rem}
+.vt tr{animation:fade .4s ease both}
+.vt tr.on td{background:var(--ore-soft)}
+.rt td{font-family:var(--f-body)}
+.rt td.mono{font-family:var(--f-mono)}
+/* ---- session 5 review ---- */
+.w4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem}
+.w4 > div{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:.5rem .7rem;background:var(--surface);display:grid;gap:.15rem;font-size:.9rem}
+.w4 > div:nth-child(2){border-left-color:var(--c3)}.w4 > div:nth-child(3){border-left-color:var(--ore)}.w4 > div:nth-child(4){border-left-color:var(--good)}
+.w4 > div,.defs > div,.formula > div{align-content:start}
+.w4 b{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem}
+.defs > div{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:.5rem .7rem;background:var(--surface);display:grid;gap:.15rem;font-size:.9rem}
+.defs b{font-family:var(--f-display)}
+.dir2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.6rem;align-items:center}
+@media (max-width:600px){.dir2{grid-template-columns:minmax(0,1fr)}.dir2 .swp{text-align:center}}
+.dc2{border:2px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:var(--surface);display:grid;gap:.4rem;animation:fade .4s ease both}
+.dc2 .rul{font-family:var(--f-mono);font-size:1.05rem;color:var(--accent)}
+.dc2 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem;font-size:.95rem}
+.dc2 dt{color:var(--muted)} .dc2 dd{margin:0;font-family:var(--f-mono);font-weight:600}
+.dc2 dd.cf{color:var(--ore);font-weight:700}
+.swp{font-size:1.6rem;color:var(--muted)}
+.jp{display:grid;gap:.5rem}
+.jpst{display:grid;gap:.3rem;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:var(--surface);animation:fade .4s ease both}
+.kmc td,.kmc th{font-size:.82rem;padding:.25rem .55rem}
+.kmc tr{animation:fade .35s ease both}
+.vs td,.vs th{font-size:.9rem;padding:.35rem .6rem}
+.labs{display:grid;gap:.5rem}
+.labs details{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.55rem .8rem}
+.labs summary{cursor:pointer}
+.labs ol{margin:.5rem 0 0;padding-left:1.2rem;display:grid;gap:.3rem;font-size:.95rem}
+/* ---- session 6 ---- */
+.timer{display:grid;justify-items:center;gap:.6rem;text-align:center}
+.timer .clock{font-family:var(--f-display);font-weight:700;font-size:clamp(3.2rem,13vw,6.5rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.timer .clock.low{color:var(--bad)}
+.timer .track{width:100%;height:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.timer .track i{display:block;height:100%;width:100%;background:var(--accent);transition:width .4s linear}
+.timer .track i.low{background:var(--bad)}
+.sbars{display:grid;gap:.4rem}
+.sbars > div{display:grid;grid-template-columns:minmax(6.5rem,13rem) minmax(0,1fr) 3rem;gap:.6rem;align-items:center;font-size:.92rem}
+.sbars .tr{height:1rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sbars .tr i{display:block;height:100%;width:0;background:var(--good);transition:width .5s}
+.sbars span.v{font-family:var(--f-mono);font-size:.82rem;text-align:right}
+.steps6{margin:0;padding:0;list-style:none;display:grid;gap:.45rem}
+.steps6 label{display:flex;gap:.7rem;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--surface);cursor:pointer;transition:background .3s,border-color .3s}
+.steps6 input{width:1.2rem;height:1.2rem;margin:.2rem 0 0;accent-color:var(--good);flex:none}
+.steps6 label.done{background:color-mix(in srgb,var(--good) 9%,var(--surface));border-color:var(--good)}
+.steps6 code,.prose code,.explain code{font-family:var(--f-mono);font-size:.84em;overflow-wrap:anywhere}
+.win{border:1.5px solid #9fb0b2;border-radius:10px;overflow:hidden;background:#f1f4f4;box-shadow:0 6px 20px rgba(19,34,39,.1);min-width:0}
+.win .tbar{display:flex;align-items:center;gap:.5rem;background:#dfe7e6;padding:.4rem .7rem;font-weight:600;font-size:.88rem;border-bottom:1px solid #c3cfcf}
+.win .tbar i{width:.7rem;height:.7rem;border-radius:50%;background:var(--rock)}
+.win .tbar small{margin-left:auto;font-weight:400;color:var(--muted);font-size:.76rem}
+.win .menu{display:flex;flex-wrap:wrap;gap:.1rem;padding:.2rem .4rem;background:#fff;border-bottom:1px solid #c3cfcf}
+.win button,.win select{font:inherit;font-size:.9rem}
+.win .menu button{border:0;background:none;padding:.35rem .6rem;border-radius:6px;cursor:pointer;color:var(--ink)}
+.win .menu button:hover,.win .menu button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chooser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:1rem;padding:1rem;align-items:center}
+@media (max-width:600px){.chooser{grid-template-columns:minmax(0,1fr)}}
+.chooser .brand{display:grid;gap:.4rem;justify-items:center;text-align:center}
+.chooser .brand b{font-family:var(--f-display);font-size:2rem;color:var(--accent)}
+.chooser .apps{display:grid;gap:.4rem}
+.wb{border:1px solid #9fb0b2;background:#fff;border-radius:7px;padding:.5rem .8rem;cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s}
+.wb:hover{border-color:var(--accent)}
+.wb[aria-pressed="true"]{background:var(--ore-soft);border-color:var(--ore);font-weight:700}
+.wb:disabled{opacity:.45;cursor:not-allowed}
+.mitems{display:flex;flex-wrap:wrap;gap:.35rem}
+.mitems span{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:.2rem .6rem;font-size:.88rem}
+.mitems span.k{background:var(--ore-soft);border-color:var(--ore);font-weight:700}
+.sim .xt{display:flex;flex-wrap:wrap;gap:2px;padding:.4rem .5rem 0;border-bottom:1px solid #c3cfcf;background:#e8eeee}
+.sim .xt button{border:1px solid #c3cfcf;border-bottom:0;background:#f6f8f8;border-radius:7px 7px 0 0;padding:.4rem .7rem;cursor:pointer;color:var(--ink)}
+.sim .xt button[aria-pressed="true"]{background:#fff;font-weight:700;color:var(--accent)}
+.sim .pane{padding:.8rem;display:grid;gap:.7rem;background:#fff}
+.sim .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:.8rem;align-items:start}
+@media (max-width:760px){.sim .cols{grid-template-columns:minmax(0,1fr)}}
+.sim fieldset{border:1px solid #c3cfcf;border-radius:8px;padding:.5rem .7rem .7rem;margin:0;display:grid;gap:.4rem;min-width:0;align-content:start}
+.sim legend{font-size:.8rem;font-weight:700;color:var(--muted);padding:0 .3rem}
+.sim .opt{display:flex;gap:.45rem;align-items:center;font-size:.92rem;cursor:pointer;min-height:1.9rem}
+.sim .opt.off{opacity:.45}
+.sim input[type=radio]{accent-color:var(--accent);width:1.05rem;height:1.05rem}
+.sim select{padding:.4rem .5rem;border:1px solid #9fb0b2;border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+.sim .alist{display:grid;gap:3px}
+.sim .alist button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:.35rem .6rem;text-align:left;cursor:pointer;color:var(--ink)}
+.sim .alist button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.sim .wekaout{font-size:.76rem;max-height:26rem;overflow:auto;min-height:12rem}
+.sim .hint{box-shadow:0 0 0 3px var(--ore);border-radius:7px;animation:hintp 1.4s ease-in-out infinite}
+@keyframes hintp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ore) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){.sim .hint{animation:none}}
+.sim .rlst button{font-family:var(--f-mono);font-size:.78rem}
+.coach{display:flex;flex-wrap:wrap;gap:.35rem}
+.coach span{font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:.15rem .65rem;color:var(--muted);background:var(--surface)}
+.coach span.done{border-color:var(--good);color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.coach span.now{border-color:var(--ore);background:var(--ore-soft);color:var(--ink);font-weight:700}
+.abars{display:flex;gap:.7rem;align-items:flex-end;min-height:130px}
+.abars > div{flex:1 1 0;display:grid;gap:.2rem;text-align:center;font-size:.8rem;min-width:0;max-width:90px}
+.abars .st{display:flex;flex-direction:column;justify-content:flex-end;height:100px}
+.abars .st i{display:block;transition:height .5s}
+.abars .y{background:var(--accent)} .abars .n{background:var(--ore)}
+.lg i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:-1px;margin:0 .25rem 0 .6rem}
+.exp td.c{font-family:var(--f-mono);font-size:.88rem;cursor:pointer;white-space:nowrap}
+.exp td.c button{font:inherit;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:.3rem .55rem;cursor:pointer;color:var(--ink)}
+.exp td.c button[aria-pressed="true"]{border-color:var(--ore);background:var(--ore-soft)}
+.exp .v{color:var(--good);font-weight:700}.exp .w{color:var(--bad);font-weight:700}
+.kf{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.kf button{font:inherit;font-size:.86rem;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.55rem .6rem;cursor:pointer;color:var(--ink);display:grid;gap:.1rem;text-align:center;transition:all .3s;overflow-wrap:anywhere}
+.kf button b{font-family:var(--f-display);font-size:.8rem}
+.kf button small{color:var(--muted);font-size:.72rem}
+.kf button.on{border-color:var(--ore);background:var(--ore-soft);transform:translateY(-3px)}
+.kf button.did{border-color:var(--good)}
+.kf > span{font-family:var(--f-mono);font-size:.7rem;color:var(--accent);text-align:center}
+.term{background:#fbfcfc;border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;font-family:var(--f-mono);font-size:.8rem;white-space:pre;overflow:auto;max-height:22rem;margin:0}
+.cmd{display:flex;flex-wrap:wrap;gap:.35rem;font-family:var(--f-mono);font-size:.86rem}
+.cmd button{font:inherit;border:1.5px solid var(--line);border-radius:7px;padding:.3rem .5rem;background:var(--surface);cursor:pointer;color:var(--ink);overflow-wrap:anywhere}
+.cmd button[aria-pressed="true"]{border-color:var(--ore);background:var(--ore-soft)}
+.door{display:grid;gap:.6rem}
+.door .q{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.7rem .9rem;display:grid;gap:.45rem}
+.door .bs{display:flex;flex-wrap:wrap;gap:.35rem}
+.door .bs .btn{padding:.3rem .7rem;font-size:.86rem}
+.door .btn.ok{background:color-mix(in srgb,var(--good) 15%,var(--surface));border-color:var(--good);color:var(--good)}
+.door .btn.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border-color:var(--bad);color:var(--bad)}
+.heroflow svg{width:100%;height:auto;display:block}
+
+/* ===== Session 7 ===== */
+body{background:#fff}
+.heroflow svg{width:100%;height:auto;display:block}
+.xmap .pane{min-height:11rem}
+.xmap .tabinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start}
+.xmap .tabinfo svg{width:110px;height:auto}
+.xmap .tabinfo .when{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+@media (max-width:520px){.xmap .tabinfo{grid-template-columns:minmax(0,1fr)}}
+.pp .top{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.pp .files{display:flex;flex-wrap:wrap;gap:.35rem;padding:.5rem;border:1px dashed var(--ore);border-radius:8px;background:var(--ore-soft)}
+.pp .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.2rem .8rem;font-size:.88rem}
+.pp .kv b{font-family:var(--f-mono);font-weight:600}
+.pp .alist label{display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:#fff;border-radius:6px;padding:.25rem .5rem;cursor:pointer;font-size:.9rem}
+.pp .alist label.on{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.pp .alist input{accent-color:var(--accent)}
+.pp .alist small{font-family:var(--f-mono);color:var(--muted);width:1.4rem}
+.pp .abtn{display:flex;flex-wrap:wrap;gap:.3rem}
+.pp .abtn button{border:1px solid #9fb0b2;background:#fff;border-radius:6px;padding:.25rem .6rem;cursor:pointer;color:var(--ink);font-size:.85rem}
+.pp .abtn button:disabled{opacity:.4;cursor:not-allowed}
+.pp table{font-size:.86rem}
+.pp th,.pp td{padding:.3rem .6rem}
+.hist{width:100%;height:auto;display:block;background:#fbfcfc;border:1px solid var(--line);border-radius:8px}
+.hist text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.hist rect.bar{transform-box:fill-box;transform-origin:bottom;animation:barup .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.vall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.vall figure{margin:0;display:grid;gap:.15rem;font-size:.8rem;font-family:var(--f-mono);color:var(--muted)}
+.mdu{display:flex;flex-wrap:wrap;gap:.35rem}
+.mdu span{font-family:var(--f-mono);font-size:.9rem;padding:.3rem .65rem;border-radius:8px;border:1.5px solid var(--line);background:#fff;transition:background .35s,border-color .35s,transform .35s,opacity .35s}
+.mdu span.hm{background:color-mix(in srgb,var(--bad) 14%,#fff);border-color:var(--bad);transform:translateY(-3px)}
+.mdu span.hd{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-3px)}
+.mdu span.hu{background:var(--ore-soft);border-color:var(--ore);transform:translateY(-3px)}
+.mdu span.dim{opacity:.4}
+.f4{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:.4rem;font-size:.9rem}
+.f4 > div{border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;background:#fff;display:grid;gap:.2rem;align-content:start}
+.f4 > div.h{border:0;background:none;font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;text-align:center;padding:.2rem}
+.f4 b{font-family:var(--f-display);font-size:.9rem}
+.f4 code{font-family:var(--f-mono);font-size:.76rem;color:var(--accent)}
+@media (max-width:600px){.f4{grid-template-columns:minmax(0,1fr)}.f4 > div.h{display:none}}
+.flab table{font-size:.88rem}
+.flab td,.flab th{padding:.3rem .55rem;text-align:center;white-space:nowrap}
+.flab td.ch{background:var(--ore-soft);animation:fade .6s ease both}
+.flab td.miss{color:var(--bad);font-weight:700}
+.fcmd{font-family:var(--f-mono);font-size:.8rem;background:#fbfcfc;border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem;overflow-x:auto;white-space:nowrap}
+.fhist{display:flex;flex-wrap:wrap;gap:.3rem}
+.fhist span{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:.1rem .55rem;background:var(--accent-soft)}
+.binsvg{width:100%;height:auto;display:block}
+.binsvg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.anat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:760px){.anat{grid-template-columns:minmax(0,1fr)}}
+.anat svg{width:100%;height:auto;display:block}
+.anat svg text{font-family:var(--f-mono);font-size:10px;fill:var(--ink)}
+.anat .hs{cursor:pointer}
+.anat .hs circle{fill:var(--ore);stroke:#fff;stroke-width:2}
+.anat .hs text{fill:#fff;font-size:11px;font-weight:700;pointer-events:none}
+.anat .hs.on circle{fill:var(--accent)}
+.anat .hs:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.tmsvg{width:100%;height:auto;display:block}
+.tmsvg text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.run .cols{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}
+.rlist{display:grid;gap:3px;max-height:9rem;overflow:auto}
+.rlist button{font-family:var(--f-mono);font-size:.74rem;text-align:left;border:1px solid var(--line);background:#fff;border-radius:5px;padding:.25rem .45rem;cursor:pointer;color:var(--ink)}
+.rlist button[aria-pressed="true"]{background:var(--ore-soft);border-color:var(--ore)}
+.rbars{display:grid;gap:.35rem}
+.rbars > div{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr) 4.5rem;gap:.6rem;align-items:center;font-size:.86rem}
+.rbars .tr{height:1rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}
+.rbars .tr i{display:block;height:100%;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.rbars .tr i.cv{background:var(--ore)}
+.rbars .tr em{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
+.rbars .v{font-family:var(--f-mono);font-size:.8rem;text-align:right}
+@media (max-width:520px){.rbars > div{grid-template-columns:minmax(0,1fr) 4rem}.rbars .tr{grid-column:1 / -1;grid-row:2}}
+.treesvg{width:100%;height:auto;display:block;min-width:520px}
+.treesvg text{font-family:var(--f-body);font-size:13px;fill:var(--ink)}
+.treesvg .nd rect{fill:#fff;stroke:var(--accent);stroke-width:2;transition:fill .3s,stroke .3s}
+.treesvg .lf rect{stroke-width:2;transition:fill .3s,stroke .3s}
+.treesvg .lf.yes rect{fill:var(--accent-soft);stroke:var(--accent)}
+.treesvg .lf.no rect{fill:var(--ore-soft);stroke:var(--ore)}
+.treesvg .ed{stroke:var(--line);stroke-width:2.5;fill:none;transition:stroke .3s,stroke-width .3s}
+.treesvg .ed.on{stroke:var(--ore);stroke-width:4.5}
+.treesvg .on rect{fill:var(--ore)!important;stroke:var(--ore)!important}
+.treesvg .on text{fill:#fff}
+.treesvg .el{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.treesvg .hid{opacity:0}
+.treesvg .show{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.gain{display:grid;gap:.5rem}
+.gain > div{display:grid;grid-template-columns:7rem minmax(0,1fr) 4rem;gap:.6rem;align-items:center;font-size:.9rem;padding:.25rem .4rem}
+.gain .br{display:flex;gap:4px;min-width:0}
+.gain .br span{display:flex;height:1.5rem;border-radius:5px;overflow:hidden;min-width:0;border:1px solid var(--line)}
+.gain .br i{display:block;height:100%;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+.gain .br i.y{background:var(--accent)} .gain .br i.n{background:var(--ore)}
+.gain .v{font-family:var(--f-mono);font-size:.82rem;text-align:right}
+.gain > div.win1{background:var(--ore-soft);border-radius:8px}
+@media (max-width:520px){.gain > div{grid-template-columns:minmax(0,1fr) 3.6rem}.gain .br{grid-column:1 / -1;grid-row:2}}
+.irissvg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.irissvg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.irissvg .miss{fill:none;stroke:var(--bad);stroke-width:2}
+.casegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:760px){.casegrid{grid-template-columns:minmax(0,1fr)}}
+.cbars{display:grid;gap:.45rem}
+.cbars > div{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 4.8rem;gap:.55rem;align-items:center;font-size:.88rem;padding:.2rem .35rem}
+.cbars .tr{height:1.2rem;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
+.cbars .tr i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cbars .w{background:var(--bad)} .cbars .m{background:var(--c3)}
+.cbars .v{font-family:var(--f-mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.cbars > div.best{background:color-mix(in srgb,var(--good) 10%,#fff);border-radius:8px}
+.cbars small.tag{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);display:block}
+@media (max-width:520px){.cbars > div{grid-template-columns:minmax(0,1fr) 5rem}.cbars .tr{grid-column:1 / -1;grid-row:2}}
+.irises{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
+.irises figure{margin:0;display:grid;justify-items:center;gap:.2rem;font-size:.85rem}
+.irises svg{width:96px;height:96px}
+.cmini{border-collapse:separate;border-spacing:4px;font-family:var(--f-mono);font-size:.85rem}
+.cmini td,.cmini th{padding:.35rem .6rem;text-align:center;border-radius:6px}
+.cmini th{font-weight:600;color:var(--muted);font-size:.75rem}
+.cmini td.d{background:color-mix(in srgb,var(--good) 18%,#fff);color:var(--good);font-weight:700}
+.cmini td.e{background:color-mix(in srgb,var(--bad) 12%,#fff);color:var(--bad);font-weight:700}
+.cmini td.z{background:var(--bg);color:var(--muted)}
+
+
+.anat svg{min-width:0}
+.cbars .nocost{font-size:.85rem;color:var(--muted);grid-column:2 / 4}
+@media (max-width:520px){.cbars .nocost{grid-column:1 / -1}.slider{grid-template-columns:minmax(0,1fr) auto}.slider input{grid-column:1 / -1;grid-row:2}}
+.two > *{min-width:0}
+.two > div{grid-template-columns:minmax(0,1fr)}
+.cmini{max-width:100%;font-size:.78rem}
+@media (max-width:520px){.cmini{border-spacing:2px;font-size:.7rem}.cmini td,.cmini th{padding:.3rem .25rem}.cmini th{font-size:.62rem}}
+.two pre.wekaout{overflow-x:auto}
+
+/* ---- session 8 ---- */
+.outx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:820px){.outx{grid-template-columns:minmax(0,1fr)}}
+.outx pre{margin:0;max-height:32rem;overflow:auto;font-size:.74rem;line-height:1.45}
+.outx .ln{display:block;transition:background .3s,opacity .3s;border-radius:3px;padding:0 .25rem}
+.outx .ln.on{background:color-mix(in srgb,var(--ore) 22%,transparent)}
+.outx .ln.dim{opacity:.35}
+.outx .panel{position:sticky;top:1rem}
+#outParts .btn small{font-family:var(--f-mono);margin-right:.3rem;color:var(--ore)}
+.wsmall{font-size:.76rem;margin:0;overflow-x:auto}
+.cmwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:start}
+@media (max-width:760px){.cmwrap{grid-template-columns:minmax(0,1fr)}}
+.cmside{display:grid;gap:.6rem;justify-items:center}
+.daycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:.4rem;align-content:start}
+.daycards span{border:1.5px solid var(--line);border-radius:8px;padding:.3rem .4rem;font-size:.76rem;background:var(--surface);display:grid;gap:.05rem;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,box-shadow .3s}
+.daycards span b{font-family:var(--f-mono);font-size:.7rem}
+.daycards span em{font-style:normal;font-size:.7rem;color:var(--muted)}
+.daycards span.y{border-left:4px solid var(--good)} .daycards span.n{border-left:4px solid var(--bad)}
+.daycards span.out{opacity:.25}
+.daycards span.hit{box-shadow:0 0 0 3px var(--ore);transform:translateY(-3px)}
+.daycards span.wrong em{color:var(--bad);font-weight:700}
+.cm td.cell{cursor:pointer}
+.cm td.cell.sel{outline:3px solid var(--ore);outline-offset:2px}
+.cm td.cell:focus-visible{outline:3px solid var(--ink)}
+.cmsmall td.cell{width:5.5rem;height:3rem;font-size:1.25rem}
+.cm3wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center}
+@media (max-width:640px){.cm3wrap{grid-template-columns:minmax(0,1fr)}}
+.cm3{border-collapse:separate;border-spacing:4px;font-family:var(--f-mono);font-size:.85rem;margin:0 auto}
+.cm3 th{font-size:.7rem;color:var(--muted);font-weight:600;padding:.2rem .35rem}
+.cm3 td{width:3.6rem;height:2.6rem;text-align:center;border-radius:8px;background:var(--bg);font-weight:700;cursor:pointer;transition:background .25s,transform .25s}
+.cm3 td.d{background:color-mix(in srgb,var(--good) 18%,#fff);color:var(--good)}
+.cm3 td.e{background:color-mix(in srgb,var(--bad) 12%,#fff);color:var(--bad)}
+.cm3 td.hl{outline:3px solid var(--ore);outline-offset:1px;transform:scale(1.06)}
+.cm3 td.rowhl,.cm3 td.colhl{box-shadow:inset 0 0 0 2px var(--accent)}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:center}
+.ked{max-width:100%}
+.ked{border-collapse:separate;border-spacing:6px;margin:0 auto}
+.ked th{font-size:.75rem;font-family:var(--f-mono);color:var(--muted);font-weight:600}
+.ked td{border:2px solid var(--line);border-radius:10px;text-align:center;padding:.3rem .4rem;min-width:5.5rem;background:var(--surface)}
+.ked td.d{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,#fff)}
+.ked td.e{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,#fff)}
+.ked td b{display:block;font-family:var(--f-display);font-size:1.5rem}
+.ked td button{border:1px solid var(--line);background:#fff;border-radius:6px;width:1.8rem;height:1.6rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.ked td button:hover{border-color:var(--accent);color:var(--accent)}
+.ked td.tot{border:0;background:none;font-family:var(--f-mono);font-size:.8rem;color:var(--muted);min-width:0}
+.kwork{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;font-size:.8rem;line-height:1.7;overflow-x:auto;white-space:pre-wrap}
+.kwork b{color:var(--ore)}
+#kSvg text{font-family:var(--f-mono);font-size:11px;fill:var(--ink)}
+#kSvg rect.bar{transition:width .6s cubic-bezier(.2,.8,.2,1),x .6s cubic-bezier(.2,.8,.2,1)}
+.kmwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+#kmOut{max-height:24rem;overflow:auto}
+.kmsvg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.kmsvg text,#kmElbow text,#apSvg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.kmsvg circle.p{transition:fill .5s}
+.kmsvg .cen{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#kmElbow,#apSvg{width:100%;height:auto;display:block}
+.aprules{display:grid;gap:.3rem}
+.aprules button{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.5rem;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.4rem .6rem;font-family:var(--f-mono);font-size:.76rem;cursor:pointer;color:var(--ink);animation:fade .4s ease both}
+.aprules button[aria-pressed="true"]{border-color:var(--ore);background:var(--ore-soft)}
+.aprules button i{font-style:normal;color:var(--muted)}
+.aprules button span.m{color:var(--accent);white-space:nowrap}
+@media (max-width:640px){.aprules button{grid-template-columns:1.4rem minmax(0,1fr)}.aprules button span.m{grid-column:2}}
+.apdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:.35rem}
+.apdays span{border:1.5px solid var(--line);border-radius:8px;padding:.3rem .45rem;font-size:.72rem;font-family:var(--f-mono);background:var(--surface);transition:all .3s;line-height:1.35}
+.apdays span.lhs{border-color:var(--accent);background:var(--accent-soft)}
+.apdays span.both{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,#fff);transform:translateY(-2px)}
+.apdays span.dim{opacity:.4}
+.rank{display:grid;gap:.45rem}
+.rank > div{display:grid;grid-template-columns:7rem minmax(0,1fr) 4rem;gap:.6rem;align-items:center;font-size:.9rem}
+.rank .tr{height:1.3rem;background:var(--bg);border-radius:6px;overflow:hidden}
+.rank .tr i{display:block;height:100%;background:var(--accent);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1);border-radius:6px}
+.rank > div:first-child .tr i{background:var(--ore)}
+.rank .v{font-family:var(--f-mono);font-size:.82rem;text-align:right}
+.vis{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:820px){.vis{grid-template-columns:minmax(0,1fr)}}
+.spm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.spm button{padding:0;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;aspect-ratio:1;display:block}
+.spm button svg{width:100%;height:100%;display:block}
+.spm button[aria-pressed="true"]{outline:3px solid var(--ore);outline-offset:1px}
+.spm button.diag{background:var(--bg);font-family:var(--f-mono);font-size:.7rem;color:var(--ink);display:grid;place-items:center;cursor:default}
+.mcount{font-family:var(--f-mono)}
+@media (max-width:520px){.ked{border-spacing:3px}.ked td{min-width:3.6rem;padding:.25rem}.ked th{font-size:.62rem}.ked td b{font-size:1.2rem}.ked td button{width:1.4rem}
+.cm3{border-spacing:2px;font-size:.75rem}.cm3 td{width:2.7rem;height:2.2rem}.cm3 th{font-size:.6rem;padding:.15rem}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="meta">
+        <span class="pill strong">Session 8 of 20</span>
+        <span class="pill">Unit 3 · Introduction to Weka</span>
+        <span class="pill">90 min · Classroom</span>
+      </div>
+      <h1>Reading Weka's answer, and the other four tabs</h1>
+      <p class="lead">Last time you pressed Start and read one number: the accuracy. Today you read the <b>whole</b> output: the <b>confusion matrix</b>, which shows which mistakes the model makes, and the <b>kappa statistic</b>, which tells you how much better than luck the model is. Then you meet the other four tabs: <b>Cluster</b>, <b>Associate</b>, <b>Select attributes</b> and <b>Visualize</b>.</p>
+    </div>
+    <figure class="sift heroflow" style="margin:0" aria-label="Animation: predictions drop into a confusion matrix while accuracy and kappa are counted">
+      <svg id="heroSvg" viewBox="0 0 380 250" role="img" aria-label="Days drop into the four cells of a confusion matrix"></svg>
+      <div class="counters"><span>Accuracy <b id="hAcc">0 / 0</b></span><span>Kappa <b class="g" id="hK">—</b></span></div>
+    </figure>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside class="agenda" aria-label="Session agenda">
+    <h2>In this session</h2>
+    <ol id="agendaList">
+      <li><a href="#objectives"><span class="t">before</span><span>Objectives</span></a></li>
+      <li><a href="#out"><span class="t">00–10</span><span>The whole output, part by part</span></a></li>
+      <li><a href="#cm"><span class="t">10–24</span><span>The confusion matrix</span></a></li>
+      <li><a href="#kappa"><span class="t">24–38</span><span>Kappa: better than luck?</span></a></li>
+      <li><a href="#case"><span class="t">38–46</span><span>Business case: the 95% model that saves nothing</span></a></li>
+      <li><a href="#cluster"><span class="t">46–58</span><span>Cluster tab: SimpleKMeans</span></a></li>
+      <li><a href="#assoc"><span class="t">58–68</span><span>Associate tab: Apriori</span></a></li>
+      <li><a href="#select"><span class="t">68–75</span><span>Select attributes tab</span></a></li>
+      <li><a href="#vis"><span class="t">75–81</span><span>Visualize tab</span></a></li>
+      <li><a href="#check"><span class="t">81–87</span><span>Quiz on Weka output</span></a></li>
+      <li><a href="#wrap"><span class="t">87–90</span><span>Wrap-up and exit ticket</span></a></li>
+      <li><a href="#measures"><span class="t">after</span><span>The other numbers in the output</span></a></li>
+      <li><a href="#lab"><span class="t">after</span><span>Do it on your laptop</span></a></li>
+      <li><a href="#compare"><span class="t">after</span><span>Measures and tabs, compared</span></a></li>
+      <li><a href="#options"><span class="t">after</span><span>Options and variants</span></a></li>
+      <li><a href="#resources"><span class="t">after</span><span>Data and references</span></a></li>
+      <li><a href="#glossary"><span class="t">after</span><span>Key terms</span></a></li>
+      <li><a href="#practice"><span class="t">after</span><span>Practice questions</span></a></li>
+    </ol>
+    <p class="total">90 min in class · "after" = read at home</p>
+  </aside>
+
+  <main>
+    <section class="block" id="objectives">
+      <div class="block-head"><span class="eyebrow">Start here</span><h2>What you will learn</h2></div>
+      <div class="obj">
+        <div><span>LO1</span>Name the five parts of Weka's Classify output and say what each one tells you.</div>
+        <div><span>LO2</span>Read a confusion matrix: find the correct and wrong predictions, and compute accuracy from it.</div>
+        <div><span>LO3</span>Compute and explain the kappa statistic, and say why a high accuracy can still mean a useless model.</div>
+        <div><span>LO4</span>Choose between two models by the cost of their mistakes, not by accuracy alone.</div>
+        <div><span>LO5</span>Run SimpleKMeans, Apriori, attribute ranking and the scatter-plot matrix, and read their output.</div>
+      </div>
+    </section>
+
+    <section class="block" id="out">
+      <div class="block-head"><span class="eyebrow">00–10 min</span><h2>The whole output, part by part</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>Weka's output is like a <b>school report card</b>. The top says who the student is and which exam was set (<mark>run information</mark>). Then comes what the student wrote (<b>the model</b>), the total marks (<b>summary</b>), marks per subject (<b>accuracy by class</b>) and, last, exactly which questions went wrong (<b>confusion matrix</b>). Most people read only the total. Today you read all of it.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>J48 on iris, 10-fold cross-validation</h3><span class="caption">Click a part to highlight it</span></div>
+        <div class="toolbar" id="outParts"></div>
+        <div class="outx">
+          <pre class="wekaout" id="outPre" aria-label="Weka classifier output"></pre>
+          <div class="panel" id="outPanel"></div>
+        </div>
+        <p class="caption">Shortened: Weka 3.8 also prints ROC Area and PRC Area columns (session 11). The error lines and the matrix are Weka's standard published output for this run; check them on your own laptop in Lab A.</p>
+      </div>
+    </section>
+
+    <section class="block" id="cm">
+      <div class="block-head"><span class="eyebrow">10–24 min</span><h2>The confusion matrix: which mistakes?</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>A <mark>confusion matrix</mark> is a table that sorts every test case into a box: <b>what it really was</b> (the row) against <b>what the model said</b> (the column). The boxes on the diagonal are the correct answers. Every other box is one kind of mistake. Accuracy tells you <i>how many</i> mistakes; the matrix tells you <i>which</i>.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>OneR on the 14 weather days</h3><span class="caption">Rule: sunny → no, overcast → yes, rainy → yes · tested on the training days</span></div>
+        <div class="toolbar"><button class="btn primary" id="cmPlay">Sort the 14 days</button><button class="btn" id="cmReset">Reset</button></div>
+        <div class="cmwrap">
+          <div class="daycards" id="cmDays" aria-label="The 14 weather days"></div>
+          <div class="cmside">
+            <table class="cm" id="cmGrid" aria-label="Confusion matrix for OneR">
+              <tr><th></th><th>said yes</th><th>said no</th></tr>
+              <tr><th>really yes</th><td class="cell tp" data-c="0" tabindex="0">0<small>correct</small></td><td class="cell fn" data-c="1" tabindex="0">0<small>missed play</small></td></tr>
+              <tr><th>really no</th><td class="cell fp" data-c="2" tabindex="0">0<small>false play</small></td><td class="cell tn" data-c="3" tabindex="0">0<small>correct</small></td></tr>
+            </table>
+            <pre class="wekaout wsmall" id="cmWeka"> a b   &lt;-- classified as
+ 0 0 | a = yes
+ 0 0 | b = no</pre>
+          </div>
+        </div>
+        <p class="explain" id="cmMsg">Press <b>Sort the 14 days</b>. Each day goes to the row of its real answer and the column of OneR's answer. Then click any box to see which days are in it.</p>
+      </div>
+      <div class="defs">
+        <div><b>Rows = the truth</b><span>In Weka each row is labelled on the right: <code>| a = yes</code>. The numbers in a row add up to how many cases really belong to that class (9 yes, 5 no).</span></div>
+        <div><b>Columns = the model's answer</b><span>The letters on top (<code>a b &lt;-- classified as</code>) are what the model said. A column adds up to how often the model said that class.</span></div>
+        <div><b>Diagonal = correct</b><span>Top-left to bottom-right. Accuracy = diagonal ÷ total = (7 + 3) ÷ 14 = <b>71.4%</b>.</span></div>
+        <div><b>Off the diagonal = mistakes</b><span>Each off-diagonal box is a different mistake, and different mistakes usually cost different amounts (session 7's event company).</span></div>
+      </div>
+      <h3>Three classes: the same idea, a bigger table</h3>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>J48 on iris, 10-fold cross-validation</h3><span class="caption">Hover or tap a box</span></div>
+        <div class="cm3wrap"><table class="cm3" id="cm3" aria-label="Iris confusion matrix"></table><p class="explain" id="cm3Msg">The diagonal holds 49 + 47 + 48 = <b>144</b> correct flowers out of 150. Tap any box.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="kappa">
+      <div class="block-head"><span class="eyebrow">24–38 min</span><h2>Kappa: is the model better than luck?</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>If you guess on a true/false quiz you still score about 50%. So a score of 50% shows <b>no skill</b>. The <mark>kappa statistic</mark> takes away the part of the accuracy you would get <b>by chance</b>, and shows what is left: <b>1</b> = perfect, <b>0</b> = no better than chance, <b>below 0</b> = worse than chance.</p></div>
+      <div class="formula">
+        <div><b>Step 1 · observed agreement</b><p>p<sub>o</sub> = correct ÷ total. This is the accuracy.</p></div>
+        <div><b>Step 2 · chance agreement</b><p>p<sub>e</sub> = for each class, (row total × column total) ÷ total², added up. It is the accuracy a model would get by saying each class <b>as often as this model does</b>, but at random.</p></div>
+        <div><b>Step 3 · kappa</b><p>κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>). The share of the possible improvement over chance that the model achieved.</p></div>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Kappa calculator</h3><span class="caption">Pick a run, or change the boxes with + and −</span></div>
+        <div class="toolbar" id="kPre"></div>
+        <div class="kgrid">
+          <table class="ked" id="kEd" aria-label="Editable confusion matrix"></table>
+          <div style="display:grid;gap:.6rem;min-width:0">
+            <div class="stats" id="kStats"></div>
+            <svg id="kSvg" viewBox="0 0 420 120" role="img" aria-label="Bars for accuracy, chance agreement and kappa"></svg>
+          </div>
+        </div>
+        <div class="kwork mono" id="kWork"></div>
+        <p class="explain" id="kMsg"></p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Kappa</th><th>&lt; 0</th><th>0.00–0.20</th><th>0.21–0.40</th><th>0.41–0.60</th><th>0.61–0.80</th><th>0.81–1.00</th></tr></thead>
+          <tbody><tr><td><b>Agreement</b></td><td>poor</td><td>slight</td><td>fair</td><td>moderate</td><td>substantial</td><td>almost perfect</td></tr></tbody>
+        </table>
+      </div>
+      <p class="caption">Rough labels from Landis and Koch (1977). They are a guide, not a law: what counts as "good" depends on the task.</p>
+    </section>
+
+    <section class="block" id="case">
+      <div class="block-head"><span class="eyebrow">38–46 min</span><h2>Business case: the 95% model that saves nothing</h2></div>
+      <div class="simple"><b class="tag">The situation (a made-up example)</b><p>A mobile phone company in Pune has <b>1,000 customers</b>; each month about <b>50 leave</b> (churn). It can send a <b>retention offer</b> (a discount) to customers it thinks will leave. A vendor shows two models, tested on 1,000 customers it had not seen. Model A has <b>95%</b> accuracy, model B only <b>94%</b>. Which one should the manager buy?</p></div>
+      <div class="two">
+        <div><span class="eyebrow">Model A · 95% accuracy</span>
+          <table class="cm cmsmall"><tr><th></th><th>said leave</th><th>said stay</th></tr><tr><th>left</th><td class="cell tp">0</td><td class="cell fn">50</td></tr><tr><th>stayed</th><td class="cell fp">0</td><td class="cell tn">950</td></tr></table>
+          <p>It says "stay" for everyone: ZeroR in disguise. Kappa = <b>0</b>.</p></div>
+        <div><span class="eyebrow">Model B · 94% accuracy</span>
+          <table class="cm cmsmall"><tr><th></th><th>said leave</th><th>said stay</th></tr><tr><th>left</th><td class="cell tp">35</td><td class="cell fn">15</td></tr><tr><th>stayed</th><td class="cell fp">45</td><td class="cell tn">905</td></tr></table>
+          <p>It finds 35 of the 50 leavers and raises 45 false alarms. Kappa = <b>0.51</b> (moderate).</p></div>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>What does each model cost in a month?</h3><span class="caption">Move the sliders</span></div>
+        <div class="slider"><label for="bV">Profit lost when a customer leaves</label><input type="range" id="bV" min="1000" max="15000" step="500" value="6000"><output id="bVv">₹6,000</output></div>
+        <div class="slider"><label for="bO">Cost of one retention offer</label><input type="range" id="bO" min="100" max="3000" step="100" value="500"><output id="bOv">₹500</output></div>
+        <div class="slider"><label for="bS">Share of warned leavers the offer keeps</label><input type="range" id="bS" min="0" max="100" step="5" value="50"><output id="bSv">50%</output></div>
+        <div class="cbars" id="bBars"></div>
+        <div class="legend"><span><i style="background:var(--bad)"></i>profit lost from leavers</span><span><i style="background:var(--c3)"></i>cost of offers</span></div>
+        <p class="explain" id="bMsg"></p>
+      </div>
+      <div class="formula">
+        <div><b>Why accuracy misled</b><p>When one class is rare (5% leave), saying "the common class" for everyone already gets 95%. Accuracy rewards that. <b>Kappa</b> shows A has zero skill, and the matrix shows A finds <b>none</b> of the leavers.</p></div>
+        <div><b>Managerial action</b><p>Buy <mark>model B</mark>: at the default figures it saves about ₹65,000 a month compared with A. Ask every vendor for the <b>confusion matrix and kappa</b> on unseen customers, not only the accuracy, and plug in your own costs.</p></div>
+        <div><b>Check the assumption</b><p>B pays only if the offer really keeps some leavers. Move the third slider to 0%: B now loses money, because it pays for offers that change nothing. Test the offer on a small group first.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="cluster">
+      <div class="block-head"><span class="eyebrow">46–58 min</span><h2>Cluster tab: SimpleKMeans finds groups</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>A <mark>clusterer</mark> gets data <b>without the answers</b> and puts similar rows in the same group, like sorting a mixed bag of coins by size without knowing their names. You met k-means in session 5. In Weka it is <b>SimpleKMeans</b>. Weka can then check the groups against the real class with <b>Classes to clusters evaluation</b>.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>SimpleKMeans on iris, the class ignored</h3><span class="caption">Same start as Weka: random rows, seed 10</span></div>
+        <div class="optrow" id="kmK"><span>numClusters</span></div>
+        <div class="toolbar"><button class="btn primary" id="kmStep">One step</button><button class="btn" id="kmRun">Run to the end</button><button class="btn" id="kmReset">Start again</button></div>
+        <div class="kmwrap">
+          <svg class="kmsvg" id="kmSvg" viewBox="0 0 520 330" role="img" aria-label="Iris flowers coloured by cluster, with cluster centres"></svg>
+          <pre class="wekaout wsmall" id="kmOut"></pre>
+        </div>
+        <p class="explain" id="kmMsg"></p>
+        <div class="exhibit-head"><h3>Choosing k: the within-cluster error</h3><span class="caption">Lower is tighter, but it always falls as k grows</span></div>
+        <svg id="kmElbow" viewBox="0 0 520 170" role="img" aria-label="Within-cluster sum of squared errors for k from 1 to 6"></svg>
+      </div>
+      <div class="defs">
+        <div><b>Cluster mode</b><span><b>Use training set</b> just groups the rows. <b>Classes to clusters evaluation</b> hides the class while clustering, then counts how well the groups match it.</span></div>
+        <div><b>Within cluster sum of squared errors</b><span>How far rows are from their cluster centre, added up (after scaling every attribute to 0–1). Smaller = tighter groups. Compare it only between runs with the same k.</span></div>
+        <div><b>Incorrectly clustered instances</b><span>Weka gives each cluster the class most of its rows have, then counts the rest. On iris, 17 of 150 (11.3%).</span></div>
+        <div><b>Seed</b><span>The random start. A different seed can give different clusters: try seeds 1–5 in the lab.</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="assoc">
+      <div class="block-head"><span class="eyebrow">58–68 min</span><h2>Associate tab: Apriori finds "if this, then that"</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>The <mark>Associate</mark> tab looks for rules such as "if outlook is overcast, then play is yes". Weka's Apriori starts with a very strict <b>support</b> (the share of rows a rule must cover) and <b>lowers it step by step</b>, 5% at a time, until it has found 10 rules with confidence of at least 90%. Each lowering is one <b>cycle</b>.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Apriori on weather.nominal, default options</h3><span class="caption">Press Start and watch the support fall</span></div>
+        <div class="toolbar"><button class="btn primary" id="apRun">Start</button><span class="caption" id="apNow">support 100% · 0 rules</span></div>
+        <svg id="apSvg" viewBox="0 0 520 190" role="img" aria-label="Rules found as minimum support is lowered"></svg>
+        <pre class="wekaout wsmall" id="apHead"></pre>
+        <div class="aprules" id="apRules"></div>
+        <div class="apdays" id="apDays" aria-label="The 14 days, with the rule's matching days marked"></div>
+        <p class="explain" id="apMsg">Click a rule to see the days it covers.</p>
+      </div>
+      <div class="defs">
+        <div><b>Support</b><span>How many days contain the whole rule. "outlook=overcast 4 ==> play=yes 4": 4 days are overcast, and all 4 are "yes".</span></div>
+        <div><b>Confidence</b><span>Right-hand count ÷ left-hand count: 4 ÷ 4 = 1 (100%).</span></div>
+        <div><b>Lift</b><span>Confidence ÷ how common the right-hand side is anyway: 1 ÷ (9/14) = 1.56. Above 1 means the left side really raises the chance.</span></div>
+        <div><b>Leverage and conviction</b><span>Two more ways to say "how much more often than by chance". Leverage 0 and lift 1 both mean "no link". Read more after class.</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="select">
+      <div class="block-head"><span class="eyebrow">68–75 min</span><h2>Select attributes tab: which columns matter?</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>A selection panel at a college does not read every page of every application: it looks at the few things that predict success. The <mark>Select attributes</mark> tab scores each column for how well it predicts the class. You choose an <b>evaluator</b> (how to score) and a <b>search method</b> (which columns to try). With a single-column score such as information gain, the search is <b>Ranker</b>: it just sorts them.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Ranking the weather attributes</h3><span class="caption">Search method: Ranker</span></div>
+        <div class="optrow" id="selEval"><span>Evaluator</span></div>
+        <div class="rank" id="selBars"></div>
+        <pre class="wekaout wsmall" id="selOut"></pre>
+        <p class="explain" id="selMsg"></p>
+      </div>
+      <p class="prose">Weka's default evaluator is <b>CfsSubsetEval</b> with <b>BestFirst</b> search, which looks for a <i>group</i> of columns that each predict the class well but do not repeat each other. We study it, and the difference between filter and wrapper methods, in session 16.</p>
+    </section>
+
+    <section class="block" id="vis">
+      <div class="block-head"><span class="eyebrow">75–81 min</span><h2>Visualize tab: every pair of attributes at once</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>The <mark>Visualize</mark> tab draws a <b>scatter-plot matrix</b>: one small chart for every pair of attributes, coloured by class. It is a map of the whole dataset on one screen. Look for the charts where the colours fall into separate patches: those pairs of attributes will be easy for a model.</p></div>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Iris scatter-plot matrix</h3><span class="caption">Click any small chart to enlarge it</span></div>
+        <div class="vis">
+          <div class="spm" id="visGrid"></div>
+          <div style="display:grid;gap:.5rem;min-width:0;align-content:start">
+            <svg class="kmsvg" id="visBig" viewBox="0 0 400 300" role="img" aria-label="Enlarged scatter plot"></svg>
+            <div class="legend"><span><i style="background:var(--c1);border-radius:50%"></i>setosa</span><span><i style="background:var(--c2);border-radius:50%"></i>versicolor</span><span><i style="background:var(--c3);border-radius:50%"></i>virginica</span></div>
+            <div class="slider"><label for="visJ">Jitter</label><input type="range" id="visJ" min="0" max="20" step="1" value="0"><output id="visJv">0</output></div>
+          </div>
+        </div>
+        <p class="explain" id="visMsg"></p>
+      </div>
+    </section>
+
+    <section class="block" id="check">
+      <div class="block-head"><span class="eyebrow">81–87 min</span><h2>Quiz on Weka output</h2></div>
+      <div class="exhibit">
+        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="ckBar" style="width:0"></div></div><span id="ckTxt">0 / 8</span></div>
+        <div class="mcq" id="ckq"></div>
+        <div class="toolbar"><button class="btn" id="ckReset">Try again</button></div>
+      </div>
+    </section>
+
+    <section class="block" id="wrap">
+      <div class="block-head"><span class="eyebrow">87–90 min</span><h2>Wrap-up and exit ticket</h2></div>
+      <div class="prose">
+        <h3>Five things to remember</h3>
+        <ol>
+          <li>Read the <b>test mode</b> line first, then the summary, then the confusion matrix.</li>
+          <li>In a confusion matrix, rows are the truth and columns are the model's answer; the diagonal is correct.</li>
+          <li><b>Kappa</b> removes chance: 0 = no better than guessing, 1 = perfect. A high accuracy with kappa near 0 is a warning.</li>
+          <li>Choose a model by the <b>cost of its mistakes</b>, which you can read from the matrix.</li>
+          <li>Cluster finds groups, Associate finds rules, Select attributes ranks columns, Visualize shows every pair.</li>
+        </ol>
+      </div>
+      <div class="exhibit ticket">
+        <h3>Exit ticket</h3>
+        <ol>
+          <li>A matrix reads <code>40 10 | a = yes</code> and <code>5 45 | b = no</code>. What are the accuracy and kappa?</li>
+          <li>Why can a model with 95% accuracy have a kappa of 0?</li>
+          <li>Which tab would you use to find products bought together, and which to group customers?</li>
+        </ol>
+      </div>
+      <div class="prose">
+        <h3>Before session 9 (lab)</h3>
+        <ul>
+          <li>Do labs A to D under "Do it on your laptop" and write down every number.</li>
+          <li>Session 9 is a full lab: you turn a CSV file into ARFF and compare OneR, NaiveBayes, IBk, Logistic, Apriori and SimpleKMeans.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="measures">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>The other numbers in the output</h2></div>
+      <div class="simple"><b class="tag">In simple words</b><p>Below the accuracy Weka prints more numbers. You do not need all of them today, but you should know what each one is. Session 11 goes deeper into precision, recall and ROC.</p></div>
+      <h3>Accuracy by class, from the iris matrix</h3>
+      <div class="exhibit">
+        <div class="exhibit-head"><h3>Pick a class</h3><span class="caption">Each number comes straight from the confusion matrix</span></div>
+        <div class="optrow" id="mClass"><span>Class</span></div>
+        <div class="two">
+          <div><table class="cm3" id="mGrid" aria-label="Iris confusion matrix with one class highlighted"></table></div>
+          <div class="kwork mono" id="mWork"></div>
+        </div>
+      </div>
+      <div class="defs">
+        <div><b>TP Rate (= Recall)</b><span>Of the cases that really are this class, the share the model found.</span></div>
+        <div><b>FP Rate</b><span>Of the cases that are <i>not</i> this class, the share the model wrongly gave this label.</span></div>
+        <div><b>Precision</b><span>Of the cases the model gave this label, the share that were right.</span></div>
+        <div><b>F-Measure</b><span>One number that balances precision and recall: 2 × P × R ÷ (P + R).</span></div>
+        <div><b>MCC</b><span>Matthews correlation coefficient: like kappa, from −1 to 1, 0 = no better than chance.</span></div>
+        <div><b>Weighted Avg.</b><span>The average over classes, weighted by how many cases each class has.</span></div>
+      </div>
+      <h3>The error lines</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Line</th><th>What it measures</th><th>OneR on weather, 10-fold CV</th></tr></thead>
+          <tbody>
+            <tr><td>Mean absolute error</td><td>Average gap between the predicted probabilities and the truth (0 = perfect)</td><td class="num">0.5714 (OneR gives 100% to one class, so this equals the error rate, 8 ÷ 14)</td></tr>
+            <tr><td>Root mean squared error</td><td>The same, but big gaps count more</td><td class="num">0.7559 = √(8 ÷ 14)</td></tr>
+            <tr><td>Relative absolute error</td><td>Mean absolute error as a % of what ZeroR would get. Below 100% = better than ZeroR</td><td>Depends on the folds: read yours</td></tr>
+            <tr><td>Root relative squared error</td><td>The same for the squared error</td><td>Depends on the folds: read yours</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">For J48 on iris the published run gives relative absolute error 7.87%: its mistakes are far smaller than ZeroR's.</p>
+    </section>
+
+    <section class="block" id="lab">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Do it on your laptop</h2></div>
+      <div class="labs">
+        <details open><summary><b>Lab A · Read J48's output on iris</b> (10 min)</summary><ol>
+          <li>Open <code>iris.arff</code>, go to Classify, choose <b>trees → J48</b>, keep <b>Cross-validation, 10 folds</b>, press Start.</li>
+          <li>Expected: 144 correct (96%), kappa 0.94, matrix rows 49 1 0 / 0 47 3 / 0 2 48.</li>
+          <li>Compute kappa by hand from the matrix and check it against Weka's line.</li></ol></details>
+        <details><summary><b>Lab B · Confusion matrices on weather</b> (10 min)</summary><ol>
+          <li>Open <code>weather.nominal.arff</code>. Run OneR with <b>Use training set</b>. Expected matrix: 7 2 / 2 3, kappa 0.3778.</li>
+          <li>Run OneR with 10-fold cross-validation. Expected: 4 5 / 3 2, 6 correct, kappa −0.1429.</li>
+          <li>Run ZeroR. Why is its kappa exactly 0?</li></ol></details>
+        <details><summary><b>Lab C · SimpleKMeans on iris</b> (10 min)</summary><ol>
+          <li>Open <code>iris.arff</code>, go to Cluster, choose <b>SimpleKMeans</b>, click its name and set <b>numClusters = 3</b>.</li>
+          <li>Choose <b>Classes to clusters evaluation</b> (class) and press Start.</li>
+          <li>Expected: 6 iterations, within cluster sum of squared errors 6.998, clusters of 61, 50 and 39, incorrectly clustered 17 (11.33%).</li>
+          <li>Change the seed to 1, 2, 3. Do the cluster sizes change?</li></ol></details>
+        <details><summary><b>Lab D · Apriori and attribute ranking on weather</b> (10 min)</summary><ol>
+          <li>Open <code>weather.nominal.arff</code>, go to Associate, choose <b>Apriori</b> and press Start.</li>
+          <li>Expected: minimum support 0.15 (2 instances), 17 cycles, large itemsets L(1) 12, L(2) 47, L(3) 39, L(4) 6; rule 1 is outlook=overcast ==&gt; play=yes.</li>
+          <li>Go to Select attributes. Choose <b>InfoGainAttributeEval</b>; Weka asks to switch the search to <b>Ranker</b>: say yes. Press Start. Expected order: outlook 0.247, humidity 0.152, windy 0.048, temperature 0.029.</li>
+          <li>Go to Visualize, open iris and click the petal length × petal width chart.</li></ol></details>
+      </div>
+    </section>
+
+    <section class="block" id="compare">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Measures and tabs, compared</h2></div>
+      <h3>Which number answers which question?</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Measure</th><th>Question it answers</th><th>Fooled by a rare class?</th><th>Range</th><th>Session</th></tr></thead>
+          <tbody>
+            <tr><td><b>Accuracy</b></td><td>How many right overall?</td><td>Yes</td><td class="num">0–100%</td><td class="num">6–8</td></tr>
+            <tr><td><b>Confusion matrix</b></td><td>Which mistakes, and how many of each?</td><td>No, if you read it</td><td class="num">counts</td><td class="num">8</td></tr>
+            <tr><td><b>Kappa</b></td><td>How much better than chance?</td><td>Much less</td><td class="num">−1 to 1</td><td class="num">8</td></tr>
+            <tr><td><b>Precision / recall</b></td><td>How reliable is a "yes"? How many yeses were found?</td><td>No</td><td class="num">0–1</td><td class="num">11</td></tr>
+            <tr><td><b>Cost</b></td><td>What do the mistakes cost the business?</td><td>No</td><td class="num">₹</td><td class="num">7, 8, 11, 14</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The six Explorer tabs</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tab</th><th>Task</th><th>Needs a class?</th><th>Method used today</th><th>Main output to read</th></tr></thead>
+          <tbody>
+            <tr><td><b>Preprocess</b></td><td>Inspect and filter data</td><td>No</td><td>Filters</td><td>Statistics, bar chart</td></tr>
+            <tr><td><b>Classify</b></td><td>Predict a class or number</td><td>Yes</td><td>J48, OneR, ZeroR</td><td>Summary, kappa, confusion matrix</td></tr>
+            <tr><td><b>Cluster</b></td><td>Find groups</td><td>No (optional check)</td><td>SimpleKMeans</td><td>Cluster sizes, centroids, squared error</td></tr>
+            <tr><td><b>Associate</b></td><td>Find if–then rules</td><td>No</td><td>Apriori</td><td>Best rules with confidence and lift</td></tr>
+            <tr><td><b>Select attributes</b></td><td>Rank or choose columns</td><td>Usually</td><td>InfoGain + Ranker</td><td>Ranked list or selected set</td></tr>
+            <tr><td><b>Visualize</b></td><td>Look at every pair</td><td>For colours</td><td>Scatter-plot matrix</td><td>Separated or mixed colours</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="options">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Options and variants</h2></div>
+      <div>
+        <details class="acc" open><summary><span class="n">SimpleKMeans</span>numClusters, seed, initializationMethod</summary><div class="body">
+          <ul>
+            <li><b>numClusters</b> (-N, default 2): k, the number of groups.</li>
+            <li><b>seed</b> (-S, default 10): the random start. Change it to see if the clusters are stable.</li>
+            <li><b>initializationMethod</b>: Random (default), k-means++ (spreads the starting centres out), Canopy or Farthest first.</li>
+            <li><b>displayStdDevs</b>: also show how spread out each cluster is.</li>
+            <li><b>distanceFunction</b>: Euclidean (default) or Manhattan.</li>
+          </ul>
+          <p>Variants in the Cluster tab: <b>EM</b> (soft clusters with probabilities; it can choose k itself), <b>HierarchicalClusterer</b>, <b>FarthestFirst</b>, <b>Canopy</b>.</p></div></details>
+        <details class="acc"><summary><span class="n">Apriori</span>numRules, minMetric, metricType, support bounds</summary><div class="body">
+          <ul>
+            <li><b>numRules</b> (-N, default 10): how many rules to find.</li>
+            <li><b>metricType</b> (default Confidence) and <b>minMetric</b> (-C, default 0.9): rank and filter rules by confidence, lift, leverage or conviction.</li>
+            <li><b>upperBoundMinSupport</b> (1.0), <b>delta</b> (0.05) and <b>lowerBoundMinSupport</b> (0.1): where support starts, how fast it falls and where it stops.</li>
+            <li><b>car</b>: True finds only rules that predict the class.</li>
+          </ul>
+          <p>Apriori needs nominal attributes. Discretize numeric ones first. Variant: <b>FPGrowth</b> (faster on big data, needs binary attributes).</p></div></details>
+        <details class="acc"><summary><span class="n">Select attributes</span>Evaluators and search methods</summary><div class="body">
+          <ul>
+            <li>Single-column evaluators (use with <b>Ranker</b>): InfoGainAttributeEval, GainRatioAttributeEval, CorrelationAttributeEval, OneRAttributeEval.</li>
+            <li>Subset evaluators (use with <b>BestFirst</b> or GreedyStepwise): CfsSubsetEval (default), WrapperSubsetEval.</li>
+            <li>Ranker's <b>numToSelect</b> or <b>threshold</b> cut the list.</li>
+            <li>Attribute selection mode: full training set, or cross-validation to see how stable the ranking is.</li>
+          </ul></div></details>
+        <details class="acc"><summary><span class="n">Visualize</span>PlotSize, PointSize, Jitter</summary><div class="body">
+          <p><b>Jitter</b> moves points a little at random, so rows with the same values do not hide on top of each other. Use it for nominal attributes. In the Classify tab, right-click a result and choose <b>Visualize classifier errors</b>: wrongly classified points are drawn as squares.</p></div></details>
+      </div>
+    </section>
+
+    <section class="block" id="resources">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Data and references</h2></div>
+      <div class="dl">
+        <a href="data/iris.arff" download>iris.arff</a>
+        <a href="data/weather.nominal.arff" download>weather.nominal.arff</a>
+        <a href="data/weather.numeric.arff" download>weather.numeric.arff</a>
+      </div>
+      <ol class="refs">
+        <li>Witten, I. H., Frank, E., Hall, M. A. &amp; Pal, C. J. (2016). <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, 4th ed. Morgan Kaufmann. Chapter 5 covers evaluation; section 4.5 association rules; section 4.8 clustering; the appendix "The WEKA Workbench" covers every tab.</li>
+        <li>Cohen, J. (1960). A coefficient of agreement for nominal scales. <i>Educational and Psychological Measurement</i>, 20(1), 37–46. The kappa statistic.</li>
+        <li>Landis, J. R. &amp; Koch, G. G. (1977). The measurement of observer agreement for categorical data. <i>Biometrics</i>, 33(1), 159–174. The kappa labels.</li>
+        <li>Agrawal, R. &amp; Srikant, R. (1994). Fast algorithms for mining association rules. <i>Proceedings of VLDB</i>, 487–499. Apriori.</li>
+        <li>MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. <i>Proceedings of the 5th Berkeley Symposium</i>, 1, 281–297. k-means.</li>
+        <li>Weka documentation and downloads: <a href="https://ml.cms.waikato.ac.nz/weka" target="_blank" rel="noopener">ml.cms.waikato.ac.nz/weka</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="glossary">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Key terms</h2></div>
+      <label for="glq" class="caption">Search the terms</label>
+      <input id="glq" class="gl-search" type="search" placeholder="e.g. kappa, support, cluster">
+      <div class="gl" id="gl"></div>
+    </section>
+
+    <section class="block" id="practice">
+      <div class="block-head"><span class="eyebrow">Read after class</span><h2>Practice questions</h2></div>
+      <p class="prose">These are like the questions in Test 2 (session 10), which covers Weka.</p>
+      <div class="exhibit">
+        <div class="score"><span>Your score</span><div class="track"><div class="seg" id="pqBar" style="width:0"></div></div><span id="pqTxt">0 / 10</span></div>
+        <div class="mcq" id="pq"></div>
+        <div class="toolbar"><button class="btn" id="pqReset">Try again</button></div>
+      </div>
+      <div class="exhibit longq">
+        <h3>Long-answer questions</h3>
+        <details><summary>1. Explain the parts of the output of the Classify tab in Weka. (6 marks)</summary><div class="ma">
+          <p><b>Run information:</b> scheme and options, relation, instances, attributes, test mode. <b>Classifier model:</b> the learned model, built on the full training set (for J48 the tree, number of leaves and size). <b>Summary:</b> correctly and incorrectly classified instances, kappa, mean absolute error, root mean squared error, relative errors, total. <b>Detailed accuracy by class:</b> TP rate, FP rate, precision, recall, F-measure, MCC, ROC and PRC area for each class. <b>Confusion matrix:</b> rows are actual classes, columns predicted.</p></div></details>
+        <details><summary>2. What is a confusion matrix? Draw one for two classes and compute accuracy from it. (5 marks)</summary><div class="ma">
+          <p>A table of actual class (rows) against predicted class (columns). OneR on the weather training data: yes→yes 7, yes→no 2, no→yes 2, no→no 3. Diagonal 7 + 3 = 10 correct; accuracy 10 ÷ 14 = 71.4%. The two off-diagonal cells are the two kinds of mistake.</p></div></details>
+        <details><summary>3. Define the kappa statistic. Compute it for the matrix 40 10 / 5 45. (6 marks)</summary><div class="ma">
+          <p>Kappa measures agreement between predictions and truth beyond what chance would give: κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>). Here p<sub>o</sub> = 85 ÷ 100 = 0.85. Row totals 50, 50; column totals 45, 55. p<sub>e</sub> = (50 × 45 + 50 × 55) ÷ 100² = 0.50. κ = (0.85 − 0.50) ÷ 0.50 = <b>0.70</b>, substantial agreement.</p></div></details>
+        <details><summary>4. A churn model is 95% accurate but has kappa 0. What would you tell the manager? (5 marks)</summary><div class="ma">
+          <p>Only about 5% of customers leave, so predicting "stay" for everyone already gives 95%. Kappa 0 shows the model has no skill beyond that; its confusion matrix will show it finds no leavers. Ask for the confusion matrix on unseen customers, compare models by the cost of missed leavers and wasted offers, and prefer a model with lower accuracy if it finds leavers at an acceptable cost.</p></div></details>
+        <details><summary>5. Briefly describe the Cluster, Associate, Select attributes and Visualize tabs, with one Weka method each. (8 marks)</summary><div class="ma">
+          <p><b>Cluster:</b> groups rows without using the class; SimpleKMeans, output cluster sizes, centroids and within-cluster squared error; classes-to-clusters evaluation compares groups with the class. <b>Associate:</b> finds if–then rules; Apriori, output rules with support, confidence and lift. <b>Select attributes:</b> scores or chooses columns; InfoGainAttributeEval with Ranker gives a ranked list. <b>Visualize:</b> a scatter-plot matrix of every pair of attributes coloured by class, to see which attributes separate the classes.</p></div></details>
+      </div>
+    </section>
+
+    <nav class="sessnav" aria-label="Sessions">
+      <a href="session-07.html"><small>Previous</small>← Session 7 · Preprocess and Classify in the Explorer</a>
+      <span><small>Next</small>Session 9 · Lab: from CSV to six methods</span>
+    </nav>
+  </main>
+</div>
+
+<footer><div class="wrap">Data Mining (T3397) · Session 8 of 20 · Reference: Ian H. Witten &amp; Eibe Frank, <i>Data Mining: Practical Machine Learning Tools and Techniques</i>, Morgan Kaufmann. The weather and iris data come with Weka; the phone company and its figures are a made-up example. Weka is made by the University of Waikato; the windows on this page are simplified copies for learning.</div></footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS='http://www.w3.org/2000/svg';
+function $(id){return document.getElementById(id)}
+function S(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,style,anchor){var t=S('text',{x:x,y:y,style:style||'','text-anchor':anchor||'start'},parent);t.textContent=txt;return t}
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function tween(dur,fn,done){if(RM){fn(1);if(done)done();return}var s=performance.now();function f(n){var t=Math.max(0,Math.min(1,(n-s)/dur));fn(ease(t));if(t<1)requestAnimationFrame(f);else if(done)done()}requestAnimationFrame(f)}
+function sleep(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
+var tokCache={};
+function tok(n){if(!(n in tokCache))tokCache[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return tokCache[n]}
+function canvasFit(cv){var dpr=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.height}}
+function onVisible(el,cb){if(!('IntersectionObserver' in window)){cb(true);return}new IntersectionObserver(function(es){es.forEach(function(e){cb(e.isIntersecting)})},{threshold:.25}).observe(el)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function stat(label,val,hl){return '<div class="stat'+(hl?' hl':'')+'"><span>'+label+'</span><b>'+val+'</b></div>'}
+function swap(el){el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
+function pressGroup(btns,on){btns.forEach(function(b){b.setAttribute('aria-pressed',b===on)})}
+function optRow(el,vals,def,cb){var bs=[];vals.forEach(function(v){var b=document.createElement('button');b.className='btn';b.textContent=v;b.setAttribute('aria-pressed',v===def);b.addEventListener('click',function(){pressGroup(bs,b);cb(v)});el.appendChild(b);bs.push(b)});return bs}
+function modeBtns(sel,cb){var bs=[].slice.call(document.querySelectorAll(sel));bs.forEach(function(b){b.addEventListener('click',function(){pressGroup(bs,b);cb(b.dataset.m||b.dataset.a||b.dataset.s,b)})});return bs}
+function pct(x){return (x*100).toFixed(1)+'%'}
+function d4(x){return x.toFixed(4)}
+
+/* Agenda highlight */
+var links=[].slice.call(document.querySelectorAll('#agendaList a'));
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('section.block').forEach(function(s){io.observe(s)})}
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== Session 8 ===== */
+function fmtIN(n){return Math.round(n).toLocaleString('en-IN')}
+function mk(tag,cls,html,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
+function padL(s,n){s=String(s);while(s.length<n)s=' '+s;return s}
+function padR(s,n){s=String(s);while(s.length<n)s+=' ';return s}
+function quiz(box,Q,onScore){var got={},KP=[0,2,1,3,2,0,3,1,0,3,2,1,3,0,2];
+  var M=Q.map(function(m,i){var o=m[1].slice(),k=KP[i%KP.length],x=o[k];o[k]=o[m[2]];o[m[2]]=x;return [m[0],o,k,m[3]]});
+  box.innerHTML='';M.forEach(function(m,i){var d=mk('div','mq','<b>'+(i+1)+'. '+m[0]+'</b><div class="opts"></div>',box),o=d.querySelector('.opts');
+    m[1].forEach(function(t,j){var b=mk('button','',null,o);b.textContent=String.fromCharCode(97+j)+') '+t;b.addEventListener('click',function(){if(i in got)return;got[i]=j===m[2];b.classList.add(j===m[2]?'ok':'bad');o.children[m[2]].classList.add('ok');
+      var w=mk('p','why',null,d);w.textContent=(j===m[2]?'Correct. ':'The answer is '+String.fromCharCode(97+m[2])+'. ')+m[3];onScore(got)})})});onScore(got)}
+function scoreTo(bar,txt,n){return function(g){var c=0;for(var k in g)if(g[k])c++;$(txt).textContent=c+' / '+n+(Object.keys(g).length===n?' · done':'');$(bar).style.width=(c/n*100)+'%'}}
+function f4(x){return (Math.round(x*10000)/10000).toFixed(4)}
+function kap(M){var n=M.length,t=0,d=0,pe=0,i,j,r=[],c=[];for(i=0;i<n;i++){r[i]=0;c[i]=0}
+  for(i=0;i<n;i++)for(j=0;j<n;j++){t+=M[i][j];r[i]+=M[i][j];c[j]+=M[i][j];if(i===j)d+=M[i][j]}
+  for(i=0;i<n;i++)pe+=r[i]*c[i];pe=t?pe/(t*t):0;var po=t?d/t:0;return {t:t,d:d,po:po,pe:pe,k:pe<1?(po-pe)/(1-pe):0,r:r,c:c}}
+function kLabel(k){return k<0?'poor (worse than chance)':k<=.2?'slight':k<=.4?'fair':k<=.6?'moderate':k<=.8?'substantial':'almost perfect'}
+
+var WEATHER=['sunny,hot,high,FALSE,no','sunny,hot,high,TRUE,no','overcast,hot,high,FALSE,yes','rainy,mild,high,FALSE,yes','rainy,cool,normal,FALSE,yes','rainy,cool,normal,TRUE,no','overcast,cool,normal,TRUE,yes','sunny,mild,high,FALSE,no','sunny,cool,normal,FALSE,yes','rainy,mild,normal,FALSE,yes','sunny,mild,normal,TRUE,yes','overcast,mild,high,TRUE,yes','overcast,hot,normal,FALSE,yes','rainy,mild,high,TRUE,no'].map(function(r){return r.split(',')});
+var WA=['outlook','temperature','humidity','windy','play'];
+var ONER=function(r){return r[0]==='sunny'?'no':'yes'};
+var IRIS=[[5.1,3.5,1.4,0.2,0],[4.9,3.0,1.4,0.2,0],[4.7,3.2,1.3,0.2,0],[4.6,3.1,1.5,0.2,0],[5.0,3.6,1.4,0.2,0],[5.4,3.9,1.7,0.4,0],[4.6,3.4,1.4,0.3,0],[5.0,3.4,1.5,0.2,0],[4.4,2.9,1.4,0.2,0],[4.9,3.1,1.5,0.1,0],[5.4,3.7,1.5,0.2,0],[4.8,3.4,1.6,0.2,0],[4.8,3.0,1.4,0.1,0],[4.3,3.0,1.1,0.1,0],[5.8,4.0,1.2,0.2,0],[5.7,4.4,1.5,0.4,0],[5.4,3.9,1.3,0.4,0],[5.1,3.5,1.4,0.3,0],[5.7,3.8,1.7,0.3,0],[5.1,3.8,1.5,0.3,0],[5.4,3.4,1.7,0.2,0],[5.1,3.7,1.5,0.4,0],[4.6,3.6,1.0,0.2,0],[5.1,3.3,1.7,0.5,0],[4.8,3.4,1.9,0.2,0],[5.0,3.0,1.6,0.2,0],[5.0,3.4,1.6,0.4,0],[5.2,3.5,1.5,0.2,0],[5.2,3.4,1.4,0.2,0],[4.7,3.2,1.6,0.2,0],[4.8,3.1,1.6,0.2,0],[5.4,3.4,1.5,0.4,0],[5.2,4.1,1.5,0.1,0],[5.5,4.2,1.4,0.2,0],[4.9,3.1,1.5,0.1,0],[5.0,3.2,1.2,0.2,0],[5.5,3.5,1.3,0.2,0],[4.9,3.1,1.5,0.1,0],[4.4,3.0,1.3,0.2,0],[5.1,3.4,1.5,0.2,0],[5.0,3.5,1.3,0.3,0],[4.5,2.3,1.3,0.3,0],[4.4,3.2,1.3,0.2,0],[5.0,3.5,1.6,0.6,0],[5.1,3.8,1.9,0.4,0],[4.8,3.0,1.4,0.3,0],[5.1,3.8,1.6,0.2,0],[4.6,3.2,1.4,0.2,0],[5.3,3.7,1.5,0.2,0],[5.0,3.3,1.4,0.2,0],[7.0,3.2,4.7,1.4,1],[6.4,3.2,4.5,1.5,1],[6.9,3.1,4.9,1.5,1],[5.5,2.3,4.0,1.3,1],[6.5,2.8,4.6,1.5,1],[5.7,2.8,4.5,1.3,1],[6.3,3.3,4.7,1.6,1],[4.9,2.4,3.3,1.0,1],[6.6,2.9,4.6,1.3,1],[5.2,2.7,3.9,1.4,1],[5.0,2.0,3.5,1.0,1],[5.9,3.0,4.2,1.5,1],[6.0,2.2,4.0,1.0,1],[6.1,2.9,4.7,1.4,1],[5.6,2.9,3.6,1.3,1],[6.7,3.1,4.4,1.4,1],[5.6,3.0,4.5,1.5,1],[5.8,2.7,4.1,1.0,1],[6.2,2.2,4.5,1.5,1],[5.6,2.5,3.9,1.1,1],[5.9,3.2,4.8,1.8,1],[6.1,2.8,4.0,1.3,1],[6.3,2.5,4.9,1.5,1],[6.1,2.8,4.7,1.2,1],[6.4,2.9,4.3,1.3,1],[6.6,3.0,4.4,1.4,1],[6.8,2.8,4.8,1.4,1],[6.7,3.0,5.0,1.7,1],[6.0,2.9,4.5,1.5,1],[5.7,2.6,3.5,1.0,1],[5.5,2.4,3.8,1.1,1],[5.5,2.4,3.7,1.0,1],[5.8,2.7,3.9,1.2,1],[6.0,2.7,5.1,1.6,1],[5.4,3.0,4.5,1.5,1],[6.0,3.4,4.5,1.6,1],[6.7,3.1,4.7,1.5,1],[6.3,2.3,4.4,1.3,1],[5.6,3.0,4.1,1.3,1],[5.5,2.5,4.0,1.3,1],[5.5,2.6,4.4,1.2,1],[6.1,3.0,4.6,1.4,1],[5.8,2.6,4.0,1.2,1],[5.0,2.3,3.3,1.0,1],[5.6,2.7,4.2,1.3,1],[5.7,3.0,4.2,1.2,1],[5.7,2.9,4.2,1.3,1],[6.2,2.9,4.3,1.3,1],[5.1,2.5,3.0,1.1,1],[5.7,2.8,4.1,1.3,1],[6.3,3.3,6.0,2.5,2],[5.8,2.7,5.1,1.9,2],[7.1,3.0,5.9,2.1,2],[6.3,2.9,5.6,1.8,2],[6.5,3.0,5.8,2.2,2],[7.6,3.0,6.6,2.1,2],[4.9,2.5,4.5,1.7,2],[7.3,2.9,6.3,1.8,2],[6.7,2.5,5.8,1.8,2],[7.2,3.6,6.1,2.5,2],[6.5,3.2,5.1,2.0,2],[6.4,2.7,5.3,1.9,2],[6.8,3.0,5.5,2.1,2],[5.7,2.5,5.0,2.0,2],[5.8,2.8,5.1,2.4,2],[6.4,3.2,5.3,2.3,2],[6.5,3.0,5.5,1.8,2],[7.7,3.8,6.7,2.2,2],[7.7,2.6,6.9,2.3,2],[6.0,2.2,5.0,1.5,2],[6.9,3.2,5.7,2.3,2],[5.6,2.8,4.9,2.0,2],[7.7,2.8,6.7,2.0,2],[6.3,2.7,4.9,1.8,2],[6.7,3.3,5.7,2.1,2],[7.2,3.2,6.0,1.8,2],[6.2,2.8,4.8,1.8,2],[6.1,3.0,4.9,1.8,2],[6.4,2.8,5.6,2.1,2],[7.2,3.0,5.8,1.6,2],[7.4,2.8,6.1,1.9,2],[7.9,3.8,6.4,2.0,2],[6.4,2.8,5.6,2.2,2],[6.3,2.8,5.1,1.5,2],[6.1,2.6,5.6,1.4,2],[7.7,3.0,6.1,2.3,2],[6.3,3.4,5.6,2.4,2],[6.4,3.1,5.5,1.8,2],[6.0,3.0,4.8,1.8,2],[6.9,3.1,5.4,2.1,2],[6.7,3.1,5.6,2.4,2],[6.9,3.1,5.1,2.3,2],[5.8,2.7,5.1,1.9,2],[6.8,3.2,5.9,2.3,2],[6.7,3.3,5.7,2.5,2],[6.7,3.0,5.2,2.3,2],[6.3,2.5,5.0,1.9,2],[6.5,3.0,5.2,2.0,2],[6.2,3.4,5.4,2.3,2],[5.9,3.0,5.1,1.8,2]];
+var IRISC=['Iris-setosa','Iris-versicolor','Iris-virginica'],IRISA=['sepallength','sepalwidth','petallength','petalwidth'];
+var CCOL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--ore)','var(--rock)'];
+var IRISM=[[49,1,0],[0,47,3],[0,2,48]];
+
+/* ---------- hero ---------- */
+(function(){
+  var svg=$('heroSvg'),cells=[[220,60],[300,60],[220,140],[300,140]],cnt,txt=[],dots=[];
+  T(svg,260,34,'said yes      said no','font-family:var(--f-mono);font-size:10px;fill:var(--muted)','middle');
+  T(svg,176,104,'really yes','font-family:var(--f-mono);font-size:10px;fill:var(--muted)','end');T(svg,176,184,'really no','font-family:var(--f-mono);font-size:10px;fill:var(--muted)','end');
+  var fills=['color-mix(in srgb,var(--good) 16%,#fff)','color-mix(in srgb,var(--bad) 10%,#fff)','color-mix(in srgb,var(--bad) 10%,#fff)','var(--accent-soft)'],str=['var(--good)','var(--bad)','var(--bad)','var(--accent)'];
+  cells.forEach(function(c,i){S('rect',{x:c[0]-38,y:c[1]-30+20,width:76,height:66,rx:10,fill:fills[i],stroke:str[i],'stroke-width':2},svg);txt.push(T(svg,c[0],c[1]+12,'0','font-family:var(--f-display);font-size:22px;font-weight:700;fill:'+str[i],'middle'))});
+  var cellOf=WEATHER.map(function(r){var a=r[4]==='yes'?0:1,p=ONER(r)==='yes'?0:1;return a*2+p});
+  WEATHER.forEach(function(r,i){var g=S('g',{},svg);S('rect',{x:-15,y:-9,width:30,height:18,rx:4,fill:'#fff',stroke:r[4]==='yes'?'var(--good)':'var(--bad)','stroke-width':1.5},g);T(g,0,4,'D'+(i+1),'font-family:var(--f-mono);font-size:9px;fill:var(--ink)','middle');dots.push(g)});
+  function place(t){cnt=[0,0,0,0];var done=0;
+    WEATHER.forEach(function(r,i){var st=i*380,p=Math.max(0,Math.min(1,(t-st)/700)),c=cells[cellOf[i]],x0=30+(i%2)*40,y0=20+Math.floor(i/2)*30,k=ease(p),x=x0+(c[0]-x0)*k,y=y0+(c[1]+22-y0)*k;
+      dots[i].setAttribute('transform','translate('+x+','+y+') scale('+(1-.6*k)+')');dots[i].setAttribute('opacity',p>=1?0:1);if(p>=1){cnt[cellOf[i]]++;done++}});
+    cnt.forEach(function(v,i){txt[i].textContent=v});
+    var d=cnt[0]+cnt[3];$('hAcc').textContent=d+' / '+done;
+    $('hK').textContent=done===14?kap([[cnt[0],cnt[1]],[cnt[2],cnt[3]]]).k.toFixed(2):'—'}
+  if(RM){place(99999);return}
+  var vis=false,raf=null,t0=0;
+  function loop(n){if(!vis){raf=null;return}place((n-t0)%9000);raf=requestAnimationFrame(loop)}
+  place(99999);onVisible(svg,function(v){vis=v;if(v&&!raf){t0=performance.now();raf=requestAnimationFrame(loop)}});
+})();
+
+/* ---------- output anatomy ---------- */
+(function(){
+  var L=[['r','=== Run information ==='],['r',''],['r','Scheme:       weka.classifiers.trees.J48 -C 0.25 -M 2'],['r','Relation:     iris'],['r','Instances:    150'],['r','Attributes:   5'],['r','              sepallength'],['r','              sepalwidth'],['r','              petallength'],['r','              petalwidth'],['r','              class'],['r','Test mode:    10-fold cross-validation'],['',''],
+    ['m','=== Classifier model (full training set) ==='],['m',''],['m','J48 pruned tree'],['m','------------------'],['m',''],['m','petalwidth <= 0.6: Iris-setosa (50.0)'],['m','petalwidth > 0.6'],['m','|   petalwidth <= 1.7'],['m','|   |   petallength <= 4.9: Iris-versicolor (48.0/1.0)'],['m','|   |   petallength > 4.9'],['m','|   |   |   petalwidth <= 1.5: Iris-virginica (3.0)'],['m','|   |   |   petalwidth > 1.5: Iris-versicolor (3.0/1.0)'],['m','|   petalwidth > 1.7: Iris-virginica (46.0/1.0)'],['m',''],['m','Number of Leaves  :   5'],['m','Size of the tree :    9'],['',''],
+    ['s','=== Stratified cross-validation ==='],['s','=== Summary ==='],['s',''],['s','Correctly Classified Instances         144               96      %'],['s','Incorrectly Classified Instances         6                4      %'],['s','Kappa statistic                          0.94'],['s','Mean absolute error                      0.035'],['s','Root mean squared error                  0.1586'],['s','Relative absolute error                  7.8705 %'],['s','Root relative squared error             33.6353 %'],['s','Total Number of Instances              150'],['',''],
+    ['d','=== Detailed Accuracy By Class ==='],['d',''],['d','               TP Rate  FP Rate  Precision  Recall  F-Measure  MCC    Class'],['d','               0.980    0.000    1.000      0.980   0.990      0.985  Iris-setosa'],['d','               0.940    0.030    0.940      0.940   0.940      0.910  Iris-versicolor'],['d','               0.960    0.030    0.941      0.960   0.950      0.925  Iris-virginica'],['d','Weighted Avg.  0.960    0.020    0.960      0.960   0.960      0.940'],['',''],
+    ['c','=== Confusion Matrix ==='],['c',''],['c','  a  b  c   <-- classified as'],['c',' 49  1  0 |  a = Iris-setosa'],['c','  0 47  3 |  b = Iris-versicolor'],['c','  0  2 48 |  c = Iris-virginica']];
+  var P={r:['Run information','Who and what: the method and its options (<code>-C 0.25 -M 2</code>), the dataset, its size, and the <mark>test mode</mark>. Read the test mode first: "evaluate on training data" means every number below is too optimistic.'],
+    m:['Classifier model','The model Weka learned from <b>all</b> 150 rows. Cross-validation built 10 more models to test, but shows you only this one. For J48: the tree, 5 leaves, size 9.'],
+    s:['Summary','The total marks. <b>144 correct (96%)</b>. <b>Kappa 0.94</b>: almost perfect agreement beyond chance. The error lines compare predicted probabilities with the truth; "relative" errors compare with ZeroR (7.87% of ZeroR\'s error).'],
+    d:['Detailed accuracy by class','Marks per class. Setosa is found 98% of the time (TP rate) and nothing else is ever called setosa (FP rate 0). Versicolor and virginica are each confused 3% of the time. Read more after class.'],
+    c:['Confusion matrix','Which mistakes. Rows = real species, columns = J48\'s answer. 1 setosa was called versicolor; 3 versicolor were called virginica; 2 virginica were called versicolor. Diagonal 49 + 47 + 48 = 144.']};
+  var pre=$('outPre'),spans=L.map(function(l){var s=mk('span','ln',null,pre);s.textContent=l[1]||' ';s.dataset.p=l[0];return s});
+  var keys=['r','m','s','d','c'],bs=[];
+  keys.forEach(function(k,i){var b=mk('button','btn','<small>'+(i+1)+'</small>'+P[k][0],$('outParts'));b.addEventListener('click',function(){show(k,b)});bs.push(b)});
+  function show(k,b){pressGroup(bs,b);var first=null;spans.forEach(function(s){var on=s.dataset.p===k;s.classList.toggle('on',on);s.classList.toggle('dim',!on);if(on&&!first)first=s});
+    pre.scrollTo({top:first.offsetTop-pre.offsetTop-8,behavior:RM?'auto':'smooth'});var p=$('outPanel');swap(p);p.innerHTML='<span class="eyebrow">Part '+(keys.indexOf(k)+1)+' of 5</span><h3>'+P[k][0]+'</h3><p>'+P[k][1]+'</p>'}
+  show('r',bs[0]);
+})();
+
+/* ---------- confusion matrix: sort the days ---------- */
+(function(){
+  var box=$('cmDays'),cards=[],cellOf=[],cnt=[0,0,0,0],busy=false,tds=[].slice.call(document.querySelectorAll('#cmGrid td.cell')),LBL=['correct','missed play','false play','correct'];
+  WEATHER.forEach(function(r,i){var p=ONER(r),c=(r[4]==='yes'?0:2)+(p==='yes'?0:1);cellOf.push(c);
+    var s=mk('span',r[4]==='yes'?'y':'n','<b>D'+(i+1)+' · '+r[0]+'</b>real: '+r[4]+'<em>OneR: ?</em>',box);cards.push(s)});
+  function setCell(i,v,bump){tds[i].innerHTML=v+'<small>'+LBL[i]+'</small>';if(bump){tds[i].classList.remove('bump');void tds[i].offsetWidth;tds[i].classList.add('bump')}}
+  function weka(){$('cmWeka').textContent=' a b   <-- classified as\n'+padL(cnt[0],2)+padL(cnt[1],2)+' | a = yes\n'+padL(cnt[2],2)+padL(cnt[3],2)+' | b = no'}
+  function reset(){busy=false;cnt=[0,0,0,0];tds.forEach(function(t,i){setCell(i,0);t.classList.remove('sel')});cards.forEach(function(c){c.classList.remove('out','hit','wrong');c.querySelector('em').textContent='OneR: ?'});weka();$('cmMsg').innerHTML='Press <b>Sort the 14 days</b>. Each day goes to the row of its real answer and the column of OneR\'s answer.'}
+  async function play(){if(busy)return;reset();busy=true;
+    for(var i=0;i<14;i++){if(!busy)return;var c=cards[i],r=WEATHER[i],p=ONER(r);c.classList.add('hit');c.querySelector('em').textContent='OneR: '+p+(p===r[4]?' ✓':' ✗');if(p!==r[4])c.classList.add('wrong');
+      $('cmMsg').innerHTML='<b>Day '+(i+1)+'</b>: outlook '+r[0]+' → OneR says <b>'+p+'</b>; really <b>'+r[4]+'</b> → row "really '+r[4]+'", column "said '+p+'".';
+      await sleep(520);cnt[cellOf[i]]++;setCell(cellOf[i],cnt[cellOf[i]],true);weka();c.classList.remove('hit');}
+    busy=false;$('cmMsg').innerHTML='Done: <b>7 + 3 = 10</b> on the diagonal, <b>2 + 2 = 4</b> mistakes. Accuracy 10 ÷ 14 = 71.4%. The two mistakes are different: 2 good days were <b>missed</b> (sunny but played) and 2 bad days were <b>called good</b> (rainy and not played). Click a box.'}
+  function pick(k){if(busy)return;if(cnt.every(function(v){return v===0})){cnt=[7,2,2,3];tds.forEach(function(t,i){setCell(i,cnt[i])});weka();cards.forEach(function(c,i){var p=ONER(WEATHER[i]);c.querySelector('em').textContent='OneR: '+p+(p===WEATHER[i][4]?' ✓':' ✗');c.classList.toggle('wrong',p!==WEATHER[i][4])})}
+    tds.forEach(function(t,i){t.classList.toggle('sel',i===k)});var ds=[];cards.forEach(function(c,i){var on=cellOf[i]===k;c.classList.toggle('out',!on);c.classList.toggle('hit',on);if(on)ds.push('D'+(i+1))});
+    var M=['Really yes, said yes: <b>correct</b>. Overcast and rainy days that were played.','Really yes, said no: a <b>missed</b> good day. Sunny days that were played after all, because the humidity was normal: OneR cannot see humidity.','Really no, said yes: a <b>false alarm</b>. Rainy days that were not played, because it was windy.','Really no, said no: <b>correct</b>. Sunny days that were not played.'];
+    var e=$('cmMsg');swap(e);e.innerHTML=M[k]+' Days: <b>'+ds.join(', ')+'</b>.'}
+  tds.forEach(function(t,i){t.addEventListener('click',function(){pick(i)});t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})});
+  $('cmPlay').addEventListener('click',play);$('cmReset').addEventListener('click',reset);reset();
+})();
+
+/* ---------- 3-class matrix ---------- */
+function drawCM3(tab,onCell,hlClass){
+  tab.innerHTML='';var N=['setosa','versicolor','virginica'],h=mk('tr','',null,tab);mk('th','','real ↓ · said →',h);N.forEach(function(n){mk('th','',n,h)});var tds=[];
+  IRISM.forEach(function(row,i){var tr=mk('tr','',null,tab);mk('th','',N[i],tr);row.forEach(function(v,j){var td=mk('td',i===j?'d':v?'e':'',v,tr);td.tabIndex=0;td.dataset.i=i;td.dataset.j=j;tds.push(td);
+    if(onCell){td.addEventListener('mouseenter',function(){onCell(i,j,tds)});td.addEventListener('click',function(){onCell(i,j,tds)});td.addEventListener('focus',function(){onCell(i,j,tds)})}})});
+  if(hlClass!=null)tds.forEach(function(td){var i=+td.dataset.i,j=+td.dataset.j;td.classList.toggle('rowhl',i===hlClass);td.classList.toggle('colhl',j===hlClass);td.classList.toggle('hl',i===hlClass&&j===hlClass)});
+  return tds}
+(function(){
+  var N=['setosa','versicolor','virginica'];
+  drawCM3($('cm3'),function(i,j,tds){tds.forEach(function(t){t.classList.toggle('hl',+t.dataset.i===i&&+t.dataset.j===j)});var v=IRISM[i][j];
+    $('cm3Msg').innerHTML=i===j?'<b>'+v+'</b> '+N[i]+' flowers were correctly called '+N[i]+'.':'<b>'+v+'</b> '+N[i]+(v===1?' flower was':' flowers were')+' wrongly called <b>'+N[j]+'</b>.'+(v===0?' This mistake never happened.':'')+(i>0&&j>0&&v?' Versicolor and virginica overlap in size, as you saw in session 7.':'')})
+})();
+
+/* ---------- kappa calculator ---------- */
+(function(){
+  var PRE=[['OneR · weather · training',[[7,2],[2,3]],['yes','no']],['OneR · weather · 10-fold CV',[[4,5],[3,2]],['yes','no']],['ZeroR · weather',[[9,0],[5,0]],['yes','no']],['J48 · weather · training',[[9,0],[0,5]],['yes','no']],['Churn model A',[[0,50],[0,950]],['leave','stay']],['Churn model B',[[35,15],[45,905]],['leave','stay']]];
+  var M,N,bs=[];
+  PRE.forEach(function(p,i){var b=mk('button','btn',p[0],$('kPre'));b.addEventListener('click',function(){pressGroup(bs,b);M=p[1].map(function(r){return r.slice()});N=p[2];draw(i)});bs.push(b)});
+  var svg=$('kSvg'),bars={};
+  [['po','Accuracy (pₒ)',10],['pe','Chance (pₑ)',48],['k','Kappa (κ)',86]].forEach(function(b){T(svg,0,b[2]+15,b[1]);S('rect',{x:120,y:b[2],width:280,height:22,rx:5,fill:'var(--bg)'},svg);bars[b[0]]={r:S('rect',{class:'bar',x:120,y:b[2],width:0,height:22,rx:5,fill:b[0]==='pe'?'var(--rock)':b[0]==='k'?'var(--ore)':'var(--accent)'},svg),t:T(svg,404,b[2]+15,'','','end')}});
+  var zl=S('line',{x1:260,x2:260,y1:80,y2:114,stroke:'var(--ink)','stroke-dasharray':'3 2'},svg);T(svg,260,78,'0','font-size:9px','middle');T(svg,120,78,'−1','font-size:9px','start');T(svg,400,78,'1','font-size:9px','end');
+  function draw(pi){var tab=$('kEd');tab.innerHTML='';var h=mk('tr','',null,tab);mk('th','','real ↓ said →',h);N.forEach(function(n){mk('th','',n,h)});mk('th','','row total',h);var K=kap(M);
+    M.forEach(function(row,i){var tr=mk('tr','',null,tab);mk('th','',N[i],tr);row.forEach(function(v,j){var td=mk('td',i===j?'d':'e','<b>'+v+'</b>',tr),m=mk('button','','−',td),p=mk('button','','+',td);m.setAttribute('aria-label','minus one in row '+N[i]+' column '+N[j]);p.setAttribute('aria-label','plus one in row '+N[i]+' column '+N[j]);
+      m.addEventListener('click',function(){if(M[i][j]>0){M[i][j]--;bs.forEach(function(b){b.setAttribute('aria-pressed','false')});draw()}});p.addEventListener('click',function(){M[i][j]++;bs.forEach(function(b){b.setAttribute('aria-pressed','false')});draw()})});mk('td','tot',K.r[i],tr)});
+    var ft=mk('tr','',null,tab);mk('th','','col total',ft);K.c.forEach(function(v){mk('td','tot',v,ft)});mk('td','tot',K.t,ft);
+    $('kStats').innerHTML=stat('Accuracy',K.d+' / '+K.t)+stat('pₒ',K.po.toFixed(3))+stat('pₑ',K.pe.toFixed(3))+stat('Kappa',K.k.toFixed(4),true);
+    bars.po.r.setAttribute('width',280*K.po);bars.po.t.textContent='';bars.pe.r.setAttribute('width',280*K.pe);
+    var kx=260+140*Math.max(-1,Math.min(1,K.k));bars.k.r.setAttribute('x',Math.min(260,kx));bars.k.r.setAttribute('width',Math.abs(kx-260));bars.k.r.setAttribute('fill',K.k<0?'var(--bad)':'var(--ore)');
+    $('kWork').innerHTML='pₒ = ('+M.map(function(r,i){return r[i]}).join(' + ')+') ÷ '+K.t+' = <b>'+K.po.toFixed(4)+'</b>\npₑ = ('+K.r.map(function(r,i){return r+' × '+K.c[i]}).join(' + ')+') ÷ '+K.t+'² = '+K.r.reduce(function(a,r,i){return a+r*K.c[i]},0)+' ÷ '+(K.t*K.t)+' = <b>'+K.pe.toFixed(4)+'</b>\nκ = ('+K.po.toFixed(4)+' − '+K.pe.toFixed(4)+') ÷ (1 − '+K.pe.toFixed(4)+') = <b>'+K.k.toFixed(4)+'</b>';
+    var msg={0:'OneR on its own training days: 71% accuracy, but chance alone would give 54% with these answer rates. Kappa 0.38: only fair.',1:'Tested properly, OneR is <b>worse than chance</b>: kappa is negative. Weka prints −0.1429.',2:'ZeroR always says "yes". Its accuracy is 64%, but chance agreement is also 64%, so kappa is exactly <b>0</b>. That is why ZeroR is the baseline.',3:'J48 on its own training days: every day right, kappa 1. Remember: this is the training set, so it proves little.',4:'95% accuracy, kappa <b>0</b>: the model never says "leave", so it has no skill at all.',5:'94% accuracy, yet kappa 0.51: it really finds leavers. Accuracy and kappa can rank models in opposite orders.'};
+    var e=$('kMsg');e.innerHTML=(pi!=null?msg[pi]+' ':'You changed the matrix. ')+'Kappa '+K.k.toFixed(2)+' = <b>'+kLabel(K.k)+'</b>.'}
+  bs[0].click();
+})();
+
+/* ---------- business case ---------- */
+(function(){
+  var MODELS=[['A','always "stay"',[[0,50],[0,950]]],['B','finds 35 of 50',[[35,15],[45,905]]]];
+  function upd(){var V=+$('bV').value,O=+$('bO').value,Sx=+$('bS').value/100;$('bVv').textContent='₹'+fmtIN(V);$('bOv').textContent='₹'+fmtIN(O);$('bSv').textContent=Math.round(Sx*100)+'%';
+    var C=MODELS.map(function(m){var M=m[2],off=M[0][0]+M[1][0],kept=M[0][0]*Sx,lost=(M[0][0]+M[0][1]-kept)*V;return {m:m,lost:lost,off:off*O,tot:lost+off*O,offers:off,kept:kept}});
+    var mx=Math.max.apply(null,C.map(function(c){return c.tot}))||1,best=Math.min(C[0].tot,C[1].tot),box=$('bBars');box.innerHTML='';
+    C.forEach(function(c){var d=mk('div',c.tot===best?'best':'','<span>Model '+c.m[0]+'<small class="tag">'+c.m[1]+' · '+c.offers+' offers</small></span><div class="tr"><i class="w" style="width:0"></i><i class="m" style="width:0"></i></div><span class="v">₹'+fmtIN(c.tot)+'</span>',box);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){var is=d.querySelectorAll('i');is[0].style.width=(c.lost/mx*100)+'%';is[1].style.width=(c.off/mx*100)+'%'})})});
+    var diff=C[0].tot-C[1].tot,e=$('bMsg');
+    e.innerHTML='Model A loses all 50 leavers: ₹'+fmtIN(C[0].lost)+'. Model B sends '+C[1].offers+' offers (₹'+fmtIN(C[1].off)+') and keeps about '+(Math.round(C[1].kept*10)/10)+' leavers. '+(diff>0?'B is cheaper by <b>₹'+fmtIN(diff)+'</b> a month, despite its lower accuracy.':diff<0?'Now B costs <b>₹'+fmtIN(-diff)+' more</b>: the offers cost more than the customers they keep. Improve the offer before you use the model.':'The two cost the same.')}
+  ['bV','bO','bS'].forEach(function(id){$(id).addEventListener('input',upd)});upd();
+})();
+
+/* ---------- SimpleKMeans (Weka-style: random start rows, seed 10, attributes scaled 0-1) ---------- */
+function JRand(seed){var M=Math.pow(2,48),s=(BigInt(seed)^0x5DEECE66Dn)&((1n<<48n)-1n);
+  function next(bits){s=(s*0x5DEECE66Dn+0xBn)&((1n<<48n)-1n);var r=Number(s>>BigInt(48-bits));if(r>=2147483648)r-=4294967296;return r}
+  return {nextInt:function(b){if((b&-b)===b)return Number((BigInt(b)*BigInt(next(31)))>>31n);var bits,val;do{bits=next(31);val=bits%b}while(bits-val+(b-1)>=2147483648);return val}}}
+var KM=(function(){
+  var X=IRIS.map(function(r){return r.slice(0,4)}),mn=[0,1,2,3].map(function(a){return Math.min.apply(null,X.map(function(x){return x[a]}))}),mx=[0,1,2,3].map(function(a){return Math.max.apply(null,X.map(function(x){return x[a]}))});
+  function d2(a,b){var s=0;for(var i=0;i<4;i++){var d=(a[i]-b[i])/(mx[i]-mn[i]);s+=d*d}return s}
+  function init(k){var R=JRand(10),idx=X.map(function(_,i){return i}),C=[],seen={};
+    for(var j=idx.length-1;j>=0;j--){var ix=R.nextInt(j+1),key=X[idx[ix]].join(',');if(!seen[key]){C.push(X[idx[ix]].slice());seen[key]=1}var t=idx[j];idx[j]=idx[ix];idx[ix]=t;if(C.length===k)break}
+    return {k:k,C:C,start:C.map(function(c){return c.slice()}),asg:X.map(function(){return -1}),it:0,done:false,changed:0}}
+  function step(s){if(s.done)return s;s.it++;var ch=0;X.forEach(function(x,i){var b=0,bd=Infinity;s.C.forEach(function(c,j){var d=d2(x,c);if(d<bd){bd=d;b=j}});if(b!==s.asg[i]){ch++;s.asg[i]=b}});
+    s.C=s.C.map(function(c,j){var m=[0,0,0,0],n=0;X.forEach(function(x,i){if(s.asg[i]===j){n++;for(var a=0;a<4;a++)m[a]+=x[a]}});return n?m.map(function(v){return v/n}):c});s.changed=ch;if(!ch)s.done=true;return s}
+  function sse(s){var t=0;X.forEach(function(x,i){t+=d2(x,s.C[s.asg[i]])});return t}
+  function full(k){var s=init(k);while(!s.done)step(s);return s}
+  return {X:X,init:init,step:step,sse:sse,full:full}})();
+(function(){
+  var svg=$('kmSvg'),k=3,st,pts=[],cen=[],X0=.5,X1=7.3,Y0=0,Y1=2.7,X=function(v){return 50+(v-X0)/(X1-X0)*455},Y=function(v){return 290-(v-Y0)/(Y1-Y0)*275};
+  var KC=['#d9822b','#3b6ea5','#8e5aa8','#5a8f29','#c2456e','#6b6b6b'];
+  [1,2,3,4,5,6,7].forEach(function(t){S('line',{x1:X(t),x2:X(t),y1:15,y2:290,stroke:'var(--line)','stroke-dasharray':'2 4'},svg);T(svg,X(t),304,t,'','middle')});
+  [0,.5,1,1.5,2,2.5].forEach(function(t){S('line',{x1:50,x2:505,y1:Y(t),y2:Y(t),stroke:'var(--line)','stroke-dasharray':'2 4'},svg);T(svg,44,Y(t)+3,t,'','end')});
+  T(svg,277,324,'petal length (cm)','','middle');T(svg,12,150,'petal width (cm)','','middle').setAttribute('transform','rotate(-90 12 150)');
+  var rnd=rng(5);KM.X.forEach(function(x){pts.push(S('circle',{class:'p',cx:X(x[2]+(rnd()-.5)*.05),cy:Y(x[3]+(rnd()-.5)*.04),r:4,fill:'#c9d3d4',stroke:'#fff','stroke-width':.8},svg))});
+  var cg=S('g',{},svg);
+  function sizes(){var z=[];for(var j=0;j<st.k;j++)z.push(st.asg.filter(function(a){return a===j}).length);return z}
+  function c2c(){var best=null;function rec(j,used,map){if(j===st.k){var cor=0;map.forEach(function(c,ci){if(c>=0)cor+=st.asg.filter(function(a,i){return a===ci&&IRIS[i][4]===c}).length});if(!best||cor>best.cor)best={cor:cor,map:map.slice()};return}
+      map.push(-1);rec(j+1,used,map);map.pop();for(var c=0;c<3;c++)if(!used[c]){used[c]=1;map.push(c);rec(j+1,used,map);map.pop();used[c]=0}}rec(0,[0,0,0],[]);return best}
+  function out(){var o=$('kmOut');if(!st.done){o.textContent='kMeans\n======\n\nNumber of iterations: '+st.it+' (running)\n\nInitial starting points (random):\n\n'+st.start.map(function(c,j){return 'Cluster '+j+': '+c.join(',')}).join('\n');return}
+    var z=sizes(),m=c2c(),t='kMeans\n======\n\nNumber of iterations: '+st.it+'\nWithin cluster sum of squared errors: '+KM.sse(st).toFixed(4)+'\n\nInitial starting points (random):\n\n'+st.start.map(function(c,j){return 'Cluster '+j+': '+c.join(',')}).join('\n')+'\n\nFinal cluster centroids:\n'+padR('Attribute',14)+st.C.map(function(_,j){return padL(j,9)}).join('')+'\n'+padR('',14)+z.map(function(v){return padL('('+v+'.0)',9)}).join('')+'\n';
+    IRISA.forEach(function(a,ai){t+=padR(a,14)+st.C.map(function(c){return padL(c[ai].toFixed(4),9)}).join('')+'\n'});
+    t+='\nClustered Instances\n\n'+z.map(function(v,j){return padL(j,6)+padL(v,6)+' ('+padL(Math.round(v/1.5),3)+'%)'}).join('\n')+'\n\nClasses to Clusters:\n\n'+z.map(function(_,j){return padL(j,4)}).join('')+'  <-- assigned to cluster\n';
+    IRISC.forEach(function(cn,ci){t+=z.map(function(_,j){return padL(st.asg.filter(function(a,i){return a===j&&IRIS[i][4]===ci}).length,4)}).join('')+' | '+cn+'\n'});
+    t+='\n'+m.map.map(function(c,j){return 'Cluster '+j+' <-- '+(c<0?'No class':IRISC[c])}).join('\n')+'\n\nIncorrectly clustered instances :\t'+(150-m.cor)+'.0\t '+((150-m.cor)/1.5).toFixed(4)+' %';o.textContent=t}
+  function draw(){cg.innerHTML='';pts.forEach(function(p,i){p.setAttribute('fill',st.asg[i]<0?'#c9d3d4':KC[st.asg[i]])});
+    st.C.forEach(function(c,j){var g=S('g',{class:'cen'},cg);g.style.transform='translate('+X(c[2])+'px,'+Y(c[3])+'px)';S('circle',{r:11,fill:'#fff',stroke:KC[j],'stroke-width':3},g);S('path',{d:'M-6 -6L6 6M6 -6L-6 6',stroke:'var(--ink)','stroke-width':2.5},g);cen[j]=g});out()}
+  function move(){st.C.forEach(function(c,j){if(cen[j])cen[j].style.transform='translate('+X(c[2])+'px,'+Y(c[3])+'px)'});pts.forEach(function(p,i){p.setAttribute('fill',KC[st.asg[i]])});out()}
+  function reset(){st=KM.init(k);cen=[];draw();$('kmMsg').innerHTML='Weka picked '+k+' random flowers as the starting centres (crosses). The chart shows only petals, but the distance uses all four measurements, each scaled to 0–1. Press <b>One step</b>.'}
+  function one(){if(st.done)return;KM.step(st);move();var e=$('kmMsg');
+    e.innerHTML=st.done?'Iteration '+st.it+': <b>no flower changed cluster</b>, so k-means stops. '+(k===3?'Sizes 61, 50 and 39; 17 flowers sit in a cluster of another species (see the output). Setosa forms a cluster of its own; versicolor and virginica are split less cleanly.':'Sizes: '+sizes().join(', ')+'.'):'Iteration '+st.it+': each flower joins its nearest centre (<b>'+st.changed+'</b> changed), then each centre moves to the middle of its flowers.'}
+  async function run(){while(!st.done){one();await sleep(650)}}
+  for(var kk=2;kk<=6;kk++)(function(v){var b=mk('button','btn',v,$('kmK'));b.setAttribute('aria-pressed',v===3);b.addEventListener('click',function(){pressGroup([].slice.call($('kmK').querySelectorAll('.btn')),b);k=v;reset()})})(kk);
+  $('kmStep').addEventListener('click',one);$('kmRun').addEventListener('click',run);$('kmReset').addEventListener('click',reset);reset();
+  /* elbow */
+  var el=$('kmElbow'),vals=[1,2,3,4,5,6].map(function(v){return KM.sse(KM.full(v))}),EX=function(v){return 60+(v-1)*85},EY=function(v){return 140-v/45*120};
+  [0,10,20,30,40].forEach(function(t){S('line',{x1:55,x2:500,y1:EY(t),y2:EY(t),stroke:'var(--line)','stroke-dasharray':'2 4'},el);T(el,50,EY(t)+3,t,'','end')});
+  var path=S('polyline',{points:vals.map(function(v,i){return EX(i+1)+','+EY(v)}).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-dasharray':600,'stroke-dashoffset':600},el);
+  vals.forEach(function(v,i){S('circle',{cx:EX(i+1),cy:EY(v),r:i===2?6:4,fill:i===2?'var(--ore)':'var(--accent)'},el);T(el,EX(i+1),EY(v)-10,v.toFixed(2),'font-size:10px;fill:var(--ink)','middle');T(el,EX(i+1),158,'k = '+(i+1),'','middle')});
+  onVisible(el,function(v){if(v)tween(1200,function(t){path.setAttribute('stroke-dashoffset',600*(1-t))})});
+})();
+
+/* ---------- Apriori ---------- */
+(function(){
+  var RULES=[[['outlook=overcast'],['play=yes']],[['temperature=cool'],['humidity=normal']],[['humidity=normal','windy=FALSE'],['play=yes']],[['outlook=sunny','play=no'],['humidity=high']],[['outlook=sunny','humidity=high'],['play=no']],[['outlook=rainy','play=yes'],['windy=FALSE']],[['outlook=rainy','windy=FALSE'],['play=yes']],[['temperature=cool','play=yes'],['humidity=normal']],[['outlook=sunny','temperature=hot'],['humidity=high']],[['temperature=hot','play=no'],['outlook=sunny']]];
+  var FOUND=[0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,8,58];
+  function has(r,items){return items.every(function(it){var p=it.split('=');return r[WA.indexOf(p[0])]===p[1]})}
+  function cnt(items){return WEATHER.filter(function(r){return has(r,items)}).length}
+  var svg=$('apSvg'),BX=function(i){return 40+i*27.5},BY=function(v){return 150-Math.min(v,12)/12*125},bars=[],running=false,shown=false;
+  S('line',{x1:30,x2:510,y1:BY(10),y2:BY(10),stroke:'var(--ore)','stroke-dasharray':'4 3'},svg);T(svg,36,BY(10)-4,'10 rules needed','font-size:10px;fill:var(--ore)','start');
+  S('line',{x1:30,x2:510,y1:150,y2:150,stroke:'var(--line)'},svg);
+  FOUND.forEach(function(v,i){bars.push(S('rect',{x:BX(i),y:150,width:20,height:0,rx:3,fill:'var(--accent)'},svg));if(i%2===0||i===16)T(svg,BX(i)+10,164,Math.round((0.95-i*.05)*100)+'%','font-size:9px','middle')});
+  T(svg,275,182,'minimum support in each cycle (bars = rules with confidence ≥ 0.9)','','middle');
+  var HEAD='Apriori\n=======\n\nMinimum support: 0.15 (2 instances)\nMinimum metric <confidence>: 0.9\nNumber of cycles performed: 17\n\nGenerated sets of large itemsets:\n\nSize of set of large itemsets L(1): 12\nSize of set of large itemsets L(2): 47\nSize of set of large itemsets L(3): 39\nSize of set of large itemsets L(4): 6\n\nBest rules found:';
+  $('apHead').textContent='Press Start.';
+  function grid(rule){var box=$('apDays');box.innerHTML='';WEATHER.forEach(function(r,i){var L=rule&&has(r,rule[0]),B=rule&&L&&has(r,rule[1]);mk('span',rule?(B?'both':L?'lhs':'dim'):'','<b>D'+(i+1)+'</b> '+r.join(' · '),box)})}
+  function rules(){var box=$('apRules'),bs=[];box.innerHTML='';RULES.forEach(function(R,i){var l=cnt(R[0]),b=cnt(R[0].concat(R[1])),c=cnt(R[1]),n=14,conf=b/l,lift=conf/(c/n),lev=b/n-(l/n)*(c/n),conv=l*(1-c/n)/(l-b+1);
+      var btn=mk('button','','<i>'+(i+1)+'.</i><span>'+R[0].join(' ')+' '+l+' ==&gt; '+R[1].join(' ')+' '+b+'</span><span class="m">conf:('+(+conf.toFixed(2))+') lift:('+lift.toFixed(2)+') lev:('+lev.toFixed(2)+') conv:('+conv.toFixed(2)+')</span>',box);btn.style.animationDelay=(i*70)+'ms';bs.push(btn);
+      btn.addEventListener('click',function(){pressGroup(bs,btn);grid(R);var e=$('apMsg');swap(e);
+        e.innerHTML='<b>'+l+'</b> days have '+R[0].join(' and ')+' (blue). All <b>'+b+'</b> of them also have '+R[1].join(' ')+' (green): confidence '+b+' ÷ '+l+' = '+(+conf.toFixed(2))+'. '+R[1][0]+' happens on '+c+' of 14 days anyway, so lift = 1 ÷ ('+c+'/14) = <b>'+lift.toFixed(2)+'</b>'+(lift>1.5?': a strong link.':'.')+(l<=2?' But it rests on only '+l+' days: be careful.':'')})});
+    bs[0].click()}
+  async function run(){if(running)return;running=true;bars.forEach(function(b){b.setAttribute('height',0);b.setAttribute('y',150)});$('apRules').innerHTML='';grid(null);$('apHead').textContent='Running…';
+    for(var i=0;i<FOUND.length;i++){var v=FOUND[i],b=bars[i];$('apNow').textContent='cycle '+(i+1)+' · support '+Math.round((0.95-i*.05)*100)+'% ('+Math.round((0.95-i*.05)*14)+' days) · '+(v>12?v+' rules (bar cut off)':v+' rules');
+      (function(b,v){tween(300,function(t){var h=(150-BY(v))*t;b.setAttribute('height',h);b.setAttribute('y',150-h)})})(b,v);if(v>=10)b.setAttribute('fill','var(--ore)');await sleep(260)}
+    $('apHead').textContent=HEAD;rules();running=false;shown=true;
+    $('apNow').textContent='Stopped at cycle 17: support 15% (2 days) gives 58 rules with confidence ≥ 0.9; Weka keeps the best 10.'}
+  $('apRun').addEventListener('click',run);grid(null);
+})();
+
+/* ---------- Select attributes ---------- */
+(function(){
+  function H(a){var c={},n=a.length,h=0;a.forEach(function(v){c[v]=(c[v]||0)+1});for(var k in c){var p=c[k]/n;h-=p*Math.log2(p)}return h}
+  var y=WEATHER.map(function(r){return r[4]}),Hy=H(y);
+  var V=[0,1,2,3].map(function(a){var x=WEATHER.map(function(r){return r[a]}),c={};x.forEach(function(v,i){(c[v]=c[v]||[]).push(y[i])});var cond=0;for(var k in c)cond+=c[k].length/14*H(c[k]);var ig=Hy-cond;return {a:a,ig:ig,gr:ig/H(x)}});
+  var ev='InfoGainAttributeEval';
+  function draw(){var key=ev==='InfoGainAttributeEval'?'ig':'gr',s=V.slice().sort(function(p,q){return q[key]-p[key]}),mx=s[0][key],box=$('selBars');box.innerHTML='';
+    s.forEach(function(v){var d=mk('div','','<span><b>'+WA[v.a]+'</b></span><div class="tr"><i></i></div><span class="v">'+v[key].toFixed(3)+'</span>',box);requestAnimationFrame(function(){requestAnimationFrame(function(){d.querySelector('i').style.width=(v[key]/mx*100)+'%'})})});
+    $('selOut').textContent='=== Attribute Selection on all input data ===\n\nSearch Method:\n\tAttribute ranking.\n\nAttribute Evaluator (supervised, Class (nominal): 5 play):\n\t'+(key==='ig'?'Information Gain Ranking Filter':'Gain Ratio feature evaluator')+'\n\nRanked attributes:\n'+s.map(function(v){return ' '+v[key].toFixed(3)+'   '+(v.a+1)+' '+WA[v.a]}).join('\n')+'\n\nSelected attributes: '+s.map(function(v){return v.a+1}).join(',')+' : 4';
+    $('selMsg').innerHTML=key==='ig'?'<b>Information gain</b> = how much knowing the column reduces the uncertainty about play (session 7\'s tree used it). Outlook wins, so J48 asked about it first. Temperature adds almost nothing.':'<b>Gain ratio</b> divides the gain by how many ways a column splits the data, so columns with many values are not favoured. Here the order stays the same, but humidity (2 values) comes much closer to outlook (3 values). J48 uses gain ratio.'}
+  optRow($('selEval'),['InfoGainAttributeEval','GainRatioAttributeEval'],ev,function(v){ev=v;draw()});
+  onVisible($('selBars'),function(v){if(v&&!$('selBars').children.length)draw()});draw();
+})();
+
+/* ---------- Visualize ---------- */
+(function(){
+  var grid=$('visGrid'),big=$('visBig'),sel=[2,3],J=0,bs=[],rnd=rng(9),JIT=IRIS.map(function(){return [rnd()-.5,rnd()-.5]});
+  var R=[0,1,2,3].map(function(a){var v=IRIS.map(function(r){return r[a]});return [Math.min.apply(null,v),Math.max.apply(null,v)]});
+  function mini(ax,ay){var s='<svg viewBox="0 0 100 100" aria-hidden="true">';IRIS.forEach(function(r){var x=6+(r[ax]-R[ax][0])/(R[ax][1]-R[ax][0])*88,y=94-(r[ay]-R[ay][0])/(R[ay][1]-R[ay][0])*88;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2" fill="'+CCOL[r[4]]+'"/>'});return s+'</svg>'}
+  for(var yy=0;yy<4;yy++)for(var xx=0;xx<4;xx++)(function(ax,ay){if(ax===ay){var d=mk('button','diag',IRISA[ax],grid);d.disabled=true;d.setAttribute('aria-hidden','true');return}
+    var b=mk('button','',mini(ax,ay),grid);b.setAttribute('aria-label',IRISA[ax]+' against '+IRISA[ay]);b.setAttribute('aria-pressed',ax===sel[0]&&ay===sel[1]);bs.push(b);b.addEventListener('click',function(){pressGroup(bs,b);sel=[ax,ay];draw()})})(xx,yy);
+  var NOTE={'2,3':'Petal length against petal width: three clear patches. This is why OneR and J48 used petals.','3,2':'Petal width against petal length: the same chart turned over. Three clear patches.','0,1':'Sepal length against sepal width: setosa (teal) stands apart, but versicolor and virginica are mixed together.','1,0':'Sepal width against sepal length: versicolor and virginica overlap badly.'};
+  function draw(){big.innerHTML='';var ax=sel[0],ay=sel[1],X=function(v){return 45+(v-R[ax][0])/(R[ax][1]-R[ax][0])*340},Y=function(v){return 265-(v-R[ay][0])/(R[ay][1]-R[ay][0])*250};
+    S('rect',{x:45,y:15,width:340,height:250,fill:'none',stroke:'var(--line)'},big);T(big,215,292,IRISA[ax],'','middle');T(big,12,140,IRISA[ay],'','middle').setAttribute('transform','rotate(-90 12 140)');
+    T(big,45,280,R[ax][0],'','start');T(big,385,280,R[ax][1],'','end');T(big,40,265,R[ay][0],'','end');T(big,40,22,R[ay][1],'','end');
+    IRIS.forEach(function(r,i){var c=S('circle',{class:'pop',cx:X(r[ax])+JIT[i][0]*J*1.2,cy:Y(r[ay])+JIT[i][1]*J*1.2,r:4,fill:CCOL[r[4]],opacity:.8},big);c.style.animationDelay=(i*2)+'ms'});
+    var key=ax+','+ay,e=$('visMsg');e.innerHTML=(NOTE[key]||IRISA[ax]+' against '+IRISA[ay]+': any chart with a petal measurement separates setosa; the sepal-only charts mix the other two.')+(J?' Jitter is on: points are nudged a little so that flowers with equal values do not hide each other.':' Many iris flowers share the same values; turn on <b>jitter</b> to see the hidden ones.')}
+  $('visJ').addEventListener('input',function(){J=+this.value;$('visJv').textContent=J;draw()});draw();
+})();
+
+/* ---------- measures by class (after class) ---------- */
+(function(){
+  var N=['setosa','versicolor','virginica'],c=0;
+  function draw(){drawCM3($('mGrid'),null,c);var tp=IRISM[c][c],fn=IRISM[c].reduce(function(a,b){return a+b},0)-tp,fp=IRISM.reduce(function(a,r,i){return a+(i!==c?r[c]:0)},0),tn=150-tp-fn-fp,P=tp/(tp+fp),R=tp/(tp+fn),F=2*P*R/(P+R),M=(tp*tn-fp*fn)/Math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn));
+    $('mWork').innerHTML='Class <b>'+N[c]+'</b>: TP '+tp+' · FN '+fn+' · FP '+fp+' · TN '+tn+'\nTP Rate = Recall = '+tp+' ÷ '+(tp+fn)+' = <b>'+R.toFixed(3)+'</b>\nFP Rate = '+fp+' ÷ '+(fp+tn)+' = <b>'+(fp/(fp+tn)).toFixed(3)+'</b>\nPrecision = '+tp+' ÷ '+(tp+fp)+' = <b>'+P.toFixed(3)+'</b>\nF-Measure = 2 × '+P.toFixed(3)+' × '+R.toFixed(3)+' ÷ ('+P.toFixed(3)+' + '+R.toFixed(3)+') = <b>'+F.toFixed(3)+'</b>\nMCC = <b>'+M.toFixed(3)+'</b>\n\nThe row (blue) is the real '+N[c]+'; the column is what J48 called '+N[c]+'.'}
+  optRow($('mClass'),N,N[0],function(v){c=N.indexOf(v);draw()});draw();
+})();
+
+/* ---------- quizzes ---------- */
+(function(){
+  var CK=[
+    ['In a Weka confusion matrix, each row is:',['what the model predicted','the real class','one fold','one attribute'],1,'The label on the right, "| a = yes", names the real class of that row.'],
+    ['The matrix is 7 2 / 2 3. How many are correct?',['7','9','10','14'],2,'The diagonal: 7 + 3.'],
+    ['Kappa = 0 means:',['every prediction is wrong','no better than chance','perfect','the class is numeric'],1,'Kappa removes the agreement expected by chance.'],
+    ['ZeroR always has kappa:',['1','0','−1','0.5'],1,'It always says one class, so its accuracy equals the chance agreement.'],
+    ['Model A: 95% accuracy, kappa 0. Model B: 94%, kappa 0.51. For finding rare churners you prefer:',['A, higher accuracy','B','either','neither, kappa is unreliable'],1,'B has real skill; A only says the common class.'],
+    ['Which tab finds rules like "outlook=overcast ==> play=yes"?',['Cluster','Classify','Associate','Visualize'],2,'Apriori lives in the Associate tab.'],
+    ['In SimpleKMeans, "Within cluster sum of squared errors" gets smaller when:',['k grows','the seed is 10','there are fewer attributes only','never'],0,'More clusters always fit tighter, so compare SSE only for the same k, or look for the elbow.'],
+    ['InfoGainAttributeEval must be used with which search method?',['BestFirst','Ranker','GreedyStepwise','Apriori'],1,'It scores single attributes, so Ranker sorts them.']];
+  function a(){quiz($('ckq'),CK,scoreTo('ckBar','ckTxt',CK.length))}$('ckReset').addEventListener('click',a);a();
+  var PQ=[
+    ['The line "Test mode: evaluate on training data" means the accuracy is:',['reliable','too optimistic','from 10 folds','from a test file'],1,'The model is marked on the rows it learned from.'],
+    ['Weka shows "a b <-- classified as". The letters name:',['the folds','the predicted classes (columns)','the attributes','the clusters'],1,'Columns are what the model said.'],
+    ['Matrix 40 10 / 5 45. The accuracy is:',['80%','85%','90%','45%'],1,'(40 + 45) ÷ 100.'],
+    ['For the same matrix (row totals 50, 50; column totals 45, 55) the chance agreement pₑ is:',['0.45','0.50','0.55','0.85'],1,'(50 × 45 + 50 × 55) ÷ 100² = 0.50, so kappa = 0.70.'],
+    ['A negative kappa means the model is:',['perfect','worse than chance','slightly better than chance','overfitted only'],1,'Like OneR in cross-validation on weather: −0.14.'],
+    ['Precision for a class is:',['correct ÷ all real cases of the class','correct ÷ all cases given that label','wrong ÷ total','TP ÷ total'],1,'Of everything labelled "yes", how much was really yes.'],
+    ['In the Cluster tab, "Classes to clusters evaluation":',['uses the class to build clusters','hides the class, then compares clusters with it','is the same as cross-validation','needs numeric classes'],1,'The class is ignored while clustering.'],
+    ['Apriori in Weka lowers the minimum support until it finds:',['one rule','the number of rules asked for (default 10) with enough confidence','all itemsets','a lift of 2'],1,'Each lowering by delta (0.05) is a cycle.'],
+    ['Lift greater than 1 means:',['the rule is wrong','the left side raises the chance of the right side','support is high','confidence is 1'],1,'Lift = confidence ÷ how common the right side is anyway.'],
+    ['Jitter in the Visualize tab:',['removes outliers','nudges points so overlapping ones can be seen','changes the class','scales the axes'],1,'It is only for display; the data does not change.']];
+  function b(){quiz($('pq'),PQ,scoreTo('pqBar','pqTxt',PQ.length))}$('pqReset').addEventListener('click',b);b();
+})();
+
+/* ---------- glossary ---------- */
+(function(){
+  var G=[['Run information','The top of the output: method, options, data and test mode.'],['Test mode','How the model was tested: training set, test file, cross-validation or split.'],['Summary','The total results: correct, incorrect, kappa and error measures.'],['Confusion matrix','A table of real class (rows) against predicted class (columns).'],['Diagonal','The cells where real and predicted agree: the correct cases.'],['Accuracy','Correct ÷ total.'],['Observed agreement (pₒ)','The accuracy, used inside the kappa formula.'],['Chance agreement (pₑ)','The accuracy expected if the model gave its answers at random in the same proportions.'],['Kappa statistic','(pₒ − pₑ) ÷ (1 − pₑ): skill beyond chance, from −1 to 1.'],['TP Rate / Recall','Share of a class\'s real cases that were found.'],['FP Rate','Share of other cases wrongly given this class.'],['Precision','Share of cases given this class that were right.'],['F-Measure','Balance of precision and recall.'],['MCC','Matthews correlation coefficient, −1 to 1.'],['Mean absolute error','Average gap between predicted probabilities and the truth.'],['Relative absolute error','Mean absolute error as a % of ZeroR\'s.'],['SimpleKMeans','Weka\'s k-means clusterer.'],['Centroid','The centre (mean) of a cluster.'],['Within cluster SSE','Sum of squared distances from rows to their centres.'],['Classes to clusters','Evaluation that compares clusters with the hidden class.'],['Apriori','Finds association rules from frequent itemsets.'],['Support','How many rows contain the whole rule.'],['Confidence','Right count ÷ left count of a rule.'],['Lift','Confidence ÷ the right side\'s usual frequency.'],['Ranker','A search method that sorts attributes by a single-attribute score.'],['Information gain','How much a column reduces uncertainty about the class.'],['Gain ratio','Information gain divided by the column\'s split information.'],['Scatter-plot matrix','A grid of scatter plots of every pair of attributes.'],['Jitter','Small random nudges so overlapping points can be seen.']];
+  var q=$('glq'),gl=$('gl');function r(){var t=q.value.trim().toLowerCase();gl.innerHTML='';var n=0;G.forEach(function(g){if(t&&(g[0]+' '+g[1]).toLowerCase().indexOf(t)<0)return;n++;mk('div','','<b>'+g[0]+'</b><span>'+g[1]+'</span>',gl)});if(!n)gl.innerHTML='<p class="muted">No term matches. Try a shorter word.</p>'}
+  q.addEventListener('input',r);r();
+})();
+
+})();
+</script>
+</body>
+</html>
