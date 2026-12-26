@@ -1327,12 +1327,12 @@ Size of the tree : 	9</pre></div>
             <tr><td>OneR (outlook rule)</td><td>training</td><td class="num">2</td><td class="num">2</td><td class="num">10 / 14</td></tr>
             <tr><td>OneR</td><td>10-fold CV</td><td class="num">3</td><td class="num">5</td><td class="num">6 / 14</td></tr>
             <tr><td>J48 (tree)</td><td>training</td><td class="num">0</td><td class="num">0</td><td class="num">14 / 14</td></tr>
-            <tr><td>J48</td><td>10-fold CV</td><td class="num" colspan="2">7 mistakes in all</td><td class="num">7 / 14</td></tr>
+            <tr><td>J48</td><td>10-fold CV</td><td class="num">3</td><td class="num">4</td><td class="num">7 / 14</td></tr>
           </tbody>
         </table>
       </div>
       <div class="formula">
-        <div><b>What the numbers say</b><p>On training days J48 is perfect and OneR beats ZeroR. On <b>unseen</b> days both lose to ZeroR: OneR gets 6 right and J48 7, against ZeroR's 9. With 14 rows, the models learned noise, not weather.</p></div>
+        <div><b>What the numbers say</b><p>On training days J48 is perfect and OneR beats ZeroR. On <b>unseen</b> days both lose to ZeroR: OneR gets 6 right and J48 7, against ZeroR's 9. At the default costs OneR loses ₹49,000 and J48 ₹44,000, against ₹40,000 for ZeroR. With 14 rows, the models learned noise, not weather.</p></div>
         <div><b>Managerial action</b><p>Do not buy the model yet. Keep the simple policy "always book" (ZeroR), which costs ₹40,000 over these 14 days at the default costs, and <mark>collect at least a season of data</mark>. Then ask the consultant for cross-validated or test-set results, compared with ZeroR.</p></div>
         <div><b>The rule to remember</b><p>Before trusting any accuracy, ask two questions: <b>"Tested on what?"</b> and <b>"Better than ZeroR?"</b> If the answer to the first is "the training data", the number proves nothing.</p></div>
       </div>
@@ -1894,7 +1894,7 @@ function histogram(svg,ds,ai,ci,small){
 
 /* ---------- business case ---------- */
 (function(){
-  var TR=[['ZeroR','always book',5,0],['OneR','outlook rule',2,2],['J48','tree',0,0]],CV=[['ZeroR','always book',5,0],['OneR','outlook rule',3,5],['J48','tree',null,null]];
+  var TR=[['ZeroR','always book',5,0],['OneR','outlook rule',2,2],['J48','tree',0,0]],CV=[['ZeroR','always book',5,0],['OneR','outlook rule',3,5],['J48','tree',3,4]];
   function rs(box,list,cw,cm,mx){box.innerHTML='';var costs=list.filter(function(r){return r[2]!=null}).map(function(r){return r[2]*cw+r[3]*cm}),best=Math.min.apply(null,costs);
     list.forEach(function(r){if(r[2]==null){mk('div','','<span>'+r[0]+'<small class="tag">'+r[1]+'</small></span><span class="nocost">7 of 14 wrong, more than ZeroR\'s 5. Weka\'s split of these 7 is not shown here, so no cost.</span>',box);return}
       var c=r[2]*cw+r[3]*cm,d=mk('div',c===best?'best':'','<span>'+r[0]+'<small class="tag">'+r[1]+' · '+r[2]+' wasted, '+r[3]+' missed</small></span><div class="tr"><i class="w" style="width:0"></i><i class="m" style="width:0"></i></div><span class="v">₹'+fmtIN(c)+'</span>',box);
@@ -1902,8 +1902,8 @@ function histogram(svg,ds,ai,ci,small){
   function upd(){var cw=+$('cW').value,cm=+$('cM').value;$('cWv').textContent='₹'+fmtIN(cw);$('cMv').textContent='₹'+fmtIN(cm);
     var all=TR.concat(CV).filter(function(r){return r[2]!=null}).map(function(r){return r[2]*cw+r[3]*cm}),mx=Math.max.apply(null,all)||1;
     rs($('cTrain'),TR,cw,cm,mx);rs($('cCV'),CV,cw,cm,mx);
-    var z=5*cw,o=3*cw+5*cm,ot=2*cw+2*cm,e=$('cMsg');
-    e.innerHTML='On the training days OneR looks cheaper than ZeroR (₹'+fmtIN(ot)+' vs ₹'+fmtIN(z)+') and J48 looks free. On unseen days '+(o>z?'OneR costs <b>₹'+fmtIN(o)+'</b>, <mark>more than doing nothing</mark> (₹'+fmtIN(z)+'). Keep "always book".':o<z?'OneR costs ₹'+fmtIN(o)+', less than ZeroR\'s ₹'+fmtIN(z)+', because a wasted booking is now very expensive and ZeroR books every day. Cost can change the decision even when accuracy is lower; but with only 14 days, test on more data first.':'OneR and ZeroR cost the same (₹'+fmtIN(z)+'). No reason to pay for the model.')}
+    var z=5*cw,j=3*cw+4*cm,o=3*cw+5*cm,ot=2*cw+2*cm,e=$('cMsg');
+    e.innerHTML='On the training days OneR looks cheaper than ZeroR (₹'+fmtIN(ot)+' vs ₹'+fmtIN(z)+') and J48 looks free. On unseen days '+(j>z?'OneR costs <b>₹'+fmtIN(o)+'</b> and J48 <b>₹'+fmtIN(j)+'</b>, both <mark>more than doing nothing</mark> (₹'+fmtIN(z)+'). Keep "always book".':j<z?'J48 costs ₹'+fmtIN(j)+', less than ZeroR\'s ₹'+fmtIN(z)+', because a wasted booking is now very expensive and ZeroR books every day. Cost can change the decision even when accuracy is lower; but with only 14 days, test on more data first.':'J48 and ZeroR cost the same (₹'+fmtIN(z)+'). No reason to pay for the model.')}
   $('cW').addEventListener('input',upd);$('cM').addEventListener('input',upd);upd();
 })();
 

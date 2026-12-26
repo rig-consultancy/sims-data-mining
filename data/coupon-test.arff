@@ -1,0 +1,61 @@
+% Made-up teaching data, stratified test part of coupon.arff
+@relation coupon-test
+
+@attribute age numeric
+@attribute income_thousand numeric
+@attribute visits_per_month numeric
+@attribute area {city,suburb,village}
+@attribute member {yes,no}
+@attribute used_coupon {yes,no}
+
+@data
+52,74,2,city,yes,no
+37,50,5,suburb,no,no
+52,65,7,city,yes,no
+35,30,3,village,no,no
+44,44,3,village,yes,no
+28,46,3,suburb,yes,no
+38,68,6,suburb,no,no
+35,32,10,village,yes,no
+39,75,4,city,no,no
+36,50,7,village,no,no
+34,59,5,city,no,no
+18,61,2,city,no,no
+22,72,4,city,no,no
+46,41,4,city,yes,no
+28,64,6,city,no,no
+54,54,2,suburb,yes,no
+49,41,6,suburb,no,no
+30,62,6,city,no,no
+43,39,4,suburb,yes,no
+36,38,5,suburb,no,no
+42,60,8,city,no,no
+51,50,4,village,no,no
+34,74,1,city,yes,no
+51,61,1,city,no,no
+44,81,2,suburb,no,no
+45,26,4,village,yes,no
+46,42,6,city,no,no
+34,86,3,city,yes,no
+26,79,2,suburb,no,no
+24,67,6,city,yes,no
+42,63,6,suburb,no,no
+55,73,11,suburb,yes,no
+42,52,10,suburb,no,yes
+38,44,8,suburb,yes,yes
+48,65,7,city,yes,yes
+36,25,9,suburb,no,yes
+22,63,7,city,yes,yes
+44,38,11,city,yes,yes
+35,30,9,suburb,no,yes
+18,30,11,suburb,yes,yes
+39,79,6,suburb,yes,yes
+47,35,8,village,no,yes
+52,61,7,suburb,yes,yes
+51,48,9,suburb,yes,yes
+58,?,5,suburb,yes,yes
+19,?,4,suburb,yes,yes
+59,56,5,suburb,yes,yes
+50,44,12,city,yes,yes
+23,63,7,village,no,yes
+29,58,9,city,yes,yes

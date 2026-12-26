@@ -1182,7 +1182,7 @@ body{background:#fff}
           <pre class="wekaout" id="outPre" aria-label="Weka classifier output"></pre>
           <div class="panel" id="outPanel"></div>
         </div>
-        <p class="caption">Shortened: Weka 3.8 also prints ROC Area and PRC Area columns (session 11). The error lines and the matrix are Weka's standard published output for this run; check them on your own laptop in Lab A.</p>
+        <p class="caption">Shortened: Weka 3.8 also prints ROC Area and PRC Area columns (session 11). The numbers come from a real run of Weka 3.8.7; you can repeat it in Lab A.</p>
       </div>
     </section>
 
@@ -1330,7 +1330,7 @@ body{background:#fff}
         <pre class="wekaout wsmall" id="selOut"></pre>
         <p class="explain" id="selMsg"></p>
       </div>
-      <p class="prose">Weka's default evaluator is <b>CfsSubsetEval</b> with <b>BestFirst</b> search, which looks for a <i>group</i> of columns that each predict the class well but do not repeat each other. We study it, and the difference between filter and wrapper methods, in session 16.</p>
+      <p class="prose">Weka's default evaluator is <b>CfsSubsetEval</b> with <b>BestFirst</b> search, which looks for a <i>group</i> of columns that each predict the class well but do not repeat each other. On the weather data it picks <b>outlook and humidity</b>. We study it, and the difference between filter and wrapper methods, in session 16.</p>
     </section>
 
     <section class="block" id="vis">
@@ -1420,7 +1420,7 @@ body{background:#fff}
           </tbody>
         </table>
       </div>
-      <p class="caption">For J48 on iris the published run gives relative absolute error 7.87%: its mistakes are far smaller than ZeroR's.</p>
+      <p class="caption">For J48 on iris Weka gives relative absolute error 7.87%: its mistakes are far smaller than ZeroR's.</p>
     </section>
 
     <section class="block" id="lab">
@@ -1559,7 +1559,7 @@ body{background:#fff}
 
     <nav class="sessnav" aria-label="Sessions">
       <a href="session-07.html"><small>Previous</small>← Session 7 · Preprocess and Classify in the Explorer</a>
-      <span><small>Next</small>Session 9 · Lab: from CSV to six methods</span>
+      <a href="session-09.html"><small>Next</small>Session 9 · Lab: from CSV to six methods →</a>
     </nav>
   </main>
 </div>
@@ -1851,7 +1851,7 @@ var KM=(function(){
     ['In a Weka confusion matrix, each row is:',['what the model predicted','the real class','one fold','one attribute'],1,'The label on the right, "| a = yes", names the real class of that row.'],
     ['The matrix is 7 2 / 2 3. How many are correct?',['7','9','10','14'],2,'The diagonal: 7 + 3.'],
     ['Kappa = 0 means:',['every prediction is wrong','no better than chance','perfect','the class is numeric'],1,'Kappa removes the agreement expected by chance.'],
-    ['ZeroR always has kappa:',['1','0','−1','0.5'],1,'It always says one class, so its accuracy equals the chance agreement.'],
+    ['A model that gives every row the same class (like ZeroR) has kappa:',['1','0','−1','0.5'],1,'It always says one class, so its accuracy equals the chance agreement.'],
     ['Model A: 95% accuracy, kappa 0. Model B: 94%, kappa 0.51. For finding rare churners you prefer:',['A, higher accuracy','B','either','neither, kappa is unreliable'],1,'B has real skill; A only says the common class.'],
     ['Which tab finds rules like "outlook=overcast ==> play=yes"?',['Cluster','Classify','Associate','Visualize'],2,'Apriori lives in the Associate tab.'],
     ['In SimpleKMeans, "Within cluster sum of squared errors" gets smaller when:',['k grows','the seed is 10','there are fewer attributes only','never'],0,'More clusters always fit tighter, so compare SSE only for the same k, or look for the elbow.'],
