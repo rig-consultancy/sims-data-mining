@@ -1252,7 +1252,7 @@ svg.plain text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
       <div class="block-head"><span class="eyebrow">14–22 min</span><h2>Leave-one-out and the bootstrap</h2></div>
       <div class="simple"><b class="tag">In simple words</b><p>Take cross-validation to the limit: with 150 rows, use <b>150 folds</b>. Learn on 149 rows, test on the one left out. That is <mark>leave-one-out</mark>. The <mark>bootstrap</mark> does something else: it draws rows like balls from a bag and <b>puts each ball back</b>. Some balls come up twice, some never. The ones that never come up are the test set.</p></div>
       <div class="exhibit">
-        <div class="exhibit-head"><h3>More folds, less luck</h3><span class="caption">Average of 20 to 30 shuffles for each number of folds; bar = one standard deviation</span></div>
+        <div class="exhibit-head"><h3>More folds, less luck in the shuffle</h3><span class="caption">Average of 20 to 30 shuffles for each number of folds; bar = one standard deviation</span></div>
         <div class="optrow" id="kM"><span>Method</span></div>
         <svg class="plain" id="kSvg" viewBox="0 0 520 240" role="img" aria-label="Accuracy and its spread by number of folds"></svg>
         <p class="explain" id="kMsg"></p>
@@ -1351,7 +1351,7 @@ svg.plain text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
 
     <section class="block" id="better">
       <div class="block-head"><span class="eyebrow">51–58 min</span><h2>Is one method really better?</h2></div>
-      <div class="simple"><b class="tag">In simple words</b><p>Two batsmen play the same 100 balls. One scores a little more. Is that skill or luck? Look at the <b>difference on each ball</b>. If the differences jump up and down around zero, it is luck. A <mark>paired t-test</mark> does this check with numbers.</p></div>
+      <div class="simple"><b class="tag">In simple words</b><p>Two batsmen play the same 100 balls. One scores a little more. Is that skill or luck? Look at the <b>difference on each ball</b>. If the differences jump up and down around zero, it could easily be luck. A <mark>paired t-test</mark> does this check with numbers.</p></div>
       <div class="exhibit">
         <div class="exhibit-head"><h3>Logistic against the others</h3><span class="caption">10 × 10-fold cross-validation: 100 tests on the same folds</span></div>
         <div class="optrow" id="tM"><span>Against</span></div>
@@ -1663,7 +1663,7 @@ function matrix(box,c,ex){box.innerHTML='<span></span><small>said yes</small><sm
     $('pW').innerHTML='<span>precision = '+c.tp+' ÷ ('+c.tp+' + '+c.fp+') = <b>'+pc(P)+'</b></span><span>recall    = '+c.tp+' ÷ ('+c.tp+' + '+c.fn+') = <b>'+pc(R)+'</b></span><span>F         = 2PR ÷ (P + R) = <b>'+pc(F)+'</b></span><span>accuracy  = '+(c.tp+c.tn)+' ÷ 150 = '+pc((c.tp+c.tn)/150)+'</span>';
     $('pMsg').innerHTML=t<.2?'A <b>big net</b>: '+c.tp+' of the 55 users are found, but there are '+c.fp+' false alarms.':t>.8?'A <b>small net</b>: when it says yes it is usually right, but '+c.fn+' of the 55 users are missed.':'Green dots are right, red dots are wrong. Move the line left: recall goes up or stays, precision usually falls.'}
   $('pT').addEventListener('input',u);u();
-  var B={'Weka default':[50,'0.50 treats both mistakes the same.'],'Disease test':[10,'<b>Recall first.</b> Missing a sick person is terrible; a second test for a healthy one is only a nuisance. So use a low cut-off.'],'Junk-mail filter':[90,'<b>Precision first.</b> A real letter thrown away is worse than one advert in the inbox. So use a high cut-off.']},first=true;
+  var B={'Weka default':[50,'0.50 treats both mistakes the same.'],'Disease test':[10,'<b>Recall first.</b> Missing a sick person is terrible; a second test for a healthy one is only a nuisance. So use a low cut-off.'],'Junk-mail filter':[64,'<b>Precision first.</b> A real letter thrown away is worse than one advert in the inbox. So use a higher cut-off. Precision usually rises with the cut-off, but not at every step: here 80.4% becomes 82.9% at 0.64, yet at 0.90 it is only 77.8%, because just 18 customers are left and 4 of them are wrong.']},first=true;
   optRow($('pB'),Object.keys(B),'Weka default',function(k){$('pT').value=B[k][0];u();$('pMsg').innerHTML=B[k][1]+' (The dots are still our 150 customers; think of them as patients or letters.)'});
 })();
 (function(){
@@ -1699,9 +1699,9 @@ function rocFrame(svg){var X=function(f){return 46+f*235},Y=function(t){return 2
     [mn,mn+(mx-mn)/2,mx].concat(mn<0?[0]:[]).forEach(function(v){S('line',{x1:60,x2:505,y1:Y(v),y2:Y(v),stroke:v===0?'var(--ink)':'var(--line)','stroke-dasharray':v===0?'':'2 4'},g);T(g,56,Y(v)+4,fmtIN(v),'','end')});[0,.25,.5,.75,1].forEach(function(t){T(g,X(t),224,t,'','middle')});T(g,280,243,'cut-off: post the booklet from this chance on','','middle');
     S('polyline',{points:V.map(function(v,i){return X(i/100)+','+Y(v)}).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':3},g);
     function at(x){var c=cut(m,x);return c.tp*M-(c.tp+c.fp)*C}
-    [[.5,'0.50','var(--rock)'],[th,'cost ÷ margin = '+th.toFixed(2),'var(--ore)']].forEach(function(q,i){var v=at(q[0]);S('line',{x1:X(q[0]),x2:X(q[0]),y1:14,y2:205,stroke:q[2],'stroke-width':2.5,'stroke-dasharray':i?'':'5 4'},g);S('circle',{cx:X(q[0]),cy:Y(v),r:6,fill:q[2]},g);T(g,X(q[0])+(q[0]>.6?-6:6),i?196:172,q[1],'fill:var(--ink)',q[0]>.6?'end':'start')});
+    [[.5,'0.50','var(--rock)'],[th,C>=M?'cost is not below margin':'cost ÷ margin = '+th.toFixed(2),'var(--ore)']].forEach(function(q,i){var v=at(q[0]);S('line',{x1:X(q[0]),x2:X(q[0]),y1:14,y2:205,stroke:q[2],'stroke-width':2.5,'stroke-dasharray':i?'':'5 4'},g);S('circle',{cx:X(q[0]),cy:Y(v),r:6,fill:q[2]},g);T(g,X(q[0])+(q[0]>.6?-6:6),i?196:172,q[1],'fill:var(--ink)',q[0]>.6?'end':'start')});
     var a=at(.5),b=at(th),c=cut(m,th),all=55*M-150*C;$('gStats').innerHTML=stat('Post to everyone',rs(all))+stat('Cut-off 0.50',rs(a))+stat('Cut-off '+th.toFixed(2),rs(b),1)+stat('Booklets posted',c.tp+c.fp);
-    $('gMsg').innerHTML=(b>a?'Moving the cut-off from 0.50 to '+th.toFixed(2)+' earns <b>'+rs(b-a)+' more</b> with the same model.':b<a?'Here '+th.toFixed(2)+' earns '+rs(a-b)+' <b>less</b> than 0.50. The rule is right only if the chances are right, and '+m+' on 150 customers is not perfect.':'Both cut-offs give the same result here.')+(m==='IBk'?' IBk gives almost only 0 or 1, so the cut-off can change nothing.':'')+(all>Math.max(a,b)?' At these prices, posting to everyone earns even more.':'')}
+    $('gMsg').innerHTML=C>=M?'A booklet costs at least as much as a user brings in. <b>Post to nobody.</b>':(b>a?'Moving the cut-off from 0.50 to '+th.toFixed(2)+' earns <b>'+rs(b-a)+' more</b> with the same model.':b<a?'Here '+th.toFixed(2)+' earns '+rs(a-b)+' <b>less</b> than 0.50. The rule is right only if the chances are right, and '+m+' on 150 customers is not perfect.':'Both cut-offs give the same result here.')+(m==='IBk'?' IBk gives almost only 0 or 1, so the cut-off changes almost nothing.':'')+(all>Math.max(a,b)?' At these prices, posting to everyone earns even more.':'')}
   $('gG').addEventListener('input',u);$('gC').addEventListener('input',u);optRow($('gM'),['Logistic','NaiveBayes','J48','IBk'],'Logistic',function(v){m=v;u()});u();
 })();
 
@@ -1711,7 +1711,7 @@ function rocFrame(svg){var X=function(f){return 46+f*235},Y=function(t){return 2
   S('line',{x1:15,x2:510,y1:165,y2:165,stroke:'var(--ink)'},svg);[-40,-20,0,20,40].forEach(function(t){T(svg,X(t),181,(t>0?'+':t<0?'−':'')+Math.abs(t),'','middle')});T(svg,270,197,'Logistic minus the other method, in points','','middle');S('line',{x1:X(0),x2:X(0),y1:16,y2:165,stroke:'var(--ink)','stroke-width':2},svg);T(svg,X(0)-8,14,'other better','','end');T(svg,X(0)+8,14,'Logistic better','');
   function p4(p){return p<.0001?'< 0.0001':p.toFixed(4)}
   function show(m){var h={},i=I[m],w=0,l=0;g.innerHTML='';DIF[m].forEach(function(d){var b=Math.round(d/6.667);h[b]=(h[b]||0)+1;if(d>.01)w++;else if(d<-.01)l++});for(var b in h){var c=h[b],H=c*2.7;S('rect',{x:X(b*6.667)-14,y:165-H,width:28,height:H,rx:3,fill:b>0?'var(--accent)':b<0?'var(--ore)':'var(--rock)'},g);T(g,X(b*6.667)-(+b?0:9),160-H,c,'','middle')}
-    $('tStats').innerHTML=stat('Average gap',(i[0]>0?'+':'')+i[0].toFixed(2)+' points')+stat('Better / tie / worse',w+' / '+(100-w-l)+' / '+l)+stat('Corrected p',p4(i[2]),1)+stat('Verdict',i[2]<.05?'real':'not proven');
+    $('tStats').innerHTML=stat('Average gap',(i[0]>0?'+':'')+i[0].toFixed(2)+' points')+stat('Better / tie / worse',w+' / '+(100-w-l)+' / '+l)+stat('Corrected p',p4(i[2]),1)+stat('Verdict',i[2]<.05?'significant':'not significant');
     var e=$('tMsg');swap(e);e.innerHTML=i[2]<.05?'p = '+p4(i[2])+' is below 0.05. Logistic is <b>significantly better</b> than '+m+' on this data.':m==='J48'?'Logistic is 6.4 points better on average, yet p = 0.0954 is above 0.05. <b>Not proven.</b> The plain t-test would say p < 0.0001 and mislead you, because it treats the 100 tests as if they had nothing in common.':'The gap is about 1 point and the differences fall on both sides of zero. <b>No evidence</b> that one is better. Choose by cost, speed or how easy it is to explain.'}
   optRow($('tM'),Object.keys(I),'J48',show);show('J48');
 })();
